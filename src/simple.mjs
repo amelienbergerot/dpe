@@ -68,7 +68,7 @@ export function applySimple(S) {
   const annee = nombre(S.annee, 1975);
   const cotes = { sud: g.long, nord: g.long, est: g.court, ouest: g.court };
   const murs = FACADES.map((o) => ({
-    nom: `Façade ${o}`, orientation: o, longueur: r2(cotes[o]), hauteur: r2(g.hauteur), adjacence: 1, materiau: 1, epaisseur: 20, doublage: 1, iso: isoMur(sm.isoMurs), pb: 0, ph: 0
+    nom: `Façade ${o}`, orientation: o, longueur: r2(cotes[o]), hauteur: r2(g.hauteur), adjacence: 1, materiau: 1, epaisseur: 20, doublage: 1, enduit: false, iso: isoMur(sm.isoMurs), pb: 0, ph: 0
   }));
   const pbs = [{ nom: 'Plancher bas', adj: 5, surface: r2(g.emprise), perimetre: r2(2 * (g.long + g.court)), type: 9, iso: isoPlancher(sm.isoPlancher) }];
   const amenage = sm.comble === 'amenage';

@@ -41,7 +41,7 @@ function dpeToState(d) {
     st.murs.push({ nom: de.description, orientation: INV[de.enum_orientation_id], longueur: de.surface_paroi_totale / hsp, hauteur: hsp,
       surfaceOpaque: de.surface_paroi_opaque, adjacence: de.enum_type_adjacence_id, cfgLnc: de.enum_cfg_isolation_lnc_id,
       surfaceAiu: de.surface_aiu, surfaceAue: de.surface_aue, materiau: de.enum_materiaux_structure_mur_id,
-      epaisseur: de.epaisseur_structure, doublage: de.enum_type_doublage_id, enduit: false, isolation: iso || { methode: 'inconnue' },
+      epaisseur: de.epaisseur_structure, doublage: de.enum_type_doublage_id, enduit: !!(de.paroi_ancienne || de.enduit_isolant_paroi_ancienne), isolation: iso || { methode: 'inconnue' },
       plancherBas: 0, plancherHaut: 0 });
     if (String(de.enum_methode_saisie_u0_id) === '3' || String(de.enum_methode_saisie_u0_id) === '4') reasons.push('u0_mur_saisi');
   });

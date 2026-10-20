@@ -51,7 +51,7 @@ export const APPOINT_IDS=[22,26,30,34,38,42,21,25,29,33,37,41,23,27,31,35,39,43,
 export { FAM, JOULE, EAU_EM, ECS_FAM, famCh, famEcs, ecsIdFor };
 
 /* ---------- état par défaut ---------- */
-export const mkMur=(nom,orientation,longueur,hauteur)=>({nom,orientation,longueur,hauteur,adjacence:1,materiau:12,epaisseur:20,doublage:3,iso:{mode:'epaisseur',type:3,epaisseur:6,resistance:2,periode:3},pb:0,ph:0});
+export const mkMur=(nom,orientation,longueur,hauteur)=>({nom,orientation,longueur,hauteur,adjacence:1,materiau:12,epaisseur:20,doublage:3,enduit:false,iso:{mode:'epaisseur',type:3,epaisseur:6,resistance:2,periode:3},pb:0,ph:0});
 export const SAMPLE=()=>({
   cp:'35000',alt:1,annee:1975,sh:100,niveaux:2,hsp:2.5,
   murs:[mkMur('Façade sud','sud',10,5),mkMur('Façade nord','nord',10,5),mkMur('Pignon est','est',5,5),mkMur('Pignon ouest','ouest',5,5)],
@@ -87,7 +87,7 @@ export const jn=j=>j==='oui'?true:false;
 export function toEngine(S){
   const st={codePostal:S.cp,altitude:String(S.alt),anneeConstruction:+S.annee,surfaceHabitable:+S.sh,niveaux:+S.niveaux||1,hsp:+S.hsp||2.5};
   st.murs=S.murs.map(m=>({nom:m.nom,orientation:m.orientation,longueur:+m.longueur,hauteur:+m.hauteur,adjacence:String(m.adjacence),
-    cfgLnc:lncCfg(m.iso),materiau:String(m.materiau),epaisseur:+m.epaisseur||undefined,doublage:String(m.doublage),isolation:isoOut(m.iso),
+    cfgLnc:lncCfg(m.iso),materiau:String(m.materiau),epaisseur:+m.epaisseur||undefined,doublage:String(m.doublage),enduit:!!m.enduit,isolation:isoOut(m.iso),
     plancherBas:Math.min(+m.pb||0,S.pbs.length-1),plancherHaut:Math.min(+m.ph||0,S.phs.length-1)}));
   st.planchersBas=S.pbs.map(p=>({nom:p.nom,adjacence:String(p.adj),surface:+p.surface,perimetre:+p.perimetre||0,type:String(p.type),cfgLnc:lncCfg(p.iso),isolation:isoOut(p.iso)}));
   st.planchersHauts=S.phs.map(p=>{const comble=[11,12,13].includes(+p.adj);

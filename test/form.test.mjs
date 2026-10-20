@@ -211,3 +211,15 @@ test('validate : chaque règle', () => {
     assert.match(validate(s), motif);
   }
 });
+
+test('enduit isolant sur mur ancien : transmis au moteur et diminue les déperditions des murs de pierre', () => {
+  const s = sample();
+  s.annee = 1900;
+  s.murs.forEach((m) => { m.materiau = 3; m.epaisseur = 50; m.iso = { mode: 'aucune', type: 3, epaisseur: 6, resistance: 2, periode: 3 }; });
+  assert.ok(toEngine(s).murs.every((m) => m.enduit === false));
+  const sans = compute(toEngine(s)).result.deperditions.deperdition_mur;
+  s.murs.forEach((m) => { m.enduit = true; });
+  assert.ok(toEngine(s).murs.every((m) => m.enduit === true));
+  const avec = compute(toEngine(s)).result.deperditions.deperdition_mur;
+  assert.ok(avec < sans * 0.6, `${avec} < ${sans} × 0,6`);
+});

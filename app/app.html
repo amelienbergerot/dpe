@@ -315,6 +315,7 @@ function secMurs(){
       ${F('Matériau de structure',sel(`murs.${i}.materiau`,MAT),null,'wide')}
       ${F('Épaisseur du mur (cm)',num(`murs.${i}.epaisseur`),'Hors isolant et doublage')}
       ${F('Doublage intérieur',sel(`murs.${i}.doublage`,DOUBL))}
+      ${chk(`murs.${i}.enduit`,'Enduit isolant sur mur ancien (chaux-chanvre, enduit correcteur thermique…)')}
       ${isoHtml(`murs.${i}.iso`,'mur')}
       ${S.pbs.length>1?F('Plancher bas rattaché',sel(`murs.${i}.pb`,S.pbs.map((p,k)=>[k,p.nom||('Plancher '+(k+1))]))):''}
       ${S.phs.length>1?F('Plancher haut rattaché',sel(`murs.${i}.ph`,S.phs.map((p,k)=>[k,p.nom||('Plafond '+(k+1))]))):''}

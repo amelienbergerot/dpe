@@ -143,3 +143,16 @@ test('bloc « Préciser » : poêle d’appoint et isolation du plancher bas', a
   assert.ok(p.d.getElementById('f-ch-0-appoint-gen'), 'appareil d’appoint proposé');
   assert.deepEqual(p.erreurs, []);
 });
+
+test('mode avancé : case « enduit isolant sur mur ancien » par mur, qui recalcule', async () => {
+  const p = await ouvrir();
+  await p.clic('[data-act="mode-avance"]');
+  const c = p.d.getElementById('f-murs-0-enduit');
+  assert.ok(c, 'case enduit absente');
+  const ep = p.ep();
+  c.checked = true;
+  c.dispatchEvent(new p.dom.window.Event('change', { bubbles: true }));
+  await attendre(450);
+  assert.notEqual(p.ep(), ep);
+  assert.equal(p.stocke().etat.murs[0].enduit, true);
+});

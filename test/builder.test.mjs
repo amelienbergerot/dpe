@@ -375,3 +375,13 @@ test('ECS : pièces non contiguës -> rendement de distribution dégradé', () =
   assert.equal(
     buildDpe(st).logement.installation_ecs_collection.installation_ecs[0].donnee_entree.tv_rendement_distribution_ecs_id, 2);
 });
+
+// ---------- enduit isolant sur mur ancien (T-0020)
+test('murs : enduit isolant -> paroi_ancienne = 1, sinon 0', () => {
+  const st = clone(maisonSynth);
+  assert.ok(murs(buildDpe(st)).every((m) => m.paroi_ancienne === 0));
+  st.murs[0].enduit = true;
+  const m = murs(buildDpe(st));
+  assert.equal(m[0].paroi_ancienne, 1);
+  assert.equal(m[1].paroi_ancienne, 0);
+});

@@ -95,7 +95,6 @@ export function buildDpe(st) {
     const brute = Number(m.longueur) * Number(m.hauteur ?? st.hsp * (st.niveaux ?? 1));
     const opaque = m.surfaceOpaque != null ? Number(m.surfaceOpaque) : Math.max(0, brute - (ouvertureParMur[m._i] || 0));
     const mat = s(m.materiau ?? '1');
-    const ancien = MATERIAUX_ANCIENS.includes(mat) && pc === '1' ? 1 : 0;
     const de = {
       description: m.nom || `Mur ${m._i + 1}`,
       reference: `mur_${m._i}`,
@@ -105,7 +104,7 @@ export function buildDpe(st) {
       surface_paroi_opaque: round(opaque),
       enum_materiaux_structure_mur_id: mat,
       enum_methode_saisie_u0_id: mat === '1' ? '1' : '2',
-      paroi_ancienne: m.enduit ? 1 : ancien && m.enduit !== false ? 0 : 0,
+      paroi_ancienne: m.enduit ? 1 : 0,
       enum_type_doublage_id: s(m.doublage ?? '2'),
       ...isolationFields(m.isolation, 'mur')
     };
