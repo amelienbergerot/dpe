@@ -729,12 +729,19 @@ function vzTouche(ev){
   }
   return undefined;
 }
+function vzPng(){
+  const cv=document.getElementById('vz-cv'); if(!cv||!cv.toBlob)return;
+  const c=document.createElement('canvas'); c.width=cv.width; c.height=cv.height;
+  const g=c.getContext('2d'); g.fillStyle=getComputedStyle(cv).backgroundColor||'#fff'; g.fillRect(0,0,c.width,c.height); g.drawImage(cv,0,0);
+  c.toBlob(b=>{if(!b)return;const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='maison-deperditions.png';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000)},'image/png');
+}
 function vzInit(box){
   box.innerHTML='<h3>Maison en 3D : déperditions par élément</h3>'
    +'<div class="vz-ctl"><label>Éclaté <input type="range" id="vz-ecl" min="0" max="1" step="0.01" value="'+VZ.eclate+'"></label>'
    +'<label>Couleur selon <select id="vz-mode"><option value="tot">la déperdition totale (W/K)</option><option value="m2">la déperdition par m² (W/K·m²)</option></select></label>'
    +'<button type="button" class="btn small" id="vz-reset">Réinitialiser la vue</button><span class="vz-leg">faible <i></i> forte</span></div>'
-   +'<canvas id="vz-cv" role="img" aria-label="Maquette 3D de la maison avec ses déperditions par élément ; la liste ci-dessous donne les mêmes valeurs"></canvas>'
+   +'<div class="vz-ctl" role="group" aria-label="Vues prédéfinies">Vue : '+[['perspective','Perspective'],['sud','Sud'],['nord','Nord'],['est','Est'],['ouest','Ouest'],['dessus','Dessus']].map(v=>'<button type="button" class="btn small" data-vue="'+v[0]+'">'+v[1]+'</button>').join('')+'<button type="button" class="btn small" id="vz-png">Enregistrer l’image (PNG)</button></div>'
+   +'<canvas id="vz-cv" tabindex="0" role="img" aria-label="Maquette 3D de la maison avec ses déperditions par élément ; la liste ci-dessous donne les mêmes valeurs"></canvas>'
    +'<div class="vz-info" id="vz-info"></div><ul class="vz-list" id="vz-list"></ul>'
    +'<details class="vz-ponts" id="vz-ponts"><summary>Détail des ponts thermiques</summary><div id="vz-ponts-tab"></div></details>'
    +'<div class="small-print">Maquette schématique : un volume rectangulaire d’après les longueurs et hauteurs saisies, ouvertures réparties sur leur mur. Les déperditions sont celles du calcul (b × U × surface ; k × longueur pour les ponts thermiques).</div>';
@@ -742,7 +749,13 @@ function vzInit(box){
   const rafraichit=()=>{vzInfo();vzDessine()};
   box.querySelector('#vz-ecl').addEventListener('input',e=>{VZ.eclate=+e.target.value;vzDessine()});
   box.querySelector('#vz-mode').addEventListener('change',e=>{VZ.mode=e.target.value;vzListe();vzDessine()});
-  box.querySelector('#vz-reset').addEventListener('click',()=>{Object.assign(VZ,{yaw:0.65,pitch:0.5,zoom:1,eclate:0.6});box.querySelector('#vz-ecl').value=0.6;vzDessine()});
+  box.querySelector('#vz-reset').addEventListener('click',()=>{Object.assign(VZ,Open3CL.VUES.perspective,{zoom:1,eclate:0.6});box.querySelector('#vz-ecl').value=0.6;vzDessine()});
+  box.querySelectorAll('[data-vue]').forEach(b=>b.addEventListener('click',()=>{Object.assign(VZ,Open3CL.VUES[b.dataset.vue]);vzDessine()}));
+  box.querySelector('#vz-png').addEventListener('click',vzPng);
+  cv.addEventListener('keydown',e=>{
+    const pas=0.08, t={ArrowLeft:()=>VZ.yaw-=pas,ArrowRight:()=>VZ.yaw+=pas,ArrowUp:()=>VZ.pitch=Math.max(-0.2,VZ.pitch-pas),ArrowDown:()=>VZ.pitch=Math.min(1.45,VZ.pitch+pas),'+':()=>VZ.zoom=Math.min(3,VZ.zoom*1.1),'-':()=>VZ.zoom=Math.max(.4,VZ.zoom/1.1)}[e.key];
+    if(t){e.preventDefault();t();vzDessine()}
+  });
   cv.addEventListener('pointerdown',e=>{VZ.drag={x:e.clientX,y:e.clientY,bouge:false};cv.setPointerCapture?.(e.pointerId);cv.classList.add('drag')});
   cv.addEventListener('pointermove',e=>{
     if(VZ.drag){const dx=e.clientX-VZ.drag.x, dy=e.clientY-VZ.drag.y; if(Math.abs(dx)+Math.abs(dy)>2)VZ.drag.bouge=true; VZ.yaw+=dx*0.01; VZ.pitch=Math.max(-0.2,Math.min(1.45,VZ.pitch+dy*0.01)); VZ.drag.x=e.clientX; VZ.drag.y=e.clientY; vzDessine(); return}

@@ -109,6 +109,16 @@ export function construireMaison(st, dep) {
   return { faces, X, Y, H, faitage };
 }
 
+/** Vues prédéfinies (angle de rotation autour de la verticale, inclinaison) ; « sud » = observateur au sud, etc. */
+export const VUES = {
+  perspective: { yaw: 0.65, pitch: 0.5 },
+  sud: { yaw: 0, pitch: 0.12 },
+  nord: { yaw: Math.PI, pitch: 0.12 },
+  est: { yaw: -Math.PI / 2, pitch: 0.12 },
+  ouest: { yaw: Math.PI / 2, pitch: 0.12 },
+  dessus: { yaw: 0, pitch: 1.45 }
+};
+
 /**
  * Projection orthographique d'un point monde vers l'écran. `vue` = { yaw, pitch, centre:[x,y,z] }.
  * Retourne { x (droite), y (haut), profondeur (plus grand = plus loin de l'observateur) }.

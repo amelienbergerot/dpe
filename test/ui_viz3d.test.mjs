@@ -103,3 +103,17 @@ test('visionneuse 3D : survol d’une liaison -> ses arêtes sont tracées sur l
   assert.ok(avecLiaison > sansLiaison, `${avecLiaison} traits avec liaison, ${sansLiaison} sans`);
   assert.ok(tr.classList.contains('on') === false, 'surbrillance retirée à la sortie');
 });
+
+test('visionneuse 3D : vues prédéfinies, clavier et export PNG', async () => {
+  const { dom, d, appels } = await ouvrir();
+  const avant = appels.polygones;
+  for (const b of d.querySelectorAll('[data-vue]')) b.dispatchEvent(new dom.window.Event('click', { bubbles: true }));
+  assert.equal(d.querySelectorAll('[data-vue]').length, 6);
+  assert.ok(appels.polygones >= avant + 6 * 10, 'chaque vue redessine la maquette');
+  const cv = d.getElementById('vz-cv');
+  assert.equal(cv.getAttribute('tabindex'), '0');
+  const n = appels.polygones;
+  cv.dispatchEvent(new dom.window.KeyboardEvent('keydown', { key: 'ArrowLeft', bubbles: true }));
+  assert.ok(appels.polygones > n, 'les flèches font tourner la vue');
+  assert.ok(d.getElementById('vz-png'));
+});

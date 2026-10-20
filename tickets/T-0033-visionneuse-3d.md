@@ -15,3 +15,4 @@ Demande utilisateur (2026-10-20) : une visionneuse 3D simple, avec vue éclatée
 - Limites : maquette schématique (pas de plan réel, pas de refends, pans de toit non saisis) ; testée dans Chrome headless (capture) et jsdom (canvas simulé) ; tactile non testé.
 - Tests : `test/maison3d.test.mjs`, `test/ui_viz3d.test.mjs`.
 - Suite (2026-10-20) : survol d'une ligne du détail des ponts -> arêtes de la liaison tracées sur la maquette (`aretesPont` : arêtes communes aux deux parois, ou pourtour des menuiseries) ; « Ponts thermiques » sélectionné -> toutes les liaisons. Test : la longueur retrouvée sur la maquette égale la longueur du moteur à 5 % près, pour chaque liaison (modes simple et détaillé).
+- Suite : vues prédéfinies (perspective, sud, nord, est, ouest, dessus ; test que la façade annoncée est la plus proche), flèches du clavier et +/- (canvas focalisable), export PNG de la vue. Version du projet passée à 1.2.0 (moteur 1.9.0, visionneuse 3D).

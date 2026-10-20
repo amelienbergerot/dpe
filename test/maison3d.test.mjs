@@ -74,3 +74,15 @@ test('arêtes des ponts thermiques : longueur retrouvée sur la maquette, pour c
     }
   }
 });
+
+import { VUES } from '../src/maison3d.mjs';
+test('vues prédéfinies : la façade annoncée est la plus proche de l’observateur', () => {
+  const centre = [5, 2.5, 2.5];
+  const facades = { sud: [5, 0, 2.5], nord: [5, 5, 2.5], est: [10, 2.5, 2.5], ouest: [0, 2.5, 2.5] };
+  for (const [nom, pt] of Object.entries(facades)) {
+    const d = projeter(pt, { ...VUES[nom], centre }).profondeur;
+    for (const [autre, q] of Object.entries(facades)) if (autre !== nom) assert.ok(d < projeter(q, { ...VUES[nom], centre }).profondeur, `${nom} devant ${autre}`);
+  }
+  const haut = { ...VUES.dessus, centre };
+  assert.ok(projeter([5, 2.5, 5], haut).profondeur < projeter([5, 2.5, 0], haut).profondeur, 'vue de dessus : le toit est devant le sol');
+});
