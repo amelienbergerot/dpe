@@ -4,11 +4,11 @@ import { compute, summarize } from '../src/compute.mjs';
 import * as entry from '../src/engine-entry.mjs';
 import { maisonSynth } from './fixture.mjs';
 
-test('compute : maison synthétique -> classe C, ≈171 kWh EP/m², GES classe D', () => {
+test('compute : maison synthétique -> classe D, ≈182 kWh EP/m², GES classe D', () => {
   const { result, dpe, messages } = compute(maisonSynth);
   assert.equal(result.surface, 100);
-  assert.equal(result.energie.classe, 'C');
-  assert.equal(result.energie.kwhEpM2, 171);
+  assert.equal(result.energie.classe, 'D');
+  assert.equal(result.energie.kwhEpM2, 182);
   assert.equal(result.climat.classe, 'D');
   assert.ok(dpe.logement.sortie);
   assert.ok(Array.isArray(messages));

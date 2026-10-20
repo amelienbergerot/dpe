@@ -40,7 +40,7 @@ test('premier chargement : mode simple avec les questions retenues', async () =>
     assert.ok(p.d.getElementById(id), `question absente : ${id}`);
   }
   assert.equal(p.d.getElementById('f-murs-0-nom'), null, 'pas de détail des murs en mode simple');
-  assert.equal(p.ep(), 198);
+  assert.equal(p.ep(), 206);
   assert.deepEqual(p.erreurs, []);
   assert.equal(p.stocke().etat.mode, 'simple');
 });
@@ -107,7 +107,7 @@ test('retour au mode simple : confirmation, annulable, puis détail remplacé pa
   await attendre(450);
   assert.equal(p.mode(), 'simple');
   assert.equal(p.stocke().etat.murs[0].nom, 'Façade sud');
-  assert.equal(p.ep(), 198);
+  assert.equal(p.ep(), 206);
 });
 
 test('réinitialisation : retour au mode simple par défaut', async () => {
@@ -117,7 +117,7 @@ test('réinitialisation : retour au mode simple par défaut', async () => {
   p.d.getElementById('tb-yes').click();
   await attendre(450);
   assert.equal(p.mode(), 'simple');
-  assert.equal(p.ep(), 198);
+  assert.equal(p.ep(), 206);
 });
 
 test('mode simple : le changement de chauffage met à jour les modèles proposés', async () => {

@@ -78,13 +78,13 @@ test('evaluer : résultat complet pour une affectation valide, état d’entrée
   const S = etat();
   const copie = structuredClone(S);
   const r = evaluer(S, { 'simple.isoMurs': 'aucune' });
-  assert.ok(r.ep > 198);
+  assert.ok(r.ep > 206);
   assert.match(r.classe, /^[A-G]$/);
   assert.match(r.finale, /^[A-G]$/);
   assert.deepEqual(S, copie);
 });
-test('evaluer : sans affectation, retrouve le calcul nominal (198 kWh/m²)', () => {
-  assert.equal(evaluer(etat(), {}).ep, 198);
+test('evaluer : sans affectation, retrouve le calcul nominal (206 kWh/m²)', () => {
+  assert.equal(evaluer(etat(), {}).ep, 206);
 });
 test('evaluer : chemin inconnu, valeur invalide ou état incalculable -> null', () => {
   assert.equal(evaluer(etat(), { 'simple.inexistant': 1 }), null);
@@ -140,7 +140,7 @@ test('calculerFourchette : isolation des murs inconnue -> fourchette qui encadre
   assert.equal(f.resume.n, 4);
   assert.equal(f.combinaisons, 4);
   assert.equal(f.echantillonne, false);
-  assert.ok(f.resume.ep.min < 198 && 198 < f.resume.ep.max, JSON.stringify(f.resume.ep));
+  assert.ok(f.resume.ep.min < 206 && 206 < f.resume.ep.max, JSON.stringify(f.resume.ep));
   assert.ok(f.resume.ep.min < f.resume.ep.mediane && f.resume.ep.mediane < f.resume.ep.max);
   assert.ok(Math.abs(Object.values(f.resume.finales).reduce((a, b) => a + b, 0) - 1) < 1e-9);
   assert.equal(f.resume.influents[0].chemin, 'simple.isoMurs');

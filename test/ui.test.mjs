@@ -45,11 +45,11 @@ test('ui : surface habitable vide -> message d’erreur, pas de plantage', async
   assert.match(dom.window.document.getElementById('res').textContent, /surface habitable/i);
 });
 
-test('ui : résultat de l’exemple identique à la référence (mode simple par défaut : 198 kWh EP/m², 43 kg CO₂/m², étiquette D)', async () => {
+test('ui : résultat de l’exemple identique à la référence (mode simple par défaut : 206 kWh EP/m², 45 kg CO₂/m², étiquette D)', async () => {
   const d = new JSDOM(readFileSync('dist/estimateur-dpe.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; } });
   await attendre(600);
   const t = d.window.document.querySelector('.final').textContent.replace(/\s+/g, ' ');
   assert.match(t, /^D /);
-  assert.match(t, /198 kWh/);
-  assert.match(t, /43 kg/);
+  assert.match(t, /206 kWh/);
+  assert.match(t, /45 kg/);
 });

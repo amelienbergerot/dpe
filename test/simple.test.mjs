@@ -129,12 +129,12 @@ test('validate : en mode simple, les réponses simples sont contrôlées', () =>
 });
 
 // ---------- calcul
-test('defaultState : mode simple, calcul valide (198 kWh/m², D)', () => {
+test('defaultState : mode simple, calcul valide (206 kWh/m², D)', () => {
   const S = defaultState();
   assert.equal(S.mode, 'simple');
   assert.equal(validate(S), null);
   const r = compute(toEngine(S)).result;
-  assert.equal(r.energie.kwhEpM2, 198);
+  assert.equal(r.energie.kwhEpM2, 206);
   assert.equal(r.energie.classe, 'D');
 });
 test('chaque option du mode simple donne un calcul valide (une option à la fois)', () => {
@@ -187,5 +187,5 @@ test('mitoyenneté : plus de pignons mitoyens -> moins d’énergie, calcul vali
 });
 test('DEFAULT_SIMPLE : mitoyenneté « non » par défaut (résultat de l’exemple inchangé)', () => {
   assert.equal(DEFAULT_SIMPLE().mitoyen, 'non');
-  assert.equal(ep(applySimple(base())), 198);
+  assert.equal(ep(applySimple(base())), 206);
 });

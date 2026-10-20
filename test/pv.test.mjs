@@ -43,7 +43,7 @@ test('buildDpe : pan défini par une surface, plusieurs pans, valeurs par défau
 test('buildDpe : la production calculée par le moteur est la même que sur la structure d’un XML', () => {
   const pans = [{ modules: 16, orientation: 1, inclinaison: 2 }];
   const mien = new ProductionENR().getPpv(buildDpe(avecPv(pans)).logement.production_elec_enr, '3');
-  const xml = { panneaux_pv_collection: { panneaux_pv: { surface_totale_capteurs: 19.2, nombre_module: 16, enum_orientation_pv_id: '1', enum_inclinaison_pv_id: '2' } } };
+  const xml = { panneaux_pv_collection: { panneaux_pv: { surface_totale_capteurs: 25.6, nombre_module: 16, enum_orientation_pv_id: '1', enum_inclinaison_pv_id: '2' } } };
   assert.equal(mien, new ProductionENR().getPpv(xml, '3'));
   assert.ok(mien > 5000 && mien < 8000, `${mien} kWh/an`);
 });

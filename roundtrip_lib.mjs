@@ -127,7 +127,7 @@ function dpeToState(d) {
   { const e = L.production_elec_enr; const de = e?.donnee_entree ?? arr(e, 'production_elec_enr')[0]?.donnee_entree; if (de && Number(de.presence_production_pv) === 1) {
       if (arr(e, 'production_elec_enr').length > 1) reasons.push('enr_multiple');
       else st.pv = arr(e.panneaux_pv_collection, 'panneaux_pv').filter((p) => p.nombre_module || p.surface_totale_capteurs)
-        .map((p) => ({ modules: p.nombre_module, surface: p.surface_totale_capteurs, orientation: p.enum_orientation_pv_id, inclinaison: p.enum_inclinaison_pv_id })); } }
+        .map((p) => ({ modules: p.surface_totale_capteurs ? undefined : p.nombre_module, surface: p.surface_totale_capteurs, orientation: p.enum_orientation_pv_id, inclinaison: p.enum_inclinaison_pv_id })); } }
   // espaces tampons solarisés : le moteur n'utilise que le premier ; les valeurs de transparence et de réduction du DPE sont reprises telles quelles
   { const liste = arr(env.ets_collection, 'ets');
     if (liste.length) st.ets = liste.map((e) => ({ description: e.donnee_entree?.description, cfgLnc: e.donnee_entree?.enum_cfg_isolation_lnc_id, coefTransparence: e.donnee_intermediaire?.coef_transparence_ets, bver: e.donnee_intermediaire?.bver,

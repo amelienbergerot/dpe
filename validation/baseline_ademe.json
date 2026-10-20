@@ -7,16 +7,16 @@
   "second générateur non bois": 6,
   "générateur de chauffage non proposé": 1
  },
- "ep10": 43,
- "ep20": 68,
- "memeClasse": 60,
- "uneClasse": 110,
- "memeGes": 84,
- "biaisMedianPct": -7.17,
+ "ep10": 45,
+ "ep20": 69,
+ "memeClasse": 61,
+ "uneClasse": 111,
+ "memeGes": 83,
+ "biaisMedianPct": -6.12,
  "couverture": [
-  76,
-  99,
-  116
+  71,
+  100,
+  117
  ],
- "largeurMedianeFourchette": 123
+ "largeurMedianeFourchette": 121
 }

@@ -66,7 +66,7 @@ test('liste de valeurs candidates : fourchette, probabilités d’étiquette et 
   assert.equal(r.hidden, false);
   const m = /(\d+) – (\d+) kWh/.exec(r.textContent.replace(/\s+/g, ' '));
   assert.ok(m, r.textContent);
-  assert.ok(Number(m[1]) < 198 && Number(m[2]) > 198, `fourchette ${m[1]}–${m[2]} doit encadrer 198`);
+  assert.ok(Number(m[1]) < 206 && Number(m[2]) > 206, `fourchette ${m[1]}–${m[2]} doit encadrer 206`);
   assert.match(r.textContent, /Étiquette finale/);
   assert.match(r.textContent, /Murs[^.]*dispersion/);
   assert.match(r.textContent, /3 combinaisons/);

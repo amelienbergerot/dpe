@@ -1,0 +1,20 @@
+{
+ "date": "2026-10-20",
+ "moteur": "@open3cl/engine 1.9.0",
+ "protocole": "Lignes 1000 à 1999 de l'API ADEME dpe03existant (maisons, DPE 3CL 2021 depuis le 2026-01-01, tri aléatoire stable), jamais utilisées pour régler les hypothèses du mode simple. Recréer : node fetch_ademe_opendata.mjs 2000, garder les lignes 1000-1999, node validation/ademe_run.mjs <fichier>.",
+ "resume": {
+  "lignes": 1000,
+  "convertibles": 646,
+  "ep10": 201,
+  "ep20": 374,
+  "memeClasse": 316,
+  "uneClasse": 571,
+  "memeGes": 423,
+  "biaisMedianPct": -3.17,
+  "couverture": [
+   343,
+   463,
+   558
+  ]
+ }
+}
