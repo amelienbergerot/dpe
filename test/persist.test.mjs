@@ -155,7 +155,7 @@ test('localStorage : relit l’ancien format {v:1,s} écrit par les versions pr�
 });
 
 test('exportFileName : dpe-maison-AAAA-MM-JJ.json', () => {
-  assert.equal(exportFileName(new Date('2026-03-05T23:00:00Z')), 'dpe-maison-2026-03-05.json');
+  assert.equal(exportFileName(new Date(2026, 2, 5, 23, 30)), 'dpe-maison-2026-03-05.json'); // date locale (heure d'été ou d'hiver, peu importe le fuseau)
   assert.match(exportFileName(), /^dpe-maison-\d{4}-\d{2}-\d{2}\.json$/);
 });
 

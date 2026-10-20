@@ -13,7 +13,7 @@ async function ouvrir(stockage) {
   const erreurs = [];
   const dom = new JSDOM(html, {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/',
-    beforeParse(w) { w.structuredClone = structuredClone; if (stockage) w.localStorage.setItem(STORAGE_KEY, stockage); }
+    beforeParse(w) { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; if (stockage) w.localStorage.setItem(STORAGE_KEY, stockage); }
   });
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));
   await attendre(500);

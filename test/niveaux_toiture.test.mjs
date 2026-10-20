@@ -50,7 +50,7 @@ test('persistance : aller-retour des deux champs, valeurs invalides ramenées au
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 const ouvrir = async () => {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; } });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   await attendre(500);
   return dom;
 };

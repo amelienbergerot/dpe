@@ -642,7 +642,7 @@ function showPv(r){
 function renderReg(r){
   const box=document.getElementById('reg');
   if(!r){box.hidden=true;box.innerHTML='';return}
-  const jour=new Date().toISOString().slice(0,10);
+  const jour=Open3CL.dateLocale();
   const fr=Open3CL.frise(r,jour), ech=Open3CL.echeancesLocation(r,jour);
   const idx=l=>LET.indexOf(l);
   const dateFr=d=>{const x=new Date(d+'T00:00:00');return (x.getDate()===1?'1er':x.getDate())+' '+x.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
@@ -803,7 +803,7 @@ function launchRange(){
   const box=document.getElementById('rng');
   box.hidden=false;box.innerHTML='<h3>Fourchette</h3><div class="small-print" id="rng-prog">Calcul de '+Math.min(nbCombinaisons(specs),MAX_COMBINAISONS)+' combinaisons…</div>';
   rangeTimer=setTimeout(()=>{
-    calculerFourchette(structuredClone(S),S.incertitudes,{annule:()=>id!==rangeRun,onProgress:(fait,total)=>{const e=document.getElementById('rng-prog');if(e&&id===rangeRun)e.textContent='Calcul de la fourchette… '+Math.round(fait/total*100)+' %'}})
+    calculerFourchette(structuredClone(S),S.incertitudes,{date:Open3CL.dateLocale(),annule:()=>id!==rangeRun,onProgress:(fait,total)=>{const e=document.getElementById('rng-prog');if(e&&id===rangeRun)e.textContent='Calcul de la fourchette… '+Math.round(fait/total*100)+' %'}})
       .then(f=>{if(id===rangeRun)renderRange(f)})
       .catch(e=>{if(id===rangeRun){box.hidden=false;box.innerHTML='<div class="err">Fourchette impossible : '+esc(e.message||String(e))+'</div>'}});
   },250);
@@ -868,7 +868,7 @@ function renderResult(r,msgs){
   const lim=ie!==ig?`<p class="small-print">L’étiquette finale suit la moins bonne des deux : ${ie>ig?'énergie':'climat'}.</p>`:'';
   document.getElementById('res').innerHTML=`
    <div class="final"><div class="big" style="background:${COL[fin][0]};color:${COL[fin][1]}">${LET[fin]}</div>
-     <div><p class="k">ÉTIQUETTE DPE ESTIMÉE</p><p><strong>${fmt(ep)} kWh ep/m²/an</strong></p><p class="k">${fmt(ges)} kg CO₂/m²/an · ${fmt(sh)} m²</p></div></div>
+     <div><p class="k">ÉTIQUETTE DPE ESTIMÉE</p><p><strong>${fmt(ep)} kWh ep/m²/an</strong></p><p class="k">${fmt(ges)} kg CO₂/m²/an · ${fmt(sh)} m² · coef. électricité ${String(r.energie.coefficient).replace('.',',')}</p></div></div>
    ${note}${lim}
    <div class="ladders">${ladder('Énergie',ep,r.seuils.energie,'kWh ep/m²/an',ie)}${ladder('Climat',ges,r.seuils.ges,'kg CO₂/m²/an',ig)}</div>
    <hr>
@@ -908,7 +908,7 @@ function recalc(){
   if(!ls||!Open3CL.saveToStorage(ls,S))tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
   const bad=validate();
   if(bad){renderError(bad);renderRange(null);renderReg(null);renderViz(null);return}
-  try{const st=toEngine();const {result,messages,dpe}=Open3CL.compute(st);renderResult(result,messages);showPv(result);renderReg(result);renderViz(st,dpe);launchRange()}
+  try{const st=toEngine();const {result,messages,dpe}=Open3CL.compute(st,{date:Open3CL.dateLocale()});renderResult(result,messages);showPv(result);renderReg(result);renderViz(st,dpe);launchRange()}
   catch(e){renderError(e.message||String(e));renderReg(null);renderViz(null)}
 }
 const schedule=()=>{clearTimeout(timer);timer=setTimeout(recalc,120)};

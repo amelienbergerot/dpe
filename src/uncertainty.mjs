@@ -90,13 +90,13 @@ export function plan(specs, { max = MAX_COMBINAISONS, graine = 1 } = {}) {
 }
 
 /** Calcule un état avec une affectation de valeurs ; null si l'état obtenu est invalide ou non calculable. */
-export function evaluer(etat, affectation) {
+export function evaluer(etat, affectation, date) {
   try {
     let S = structuredClone(etat);
     for (const [chemin, valeur] of Object.entries(affectation)) ecrire(S, chemin, valeur);
     if (S.mode === 'simple') S = applySimple(S);
     if (validate(S)) return null;
-    const { result } = compute(toEngine(S));
+    const { result } = compute(toEngine(S), { date });
     const e = result.energie;
     const c = result.climat;
     if (!Number.isFinite(e.kwhEpM2) || !Number.isFinite(c.kgCo2M2)) return null;
@@ -161,17 +161,17 @@ const rendreLaMain = () => new Promise((r) => setTimeout(r, 0));
 
 /**
  * Calcule la fourchette de résultats pour un état et ses incertitudes, par lots pour ne pas bloquer l'interface.
- * @param {{ max?: number, graine?: number, lot?: number, onProgress?: (fait:number,total:number)=>void, annule?: ()=>boolean }} opts
+ * @param {{ date?: string, max?: number, graine?: number, lot?: number, onProgress?: (fait:number,total:number)=>void, annule?: ()=>boolean }} opts
  * @returns {Promise<null | { resume: object, combinaisons: number, echantillonne: boolean }>} null si pas d'incertitude active ou si annulé
  */
-export async function calculerFourchette(etat, incertitudes, { max = MAX_COMBINAISONS, graine = 1, lot = 10, onProgress, annule } = {}) {
+export async function calculerFourchette(etat, incertitudes, { max = MAX_COMBINAISONS, graine = 1, lot = 10, onProgress, annule, date } = {}) {
   const specs = specsActives(incertitudes).filter((s) => { try { return lire(etat, s.chemin) !== undefined; } catch { return false; } });
   if (!specs.length) return null;
   const affectations = plan(specs, { max, graine });
   const lignes = [];
   for (let i = 0; i < affectations.length; i += lot) {
     if (annule?.()) return null;
-    for (const affectation of affectations.slice(i, i + lot)) lignes.push({ affectation, res: evaluer(etat, affectation) });
+    for (const affectation of affectations.slice(i, i + lot)) lignes.push({ affectation, res: evaluer(etat, affectation, date) });
     onProgress?.(Math.min(i + lot, affectations.length), affectations.length);
     await rendreLaMain();
   }

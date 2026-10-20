@@ -16,7 +16,7 @@ async function ouvrir(stockage) {
     pretendToBeVisual: true,
     url: 'http://localhost/',
     beforeParse(w) {
-      w.structuredClone = structuredClone;
+      w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20';
       if (stockage) w.localStorage.setItem(STORAGE_KEY, stockage);
     }
   });
@@ -151,7 +151,7 @@ test('stockage indisponible : l’application fonctionne et prévient l’utilis
   const dom = new JSDOM(html, {
     runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/',
     beforeParse(w) {
-      w.structuredClone = structuredClone;
+      w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20';
       Object.defineProperty(w, 'localStorage', { get() { throw new Error('SecurityError'); } });
     }
   });

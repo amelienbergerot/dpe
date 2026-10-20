@@ -44,7 +44,7 @@ test('classes affichées = classes du moteur sur 120 logements (surfaces, altitu
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 async function ouvrir() {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; } });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   await attendre(500);
   return dom;
 }

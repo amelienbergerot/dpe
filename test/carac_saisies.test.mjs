@@ -117,7 +117,7 @@ test('persistance : SCOP et COP, aller-retour et ancien fichier', () => {
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 test('interface : champ SCOP pour une PAC (mode simple et avancé), absent pour une chaudière ; COP du CET', async () => {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; } });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   await attendre(500);
   const d = dom.window.document;
   const saisir = async (id, v) => { const el = d.getElementById(id); el.value = v; el.dispatchEvent(new dom.window.Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); el.dispatchEvent(new dom.window.Event('change', { bubbles: true })); await attendre(500); };

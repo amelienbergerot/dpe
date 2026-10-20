@@ -1,6 +1,7 @@
 // Sauvegarde de la saisie : sérialisation JSON (export/import), lecture défensive d'un fichier non fiable, localStorage.
 // Sans DOM : le stockage est passé en paramètre pour pouvoir être testé.
 import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA, JOULE, FAM_RELEVE, CLIM_TYPES, VERANDA_ORIENTATIONS } from './form.mjs';
+import { dateLocale } from './horloge.mjs';
 import { cheminValide, lire } from './uncertainty.mjs';
 import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS, MITOYENNETES } from './simple.mjs';
 
@@ -146,7 +147,7 @@ export function loadFromStorage(storage) {
 
 /** Nom de fichier d'export : dpe-maison-AAAA-MM-JJ.json */
 export function exportFileName(date = new Date()) {
-  return `dpe-maison-${date.toISOString().slice(0, 10)}.json`;
+  return `dpe-maison-${dateLocale(date)}.json`;
 }
 
 const MAX_INCERTITUDES = 30;

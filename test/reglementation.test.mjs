@@ -101,20 +101,20 @@ test('frise : la ligne en vigueur (1,9) reprend exactement le résultat principa
 });
 
 test('frise : logement sans électricité -> inchangé détecté sur un résultat synthétique', () => {
-  const r = { climat: { classe: 'C' }, energie: { kwhEpM2: 120, classe: 'C', kwhEpM2_2_3: 120, classeAvec2_3: 'C', kwhEpM2_2027: 120, classe2027: 'C' } };
+  const r = { climat: { classe: 'C' }, energie: { kwhEpM2: 120, classe: 'C', kwhEpM2_2026: 120, classe2026: 'C', kwhEpM2_2_3: 120, classeAvec2_3: 'C', kwhEpM2_2027: 120, classe2027: 'C' } };
   assert.equal(frise(r, '2026-10-20').inchange, true);
 });
 
 test('échéances de location : étiquette applicable à chaque date et interdiction', () => {
-  const r = { climat: { classe: 'B' }, energie: { kwhEpM2: 300, classe: 'E', kwhEpM2_2_3: 340, classeAvec2_3: 'F', kwhEpM2_2027: 270, classe2027: 'D' } };
+  const r = { climat: { classe: 'B' }, energie: { kwhEpM2: 300, classe: 'E', kwhEpM2_2026: 300, classe2026: 'E', kwhEpM2_2_3: 340, classeAvec2_3: 'F', kwhEpM2_2027: 270, classe2027: 'D' } };
   const e = echeancesLocation(r, '2026-10-20');
   assert.deepEqual(e.map((x) => [x.debut, x.classeInterdite, x.coefficient, x.finale, x.interdite, x.passee]), [
     ['2025-01-01', 'G', 2.3, 'F', false, true], // F en 2025 : louable (seul G interdit)
     ['2028-01-01', 'F', 1.7, 'D', false, false], // D avec le coefficient 1,7
     ['2034-01-01', 'E', 1.7, 'D', false, false]
   ]);
-  const mauvais = { climat: { classe: 'G' }, energie: { kwhEpM2: 600, classe: 'G', kwhEpM2_2_3: 600, classeAvec2_3: 'G', kwhEpM2_2027: 600, classe2027: 'G' } };
+  const mauvais = { climat: { classe: 'G' }, energie: { kwhEpM2: 600, classe: 'G', kwhEpM2_2026: 600, classe2026: 'G', kwhEpM2_2_3: 600, classeAvec2_3: 'G', kwhEpM2_2027: 600, classe2027: 'G' } };
   assert.ok(echeancesLocation(mauvais, '2026-10-20').every((x) => x.interdite));
-  const limite = { climat: { classe: 'A' }, energie: { kwhEpM2: 300, classe: 'E', kwhEpM2_2_3: 300, classeAvec2_3: 'E', kwhEpM2_2027: 300, classe2027: 'E' } };
+  const limite = { climat: { classe: 'A' }, energie: { kwhEpM2: 300, classe: 'E', kwhEpM2_2026: 300, classe2026: 'E', kwhEpM2_2_3: 300, classeAvec2_3: 'E', kwhEpM2_2027: 300, classe2027: 'E' } };
   assert.deepEqual(echeancesLocation(limite, '2026-10-20').map((x) => x.interdite), [false, false, true]);
 });

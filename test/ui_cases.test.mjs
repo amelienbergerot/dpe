@@ -34,7 +34,7 @@ change('chaudière ventouse (modèle ancien)', (S) => { S.ch[0].modele = 90; }, 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 test('interface : véranda sans mur rattaché -> avertissement ; émetteurs joule -> plus de case sans effet', async () => {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; } });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   await attendre(500);
   const d = dom.window.document;
   d.querySelector('[data-act="mode-avance"]').click();

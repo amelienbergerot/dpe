@@ -15,7 +15,7 @@ export const LETTRES = 'ABCDEFG';
 /** Jalons du coefficient de conversion de l'électricité en énergie primaire. `cle` = champ de `summarize().energie`. */
 export const JALONS = [
   { id: 'avant2026', libelle: 'Jusqu’au 31 décembre 2025', debut: null, fin: '2025-12-31', coefficient: 2.3, cleEp: 'kwhEpM2_2_3', cleClasse: 'classeAvec2_3', source: 'Méthode 3CL-DPE 2021 (coefficient historique)' },
-  { id: '2026', libelle: 'Depuis le 1er janvier 2026', debut: '2026-01-01', fin: '2026-12-31', coefficient: 1.9, cleEp: 'kwhEpM2', cleClasse: 'classe', source: 'Arrêté du 13 août 2025 (JO du 26/08/2025)' },
+  { id: '2026', libelle: 'Depuis le 1er janvier 2026', debut: '2026-01-01', fin: '2026-12-31', coefficient: 1.9, cleEp: 'kwhEpM2_2026', cleClasse: 'classe2026', source: 'Arrêté du 13 août 2025 (JO du 26/08/2025)' },
   { id: '2027', libelle: 'À partir du 1er janvier 2027', debut: '2027-01-01', fin: null, coefficient: 1.7, cleEp: 'kwhEpM2_2027', cleClasse: 'classe2027', source: 'Arrêté du 19 août 2026 (JO du 26/08/2026, NOR VLOL2617030A)' }
 ];
 

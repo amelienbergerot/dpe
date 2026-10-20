@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildDpe, periodeFromAnnee, isolationFields, adjFields, round } from '../src/builder.mjs';
 import { maisonSynth } from './fixture.mjs';
+import { dateLocale } from '../src/horloge.mjs';
 
 const clone = (o) => structuredClone(o);
 const env = (dpe) => dpe.logement.enveloppe;
@@ -85,7 +86,7 @@ test('buildDpe : structure globale', () => {
   assert.equal(env(d).mur_collection.mur.length, 4);
   assert.equal(env(d).baie_vitree_collection.baie_vitree.length, 2);
   assert.equal(env(d).porte_collection.porte.length, 1);
-  assert.equal(d.administratif.date_etablissement_dpe, new Date().toISOString().slice(0, 10));
+  assert.equal(d.administratif.date_etablissement_dpe, dateLocale());
 });
 test('buildDpe : date imposée', () => {
   assert.equal(buildDpe({ ...clone(maisonSynth), date: '2026-03-01' }).administratif.date_etablissement_dpe, '2026-03-01');

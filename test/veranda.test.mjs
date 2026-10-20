@@ -129,7 +129,7 @@ test('persistance : aller-retour, valeurs invalides corrigées, ancien fichier',
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 test('interface (mode avancé) : section Véranda, mur « Donne sur » la véranda, recalcul', async () => {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; } });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   const erreurs = [];
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));
   await attendre(500);

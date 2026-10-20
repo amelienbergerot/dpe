@@ -5,10 +5,15 @@ import { Inertie } from '@open3cl/engine/7_inertie.js';
 import enums from '@open3cl/engine/enums.js';
 import tvs from '@open3cl/engine/tv.js';
 import { buildDpe } from './builder.mjs';
+import { jalonA, pire } from './reglementation.mjs';
 
 let compatSet = false;
 
-export function compute(state, { silent = true } = {}) {
+/**
+ * @param opts.date  AAAA-MM-JJ : si fournie, l'énergie primaire, l'étiquette énergie et l'étiquette finale « principales » suivent le coefficient de l'électricité en vigueur à cette date
+ *                    (2,3 / 1,9 / 1,7 : voir `reglementation.mjs`). Sans date : coefficient du moteur (1,9), résultat indépendant de l'horloge.
+ */
+export function compute(state, { silent = true, date } = {}) {
   if (!compatSet) {
     set_bug_for_bug_compat(); // mode "comme les logiciels certifiés" (écarts mesurés plus faibles sur DPE réels)
     compatSet = true;
@@ -29,7 +34,7 @@ export function compute(state, { silent = true } = {}) {
     Object.assign(console, log);
   }
   if (!out?.logement?.sortie) throw new Error('Le moteur n’a pas pu calculer ce logement (données incomplètes).');
-  const result = summarize(out);
+  const result = summarize(out, date);
   if (!Number.isFinite(result.energie.kwhEpM2)) {
     throw new Error('Résultat non calculable : vérifiez la surface habitable, l’altitude et les générateurs de chauffage.');
   }
@@ -55,7 +60,17 @@ export function seuilsClasses(altId, zoneId, sh) {
   };
 }
 
-export function summarize(dpe) {
+// Coefficient d'énergie primaire de l'électricité avec lequel le moteur calcule ses sorties « principales ».
+const COEF_MOTEUR = 1.9;
+
+/** Usage rééchelonné à un autre coefficient : la part d'électricité de l'usage se déduit du rapport EP / EF au coefficient du moteur (les autres énergies valent 1). */
+function usageAuCoefficient(u, coef) {
+  if (coef === COEF_MOTEUR || !(u.ef > 0)) return u;
+  const part = Math.min(1, Math.max(0, (u.ep / u.ef - 1) / (COEF_MOTEUR - 1)));
+  return { ...u, ep: u.ef * (1 + (coef - 1) * part) };
+}
+
+export function summarize(dpe, date) {
   const so = dpe.logement.sortie;
   const sh = dpe.logement.caracteristique_generale.surface_habitable_logement;
   const ep = so.ep_conso;
@@ -64,17 +79,28 @@ export function summarize(dpe) {
   const cout = so.cout;
   const meteo = dpe.logement.meteo;
   const seuils = meteo ? seuilsClasses(meteo.enum_classe_altitude_id, meteo.enum_zone_climatique_id, sh) : null;
-  const classeFinale = 'ABCDEFG'[Math.max('ABCDEFG'.indexOf(ep.classe_bilan_dpe), 'ABCDEFG'.indexOf(ges.classe_emission_ges))];
+  const parCoef = {
+    2.3: { m2: ep.coeff_2_3_ep_conso_5_usages_m2, classe: ep.coeff_2_3_classe_bilan_dpe, total: ep.coeff_2_3_ep_conso_5_usages },
+    1.9: { m2: ep.ep_conso_5_usages_m2, classe: ep.classe_bilan_dpe, total: ep.ep_conso_5_usages },
+    1.7: { m2: ep.ep_conso_5_usages_2027_m2, classe: ep.classe_bilan_dpe_2027, total: ep.ep_conso_5_usages_2027 }
+  };
+  const coefficient = date ? jalonA(date).coefficient : COEF_MOTEUR;
+  const principal = parCoef[coefficient];
+  const classeFinale = pire(principal.classe, ges.classe_emission_ges);
+  const usage = (u) => usageAuCoefficient(u, coefficient);
   return {
     surface: sh,
     classeFinale,
     seuils,
     energie: {
-      kwhEpM2: ep.ep_conso_5_usages_m2,
-      classe: ep.classe_bilan_dpe,
-      kwhEp: ep.ep_conso_5_usages,
+      coefficient,
+      kwhEpM2: principal.m2,
+      classe: principal.classe,
+      kwhEp: principal.total,
       kwhEf: ef.conso_5_usages,
       kwhEfM2: ef.conso_5_usages_m2,
+      kwhEpM2_2026: parCoef[1.9].m2,
+      classe2026: parCoef[1.9].classe,
       classe2027: ep.classe_bilan_dpe_2027,
       kwhEpM2_2027: ep.ep_conso_5_usages_2027_m2,
       classeAvec2_3: ep.coeff_2_3_classe_bilan_dpe,
@@ -82,10 +108,10 @@ export function summarize(dpe) {
     },
     climat: { kgCo2M2: ges.emission_ges_5_usages_m2, classe: ges.classe_emission_ges, kgCo2: ges.emission_ges_5_usages },
     usages: {
-      chauffage: { ef: ef.conso_ch, ep: ep.ep_conso_ch, ges: ges.emission_ges_ch },
-      ecs: { ef: ef.conso_ecs, ep: ep.ep_conso_ecs, ges: ges.emission_ges_ecs },
-      refroidissement: { ef: ef.conso_fr, ep: ep.ep_conso_fr, ges: ges.emission_ges_fr },
-      eclairage: { ef: ef.conso_eclairage, ep: ep.ep_conso_eclairage, ges: ges.emission_ges_eclairage },
+      chauffage: usage({ ef: ef.conso_ch, ep: ep.ep_conso_ch, ges: ges.emission_ges_ch }),
+      ecs: usage({ ef: ef.conso_ecs, ep: ep.ep_conso_ecs, ges: ges.emission_ges_ecs }),
+      refroidissement: usage({ ef: ef.conso_fr, ep: ep.ep_conso_fr, ges: ges.emission_ges_fr }),
+      eclairage: usage({ ef: ef.conso_eclairage, ep: ep.ep_conso_eclairage, ges: ges.emission_ges_eclairage }),
       auxiliaires: { ef: ef.conso_auxiliaire_generation_ch + (ef.conso_auxiliaire_distribution_ch || 0) + (ef.conso_auxiliaire_ventilation || 0) + (ef.conso_auxiliaire_generation_ecs || 0) + (ef.conso_auxiliaire_distribution_ecs || 0), ep: ep.ep_conso_totale_auxiliaire }
     },
     pv: so.production_electricite?.production_pv > 0 ? { productionKwh: so.production_electricite.production_pv, autoconsommeKwh: so.production_electricite.conso_elec_ac } : null,

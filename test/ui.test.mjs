@@ -13,7 +13,7 @@ before(async () => {
   const vc = new VirtualConsole();
   vc.on('jsdomError', (e) => erreurs.push(e.message));
   vc.on('error', (e) => erreurs.push(String(e)));
-  dom = new JSDOM(readFileSync('dist/estimateur-dpe.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; } }); // jsdom n'expose pas structuredClone (utilisé par le moteur)
+  dom = new JSDOM(readFileSync('dist/estimateur-dpe.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, virtualConsole: vc, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } }); // jsdom n'expose pas structuredClone (utilisé par le moteur)
   await attendre(600);
 });
 
@@ -46,7 +46,7 @@ test('ui : surface habitable vide -> message d’erreur, pas de plantage', async
 });
 
 test('ui : résultat de l’exemple identique à la référence (mode simple par défaut : 206 kWh EP/m², 45 kg CO₂/m², étiquette D)', async () => {
-  const d = new JSDOM(readFileSync('dist/estimateur-dpe.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; } });
+  const d = new JSDOM(readFileSync('dist/estimateur-dpe.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   await attendre(600);
   const t = d.window.document.querySelector('.final').textContent.replace(/\s+/g, ' ');
   assert.match(t, /^D /);

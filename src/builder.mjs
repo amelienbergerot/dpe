@@ -1,6 +1,7 @@
 // Convertit l'état du formulaire (vocabulaire simple) en objet DPE attendu par le moteur Open3CL.
 // Chaque champ est un id d'énumération du moteur (voir enums.js) : le moteur retrouve lui-même
 // les valeurs des tables forfaitaires (U, Sw, k, rendements…) à partir de ces ids.
+import { dateLocale } from './horloge.mjs';
 import tvs from '@open3cl/engine/tv.js';
 import coefB from '@open3cl/engine/3.1_b.js';
 import { zoneFromCode } from './zones.mjs';
@@ -478,7 +479,7 @@ export function buildDpe(st) {
   const dpe = {
     administratif: {
       enum_modele_dpe_id: '1',
-      date_etablissement_dpe: st.date || new Date().toISOString().slice(0, 10),
+      date_etablissement_dpe: st.date || dateLocale(),
       enum_version_id: '2.5'
     },
     logement: {

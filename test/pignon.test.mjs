@@ -62,7 +62,7 @@ test('mode simple : murs générés sans faîtage', () => {
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 test('interface (mode avancé) : champ de hauteur au faîtage et surface brute affichée', async () => {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; } });
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   await attendre(500);
   const d = dom.window.document;
   assert.equal(d.getElementById('f-murs-0-faitage'), null, 'pas de pignon en mode simple');
