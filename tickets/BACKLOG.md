@@ -4,7 +4,6 @@ Prochain identifiant libre : **T-0057**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
-| [T-0036](T-0036-surfaces-chauffage.md) | TODO | P0 | Chauffage à plusieurs installations : surfaces comptées deux fois |
 | [T-0037](T-0037-dates-figees-tests.md) | TODO | P0 | Tests indépendants de l'horloge et date injectable |
 | [T-0038](T-0038-etiquette-principale-jalon.md) | TODO | P0 | Étiquette principale selon le coefficient en vigueur à la date du jour |
 | [T-0039](T-0039-bornes-validation.md) | TODO | P1 | Bornes de validation et d'import des saisies |
@@ -33,6 +32,7 @@ Prochain identifiant libre : **T-0057**
 (rien)
 
 ## Terminé
+- T-0036 — Surfaces de chauffage validées (plus de double comptage : 151 -> 301 kWh/m² supprimé) — 2026-10-20
 - T-0028 — Pignons : hauteur au faîtage (mode avancé), mesure en mode simple (427 tests) — 2026-10-20
 - T-0016 — Catalogue de chauffage complété (poêles bouilleurs et fioul/GPL/charbon, PAC eau glycolée, air chaud, radiateurs gaz, émetteurs électriques) ; PAC hybrides et génériques écartés (418 tests) — 2026-10-20
 - T-0023 — Ponts thermiques du mode simple : analysée puis clôturée sans changement (CANCELLED : l'écart restant est de la dispersion, pas un biais) — 2026-10-20

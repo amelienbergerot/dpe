@@ -963,7 +963,7 @@ form.addEventListener('click',e=>{
   if(a==='del-porte')S.portes.splice(i,1);
   if(a==='add-ecs'&&(S.ecsExtra||[]).length<MAX_ECS_EXTRA)(S.ecsExtra=S.ecsExtra||[]).push(mkEcsExtra());
   if(a==='del-ecs')S.ecsExtra.splice(i,1);
-  if(a==='add-ch')S.ch.push({fam:'joule',modele:0,surface:'',emIdx:0,haute:false,reg:true,interm:1,per:3,puissance:'',scop:'',ventouse:false,hors:false,appoint:{on:false,gen:34},sdb:{on:false,modele:1,surface:5},releve:{on:false,fam:'gaz',modele:93},ecsMixte:false});
+  if(a==='add-ch'){if(S.ch.length===1&&S.ch[0].surface===''&&+S.sh>0)S.ch[0].surface=Math.round(+S.sh/2);S.ch.push({fam:'joule',modele:0,surface:'',emIdx:0,haute:false,reg:true,interm:1,per:3,puissance:'',scop:'',ventouse:false,hors:false,appoint:{on:false,gen:34},sdb:{on:false,modele:1,surface:5},releve:{on:false,fam:'gaz',modele:93},ecsMixte:false})}
   if(a==='del-ch')S.ch.splice(i,1);
   if(/^(add|del)-/.test(a)){const pre={mur:'murs.',pb:'pbs.',ph:'phs.',baie:'baies.',porte:'portes.',ch:'ch.',ecs:'ecsExtra.'}[a.replace(/^(add|del)-/,'')];if(pre)elaguerIncertitudes([pre])}
   renderForm();schedule();

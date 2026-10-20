@@ -290,7 +290,7 @@ export function buildDpe(st) {
     )?.tv_rendement_distribution_ch_id;
   const surfaceChauffeeTotale = chauffages.reduce((a, c) => a + (Number(c.surface) || 0), 0);
   const installationChauffage = chauffages.map((c, idx) => {
-    const surf = Number(c.surface) || (chauffages.length === 1 ? sh : sh - surfaceChauffeeTotale);
+    const surf = Number(c.surface) || (chauffages.length === 1 ? sh : Math.max(0, sh - surfaceChauffeeTotale));
     const mixteCh = idx === 0 && !!c.ecsMixte;
     const gen = {
       description: c.description || 'Générateur de chauffage',

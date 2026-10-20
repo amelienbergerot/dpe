@@ -1,6 +1,6 @@
 # T-0036 — Chauffage à plusieurs installations : surfaces comptées deux fois
 
-- **Statut :** TODO
+- **Statut :** DONE
 - **Priorité :** P0
 - **Origine :** audit technique du 2026-10-20 (`audit/RAPPORT.md`), recommandation R-01 (R-a / OBS-005, OBS-019)
 - **Dépendances :** aucune
@@ -17,4 +17,6 @@ Deux installations sans surface chauffent chacune 100 % de la maison : EP 151 ->
 - 2026-10-20 : ticket créé depuis l'audit.
 
 ## Décisions / tests / problèmes
-(à compléter)
+- Règle de validation : seule la dernière installation peut rester vide (reste du logement) ; les autres ont une surface > 0 ; somme < surface habitable (dernière vide) ou ≤ (toutes renseignées). Le builder borne le reste à 0.
+- Interface : « Ajouter une installation » coupe la surface en deux (première = moitié) pour que l'état reste valide.
+- Tests : `test/surfaces_chauffage.test.mjs` (7).

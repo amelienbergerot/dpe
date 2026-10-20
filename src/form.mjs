@@ -165,6 +165,18 @@ export function validate(S){
   if(!(+S.annee>1000))return 'Indiquez l’année de construction.';
   if(S.mode==='simple'){const e=validateSimple(S);if(e)return e}
   if(S.refends!==''&&S.refends!==undefined&&S.refends!==null&&!(+S.refends>=0&&+S.refends<=500))return 'La longueur de refends doit être comprise entre 0 et 500 m.';
+  if(S.ch.length>1){
+    // chaque installation chauffe une partie de la maison : seule la dernière peut rester vide (= le reste du logement)
+    let total=0;
+    for(const [i,c] of S.ch.entries()){
+      const vide=c.surface===''||c.surface===undefined||c.surface===null;
+      if(vide&&i<S.ch.length-1)return `Chauffage ${i+1} : indiquez la surface chauffée (seule la dernière installation peut rester vide, pour le reste du logement).`;
+      if(!vide&&!(+c.surface>0))return `Chauffage ${i+1} : la surface chauffée doit être positive.`;
+      total+=+c.surface||0;
+    }
+    const dernierVide=S.ch[S.ch.length-1].surface===''||S.ch[S.ch.length-1].surface===undefined;
+    if(dernierVide?total>=+S.sh:total>+S.sh+1e-9)return 'Chauffage : les surfaces chauffées dépassent la surface habitable'+(dernierVide?' (il doit rester une partie du logement pour la dernière installation).':'.');
+  }
   for(const [i,c] of S.ch.entries()){
     if(c.sdb&&c.sdb.on&&!(+c.sdb.surface>0&&+c.sdb.surface<+S.sh))return `Chauffage ${i+1} : indiquez la surface de la salle de bain (inférieure à la surface habitable).`;
     if(c.releve&&c.releve.on){const r=famCh(c.releve.fam);if(!r||!FAM_RELEVE.includes(r.k)||!r.ids.includes(+c.releve.modele))return `Chauffage ${i+1} : choisissez la chaudière en relève.`}
