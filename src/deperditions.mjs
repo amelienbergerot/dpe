@@ -32,7 +32,7 @@ export function deperditionsParElement(dpe) {
     const surface = n(de.surface_porte) * n(de.nb_porte ?? 1);
     elements.push({ id: de.reference, type: 'porte', nom: de.description, surface, u: n(di.uporte), b: n(di.b), wk: n(di.b) * n(di.uporte) * surface });
   }
-  const ponts = liste(env.pont_thermique_collection).map((p) => ({ nom: p.donnee_entree.description, longueur: n(p.donnee_entree.l), k: n(p.donnee_intermediaire.k), wk: n(p.donnee_intermediaire.k) * n(p.donnee_entree.l) }));
+  const ponts = liste(env.pont_thermique_collection).map((p) => ({ nom: p.donnee_entree.description, ref1: p.donnee_entree.reference_1, ref2: p.donnee_entree.reference_2, longueur: n(p.donnee_entree.l), k: n(p.donnee_intermediaire.k), wk: n(p.donnee_intermediaire.k) * n(p.donnee_entree.l) }));
   elements.push({ id: 'ponts', type: 'ponts', nom: 'Ponts thermiques', surface: 0, u: 0, b: 1, wk: ponts.reduce((a, p) => a + p.wk, 0), detail: ponts });
   const totalAir = n(sortie.deperdition_renouvellement_air);
   elements.push({ id: 'air', type: 'air', nom: 'Renouvellement d’air', surface: 0, u: 0, b: 1, wk: totalAir });

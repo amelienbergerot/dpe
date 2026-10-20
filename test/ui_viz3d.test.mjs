@@ -86,3 +86,20 @@ test('visionneuse 3D : détail des ponts thermiques (liaisons, longueur, k, W/K)
   assert.equal(det.open, true);
   assert.match(d.getElementById('vz-info').textContent, /liaisons/);
 });
+
+test('visionneuse 3D : survol d’une liaison -> ses arêtes sont tracées sur la maquette', async () => {
+  const { dom, d, appels } = await ouvrir();
+  const tab = d.getElementById('vz-ponts-tab');
+  const tr = tab.querySelector('tbody tr');
+  const eclat = (el, type) => el.dispatchEvent(new dom.window.Event(type, { bubbles: true }));
+  eclat(tr, 'mouseover');
+  const sans = appels.stroke;
+  eclat(d.getElementById('vz-ecl'), 'input'); // redessin avec la liaison survolée
+  const avecLiaison = appels.stroke - sans;
+  eclat(tab, 'mouseleave');
+  const sans2 = appels.stroke;
+  eclat(d.getElementById('vz-ecl'), 'input');
+  const sansLiaison = appels.stroke - sans2;
+  assert.ok(avecLiaison > sansLiaison, `${avecLiaison} traits avec liaison, ${sansLiaison} sans`);
+  assert.ok(tr.classList.contains('on') === false, 'surbrillance retirée à la sortie');
+});

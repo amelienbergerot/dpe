@@ -55,3 +55,22 @@ test('projection : l’observateur est au sud, au-dessus ; l’est est à droite
   const t = { ...vue, pitch: 0 };
   assert.ok(Math.abs(projeter([5, 0, 2.5], t).y) < 1e-9);
 });
+
+import { aretesPont } from '../src/maison3d.mjs';
+test('arêtes des ponts thermiques : longueur retrouvée sur la maquette, pour chaque liaison', () => {
+  for (const [, S] of cas) {
+    const st = toEngine(S);
+    const c = compute(st);
+    const dep = deperditionsParElement(c.dpe);
+    const m = construireMaison(st, dep);
+    const ponts = dep.elements.find((e) => e.id === 'ponts').detail;
+    assert.ok(ponts.length >= 5);
+    for (const p of ponts) {
+      assert.ok(p.ref1 && p.ref2, p.nom);
+      const a = aretesPont(m, p.ref1, p.ref2);
+      assert.ok(a.length > 0, `aucune arête pour ${p.nom}`);
+      const l = a.filter((x) => x.ref === p.ref2).reduce((s, x) => s + x.longueur, 0);
+      assert.ok(Math.abs(l - p.longueur) / p.longueur < 0.05, `${p.nom} : ${l.toFixed(2)} m sur la maquette pour ${p.longueur} m`);
+    }
+  }
+});

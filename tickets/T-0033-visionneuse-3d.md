@@ -14,3 +14,4 @@ Demande utilisateur (2026-10-20) : une visionneuse 3D simple, avec vue éclatée
 - Interface : curseur d'éclaté, rotation (glisser), zoom (molette), couleur selon W/K ou W/K·m², survol / clic (vue ↔ liste), liste triée avec parts, « Détail des ponts thermiques » (liaison, longueur, k, W/K).
 - Limites : maquette schématique (pas de plan réel, pas de refends, pans de toit non saisis) ; testée dans Chrome headless (capture) et jsdom (canvas simulé) ; tactile non testé.
 - Tests : `test/maison3d.test.mjs`, `test/ui_viz3d.test.mjs`.
+- Suite (2026-10-20) : survol d'une ligne du détail des ponts -> arêtes de la liaison tracées sur la maquette (`aretesPont` : arêtes communes aux deux parois, ou pourtour des menuiseries) ; « Ponts thermiques » sélectionné -> toutes les liaisons. Test : la longueur retrouvée sur la maquette égale la longueur du moteur à 5 % près, pour chaque liaison (modes simple et détaillé).

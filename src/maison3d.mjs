@@ -120,3 +120,42 @@ export function projeter(p, vue) {
   const x1 = x * cy - y * sy, y1 = x * sy + y * cy;
   return { x: x1, y: y1 * sp + z * cp, profondeur: y1 * cp - z * sp };
 }
+
+const sub = (a, b) => a.map((x, i) => x - b[i]);
+const dot = (a, b) => a.reduce((s, x, i) => s + x * b[i], 0);
+const norme = (a) => Math.sqrt(dot(a, a));
+
+/** Segment commun de deux segments colinéaires [a0,a1] et [b0,b1], ou null. */
+function recouvrement(a0, a1, b0, b1) {
+  const d = sub(a1, a0), L2 = dot(d, d);
+  if (L2 < 1e-12) return null;
+  const t = (p) => dot(sub(p, a0), d) / L2;
+  const surLaDroite = (p) => norme(sub(p, add(a0, mul(d, t(p))))) < 1e-4;
+  if (!surLaDroite(b0) || !surLaDroite(b1)) return null;
+  const lo = Math.max(0, Math.min(t(b0), t(b1))), hi = Math.min(1, Math.max(t(b0), t(b1)));
+  if (hi - lo < 1e-6) return null;
+  return [add(a0, mul(d, lo)), add(a0, mul(d, hi))];
+}
+const cotesDe = (pts) => pts.map((p, i) => [p, pts[(i + 1) % pts.length]]);
+
+/**
+ * Arêtes de la maquette où s'applique un pont thermique entre deux éléments (références du moteur).
+ * Menuiserie : pourtour de chaque ouverture ; sinon arêtes communes aux faces des deux parois (reportées sur chacune pour l'éclaté).
+ * @returns {Array<{pts: [number[], number[]], dir: number[], ref: string, longueur: number}>}
+ */
+export function aretesPont(model, ref1, ref2) {
+  const de = (ref) => model.faces.filter((f) => f.id === ref);
+  const out = [];
+  const ajoute = (pts, f, ref) => out.push({ pts, dir: f.dir, ref, longueur: norme(sub(pts[1], pts[0])) });
+  if (/^(baie_vitree|porte)_/.test(String(ref2))) {
+    for (const f of de(ref2)) for (const [a, b] of cotesDe(f.pts)) ajoute([a, b], f, ref2);
+    return out;
+  }
+  for (const fa of de(ref1)) for (const fb of de(ref2)) {
+    for (const [a0, a1] of cotesDe(fa.pts)) for (const [b0, b1] of cotesDe(fb.pts)) {
+      const c = recouvrement(a0, a1, b0, b1);
+      if (c) { ajoute(c, fa, ref1); ajoute(c, fb, ref2); }
+    }
+  }
+  return out;
+}

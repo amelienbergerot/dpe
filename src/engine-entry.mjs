@@ -21,3 +21,4 @@ export { hauteurMur } from './form.mjs';
 export { deperditionsParElement } from './deperditions.mjs';
 export { construireMaison, emprise } from './maison3d.mjs';
 export { projeter } from './maison3d.mjs';
+export { aretesPont } from './maison3d.mjs';

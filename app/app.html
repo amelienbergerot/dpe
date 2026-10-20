@@ -59,6 +59,8 @@ header .row{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;justify-co
 #viz .vz-ponts table{width:100%;border-collapse:collapse;margin-top:6px}
 #viz .vz-ponts th{text-align:left;font-weight:500;color:var(--muted);font-size:.78rem}
 #viz .vz-ponts th:not(:first-child),#viz .vz-ponts td:not(:first-child){text-align:right;font-family:var(--f-mono);font-size:.8rem}
+#viz .vz-ponts tbody tr{cursor:pointer}
+#viz .vz-ponts tbody tr:hover,#viz .vz-ponts tbody tr.on{background:var(--accent-soft)}
 #viz .vz-ponts td,#viz .vz-ponts th{padding:2px 4px;border-top:1px solid var(--line)}
 #viz .vz-leg{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted)}
 #viz .vz-leg i{display:block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(250,224,170),rgb(178,34,42))}
@@ -642,7 +644,7 @@ function renderReg(r){
    +'<div class="small-print">Coefficient 1,9 : arrêté du 13 août 2025 ; 1,7 : arrêté du 19 août 2026 (JO du 26 août 2026), applicable au 1er janvier 2027. Un DPE déjà établi reste valable jusqu’à sa date de fin (10 ans) ; l’arrêté prévoit la délivrance, par l’ADEME, d’une attestation indiquant la nouvelle étiquette des DPE existants. L’arrêté du 11 juin 2026 (mention « A0 », affichage des énergies renouvelables, déperditions de renouvellement d’air détaillées, en vigueur le 1er janvier 2027) n’est pas pris en compte. Un projet d’assouplissement des interdictions de location annoncé en 2026 n’est pas voté et n’est pas pris en compte. Estimation indicative, sans valeur légale.</div>';
 }
 /* ---------- maison 3D : déperditions par élément ---------- */
-const VZ={yaw:0.65,pitch:0.5,zoom:1,eclate:0.6,mode:'tot',sel:null,surv:null,model:null,dep:null,traces:[],drag:null};
+const VZ={pont:null,yaw:0.65,pitch:0.5,zoom:1,eclate:0.6,mode:'tot',sel:null,surv:null,model:null,dep:null,traces:[],drag:null};
 const VZ_PALE=[250,224,170], VZ_FONCE=[178,34,42];
 const vzCouleur=t=>'rgb('+VZ_PALE.map((c,i)=>Math.round(c+(VZ_FONCE[i]-c)*Math.max(0,Math.min(1,t)))).join(',')+')';
 const vzEl=id=>VZ.dep.elements.find(e=>e.id===id);
@@ -654,7 +656,7 @@ function vzDecrit(e){
   if(!e)return 'Toiture (représentation seulement : la déperdition du toit est portée par le plancher haut).';
   const base='<b>'+esc(e.nom)+'</b> : '+fmt(e.wk,1)+' W/K ('+fmt(100*e.part,1)+' % du total)';
   if(e.type==='air')return base+'. Pas de surface : ces déperditions concernent tout le volume chauffé (ventilation et défauts d’étanchéité).';
-  if(e.type==='ponts'){const d=document.getElementById('vz-ponts');if(d)d.open=true;return base+'. '+e.detail.length+' liaisons (plancher / mur, refends, menuiseries…), détaillées ci-dessous ; les parois sont surlignées en traits épais.'}
+  if(e.type==='ponts'){const d=document.getElementById('vz-ponts');if(d)d.open=true;return base+'. '+e.detail.length+' liaisons (plancher / mur, refends, menuiseries…), détaillées ci-dessous ; elles sont tracées en traits épais sur la maquette.'}
   return base+' = '+fmt(e.surface,1)+' m² × U '+fmt(e.u,2)+' W/m²·K'+(e.b<1?' × coefficient de réduction b '+fmt(e.b,2):'')+'.';
 }
 function vzListe(){
@@ -666,11 +668,12 @@ function vzListe(){
   }).join('');
 }
 function vzPonts(){
+  VZ.pont=null;
   const p=vzEl('ponts'), det=document.getElementById('vz-ponts'); if(!p||!det)return;
   const l=[...p.detail].sort((a,b)=>b.wk-a.wk);
   det.querySelector('summary').textContent='Détail des ponts thermiques ('+l.length+' liaisons, '+fmt(p.wk,1)+' W/K)';
   document.getElementById('vz-ponts-tab').innerHTML=l.length?'<table><thead><tr><th>Liaison</th><th>Longueur</th><th>k (W/m·K)</th><th>W/K</th></tr></thead><tbody>'
-    +l.map(x=>'<tr><td>'+esc(x.nom)+'</td><td>'+fmt(x.longueur,1)+' m</td><td>'+fmt(x.k,2)+'</td><td>'+fmt(x.wk,1)+'</td></tr>').join('')+'</tbody></table><div class="small-print">Déperdition d’une liaison = k × longueur. Les valeurs de k sont les valeurs forfaitaires de la méthode selon le type de liaison et l’isolation des parois.</div>':'<div class="small-print">Aucun pont thermique.</div>';
+    +l.map(x=>'<tr data-i="'+p.detail.indexOf(x)+'"><td>'+esc(x.nom)+'</td><td>'+fmt(x.longueur,1)+' m</td><td>'+fmt(x.k,2)+'</td><td>'+fmt(x.wk,1)+'</td></tr>').join('')+'</tbody></table><div class="small-print">Survolez une ligne pour voir la liaison sur la maquette. Déperdition d’une liaison = k × longueur. Les valeurs de k sont les valeurs forfaitaires de la méthode selon le type de liaison et l’isolation des parois.</div>':'<div class="small-print">Aucun pont thermique.</div>';
 }
 function vzInfo(){
   const a=vzActif();
@@ -694,7 +697,7 @@ function vzDessine(){
     const f=t.f, e=f.id?vzEl(f.id):null, ouv=f.kind==='baie'||f.kind==='porte';
     const fond=f.kind==='toit'?'rgba(140,150,160,.22)':(e&&e.wk>0?vzCouleur(vzValeur(e)/mx):'rgba(140,150,160,.35)');
     const choisi=!!f.id&&actif===f.id, estompe=actif!==undefined&&actif!==null&&actif!==''&&!pontsActifs&&actif!=='air'&&!choisi;
-    const surlignePont=pontsActifs&&!ouv&&f.kind!=='toit';
+    const surlignePont=false;
     g.globalAlpha=estompe?.25:(ouv?1:.9);
     g.beginPath(); t.pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)); g.closePath();
     g.fillStyle=fond; g.fill();
@@ -702,6 +705,15 @@ function vzDessine(){
     if(f.kind==='baie'){g.globalAlpha=.5;g.beginPath();g.moveTo(t.pts[0].x,t.pts[0].y);g.lineTo(t.pts[2].x,t.pts[2].y);g.strokeStyle=ink;g.lineWidth=.6;g.stroke()}
   }
   g.globalAlpha=1;
+  // ponts thermiques : arêtes de la liaison survolée, ou de toutes les liaisons quand « Ponts thermiques » est choisi
+  const dets=vzEl('ponts').detail, aff=VZ.pont!==null?[dets[VZ.pont]]:(pontsActifs?dets:[]);
+  g.strokeStyle=acc; g.lineWidth=4; g.lineCap='round';
+  for(const p of aff){if(!p)continue;
+    for(const a of Open3CL.aretesPont(M,p.ref1,p.ref2)){
+      const q=a.pts.map(c=>{const r=projeter3(c.map((v,i)=>v+a.dir[i]*VZ.eclate),vue);return {x:w/2+r.x*k,y:h/2-r.y*k}});
+      g.beginPath();g.moveTo(q[0].x,q[0].y);g.lineTo(q[1].x,q[1].y);g.stroke();
+    }}
+  g.lineCap='butt';
   // repère du nord
   const n=projeter3([0,1,0],{...vue,centre:[0,0,0]}), ny=Math.max(.3,Math.sin(vue.pitch));
   g.strokeStyle=ink; g.fillStyle=ink; g.font='12px sans-serif'; g.textAlign='center'; g.textBaseline='middle';
@@ -742,6 +754,9 @@ function vzInit(box){
   cv.addEventListener('pointerup',fin); cv.addEventListener('pointercancel',fin);
   cv.addEventListener('pointerleave',()=>{if(!VZ.drag&&VZ.surv!==null){VZ.surv=null;rafraichit()}});
   cv.addEventListener('wheel',e=>{e.preventDefault();VZ.zoom=Math.max(.4,Math.min(3,VZ.zoom*(e.deltaY<0?1.1:1/1.1)));vzDessine()},{passive:false});
+  const tab=box.querySelector('#vz-ponts-tab');
+  tab.addEventListener('mouseover',e=>{const tr=e.target.closest('tbody tr');if(!tr||VZ.pont===+tr.dataset.i)return;VZ.pont=+tr.dataset.i;tab.querySelectorAll('tr.on').forEach(x=>x.classList.remove('on'));tr.classList.add('on');vzDessine()});
+  tab.addEventListener('mouseleave',()=>{VZ.pont=null;tab.querySelectorAll('tr.on').forEach(x=>x.classList.remove('on'));vzDessine()});
   liste.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;VZ.sel=VZ.sel===li.dataset.id?null:li.dataset.id;vzListe();rafraichit()});
   liste.addEventListener('mouseover',e=>{const li=e.target.closest('li');if(!li||VZ.surv===li.dataset.id)return;VZ.surv=li.dataset.id;rafraichit()});
   liste.addEventListener('mouseleave',()=>{VZ.surv=null;rafraichit()});
