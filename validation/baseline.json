@@ -1,33 +1,32 @@
 {
  "total": 130,
- "reproductibles": 89,
+ "reproductibles": 97,
  "exclues": {
   "veranda": 6,
   "generateur_generique": 20,
-  "clim": 10,
   "cfg_chauffage_complexe": 7,
   "cfg_ecs_complexe": 6
  },
  "resume": {
   "A": {
-   "n": 89,
+   "n": 97,
    "erreurs": 0,
-   "ep5": 68,
-   "ep10": 85,
-   "ep20": 87,
-   "memeClasse": 66,
-   "uneClasse": 87,
-   "biaisMedianPct": 0.44
+   "ep5": 70,
+   "ep10": 91,
+   "ep20": 95,
+   "memeClasse": 73,
+   "uneClasse": 95,
+   "biaisMedianPct": 0.4
   },
   "B": {
-   "n": 89,
+   "n": 97,
    "erreurs": 0,
-   "ep5": 79,
-   "ep10": 87,
-   "ep20": 88,
-   "memeClasse": 67,
-   "uneClasse": 87,
-   "biaisMedianPct": 0
+   "ep5": 83,
+   "ep10": 93,
+   "ep20": 96,
+   "memeClasse": 73,
+   "uneClasse": 95,
+   "biaisMedianPct": -0.22
   }
  },
  "detail": {
@@ -82,6 +81,13 @@
     "newCl": "E"
    },
    {
+    "f": "2264E0573852T.xml",
+    "ref": 111.113,
+    "new": 93,
+    "refCl": "C",
+    "newCl": "B"
+   },
+   {
     "f": "2287E0104246W.xml",
     "ref": 608,
     "new": 587,
@@ -129,6 +135,13 @@
     "new": 562,
     "refCl": "G",
     "newCl": "G"
+   },
+   {
+    "f": "2287E0429850C.xml",
+    "ref": 316,
+    "new": 265,
+    "refCl": "E",
+    "newCl": "E"
    },
    {
     "f": "2287E0532057D.xml",
@@ -234,6 +247,13 @@
     "new": 346,
     "refCl": "E",
     "newCl": "F"
+   },
+   {
+    "f": "2287E1345114O.xml",
+    "ref": 283,
+    "new": 267,
+    "refCl": "E",
+    "newCl": "E"
    },
    {
     "f": "2287E1429819L.xml",
@@ -390,6 +410,20 @@
     "newCl": "G"
    },
    {
+    "f": "2307E3075089A.xml",
+    "ref": 139,
+    "new": 129,
+    "refCl": "C",
+    "newCl": "C"
+   },
+   {
+    "f": "2313E0840970P.xml",
+    "ref": 167,
+    "new": 170,
+    "refCl": "C",
+    "newCl": "C"
+   },
+   {
     "f": "2316E1073443Z.xml",
     "ref": 284.241724263395,
     "new": 298,
@@ -544,6 +578,13 @@
     "newCl": "G"
    },
    {
+    "f": "2387E0992815Q.xml",
+    "ref": 295,
+    "new": 322,
+    "refCl": "E",
+    "newCl": "E"
+   },
+   {
     "f": "2387E1211881G.xml",
     "ref": 320,
     "new": 318,
@@ -586,6 +627,13 @@
     "newCl": "G"
    },
    {
+    "f": "2395E1220184X.xml",
+    "ref": 187,
+    "new": 200,
+    "refCl": "D",
+    "newCl": "D"
+   },
+   {
     "f": "2395E2052218F.xml",
     "ref": 179,
     "new": 168,
@@ -611,6 +659,13 @@
     "ref": 91,
     "new": 91,
     "refCl": "C",
+    "newCl": "B"
+   },
+   {
+    "f": "2432E0658897O.xml",
+    "ref": 109,
+    "new": 107,
+    "refCl": "B",
     "newCl": "B"
    },
    {
@@ -707,6 +762,13 @@
     "newCl": "E"
    },
    {
+    "f": "2264E0573852T.xml",
+    "ref": 111.113,
+    "new": 90,
+    "refCl": "C",
+    "newCl": "B"
+   },
+   {
     "f": "2287E0104246W.xml",
     "ref": 608,
     "new": 598,
@@ -754,6 +816,13 @@
     "new": 559,
     "refCl": "G",
     "newCl": "G"
+   },
+   {
+    "f": "2287E0429850C.xml",
+    "ref": 316,
+    "new": 275,
+    "refCl": "E",
+    "newCl": "E"
    },
    {
     "f": "2287E0532057D.xml",
@@ -859,6 +928,13 @@
     "new": 333,
     "refCl": "E",
     "newCl": "F"
+   },
+   {
+    "f": "2287E1345114O.xml",
+    "ref": 283,
+    "new": 265,
+    "refCl": "E",
+    "newCl": "E"
    },
    {
     "f": "2287E1429819L.xml",
@@ -1015,6 +1091,20 @@
     "newCl": "G"
    },
    {
+    "f": "2307E3075089A.xml",
+    "ref": 139,
+    "new": 131,
+    "refCl": "C",
+    "newCl": "C"
+   },
+   {
+    "f": "2313E0840970P.xml",
+    "ref": 167,
+    "new": 175,
+    "refCl": "C",
+    "newCl": "D"
+   },
+   {
     "f": "2316E1073443Z.xml",
     "ref": 284.241724263395,
     "new": 288,
@@ -1169,6 +1259,13 @@
     "newCl": "G"
    },
    {
+    "f": "2387E0992815Q.xml",
+    "ref": 295,
+    "new": 309,
+    "refCl": "E",
+    "newCl": "E"
+   },
+   {
     "f": "2387E1211881G.xml",
     "ref": 320,
     "new": 332,
@@ -1211,6 +1308,13 @@
     "newCl": "G"
    },
    {
+    "f": "2395E1220184X.xml",
+    "ref": 187,
+    "new": 194,
+    "refCl": "D",
+    "newCl": "D"
+   },
+   {
     "f": "2395E2052218F.xml",
     "ref": 179,
     "new": 178,
@@ -1236,6 +1340,13 @@
     "ref": 91,
     "new": 91,
     "refCl": "C",
+    "newCl": "B"
+   },
+   {
+    "f": "2432E0658897O.xml",
+    "ref": 109,
+    "new": 106,
+    "refCl": "B",
     "newCl": "B"
    },
    {

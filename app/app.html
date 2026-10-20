@@ -244,7 +244,7 @@ const VENT=opts('type_ventilation',[1,2,25,3,4,5,6,7,8,9,13,14,15,19,20,26,27,28
 /* catalogues de générateurs, état par défaut, conversion et validation : voir src/form.mjs (global Open3CL) */
 const {FAM,JOULE,EAU_EM,ECS_FAM,APPOINT_IDS,famCh,famEcs,ecsIdFor,SAMPLE,mkMur,defaultState}=Open3CL;
 const MAX_ECS_EXTRA=2;
-const {mkEcsExtra,BOIS_PRINCIPAL,PAC_EAU,FAM_RELEVE}=Open3CL;
+const {mkEcsExtra,BOIS_PRINCIPAL,PAC_EAU,FAM_RELEVE,CLIM_TYPES}=Open3CL;
 const {calculerFourchette,specsActives,valeursCandidates,nbCombinaisons,MAX_COMBINAISONS}=Open3CL;
 const {ISO_MURS,ISO_TOITURE,ISO_PLANCHER,COMBLES,VITRAGES,VENTILATIONS,MITOYENNETES,FACADES}=Open3CL;
 const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum de température'],[2,'Programmateur central sans minimum de température'],[4,'Programmation par pièce'],[5,'Programmation par pièce avec détection de présence']];
@@ -429,6 +429,14 @@ function pvChamps(){
   return chk('pv.on','Panneaux solaires photovoltaïques',{r:1})
     +(S.pv.on?`<div class="grid">${F('Nombre de panneaux',num('pv.modules',{step:1,min:1}),'Un panneau ≈ 1,6 m² ≈ 0,3 kWc')}${F('Orientation',sel('pv.orientation',o))}${F('Inclinaison',sel('pv.inclinaison',i),'Toiture classique : 15° à 45°')}</div>`:'');
 }
+function climChamps(){
+  const per=S.clim.type==='aireau'?[[1,'Avant 2008'],[2,'2008 à 2014'],[3,'2015 à 2016'],[4,'2017 et après']]:[[1,'Avant 2008'],[2,'2008 à 2014'],[3,'2015 et après']];
+  return chk('clim.on','Climatisation (pompe à chaleur réversible)',{r:1})
+    +(S.clim.on?`<div class="grid">${F('Type de système',sel('clim.type',CLIM_TYPES,{t:'s',r:1}),null,'wide')}${F('Installée',sel('clim.periode',per))}${F('Surface refroidie (m²)',num('clim.surface'),'Laisser vide pour tout le logement')}</div>`:'');
+}
+function secClim(){
+  return `<details class="sec"><summary><h2>Climatisation</h2><span class="sum">${S.clim.on?esc(CLIM_TYPES.find(x=>x[0]===S.clim.type)[1]):'aucune'}</span></summary><div class="body">${climChamps()}<p class="help">Le besoin de refroidissement de la méthode 3CL est faible en France métropolitaine : l’effet est souvent de quelques kWh/m²/an.</p></div></details>`;
+}
 function secPv(){
   return `<details class="sec"><summary><h2>Électricité photovoltaïque</h2><span class="sum">${S.pv.on?esc(S.pv.modules)+' panneaux':'aucune'}</span></summary><div class="body">${pvChamps()}<p class="help">La méthode 3CL ne compte que la part d’électricité produite et consommée sur place pour les usages réglementaires : l’effet sur l’étiquette est limité.</p></div></details>`;
 }
@@ -513,6 +521,7 @@ function secSimple(){
   ${chk('ch.0.appoint.on','Appoint bois (poêle, insert, foyer)',{r:1})}
   ${S.ch[0].appoint.on?F('Appareil d’appoint',sel('ch.0.appoint.gen',APPOINT_IDS.map(id=>[id,lab('type_generateur_ch',id)]),{t:'i'}),null,'wide'):''}
   ${sep?chk('ecs.pieces','Pièces d’eau éloignées du chauffe-eau (réseau long)'):''}
+  ${climChamps()}
   ${pvChamps()}
   </div></details>`;
 }
@@ -625,7 +634,7 @@ document.getElementById('form').addEventListener('change',e=>{
 });
 function renderForm(focusId){
   const open={};document.querySelectorAll('#form details.sec').forEach((d,i)=>open[i]=d.open);
-  document.getElementById('form').innerHTML=secMode()+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secVent(),secChauffage(),secEcs(),secPv()].join(''));
+  document.getElementById('form').innerHTML=secMode()+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secVent(),secChauffage(),secEcs(),secClim(),secPv()].join(''));
   decorerIncertains();
   if(Object.keys(open).length)document.querySelectorAll('#form details.sec').forEach((d,i)=>{if(i in open)d.open=open[i]});
   if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true})}
@@ -740,6 +749,7 @@ function onChange(ev){
   if(m3){const x=S.ecsExtra[+m3[1]],f=famEcs(x.fam);x.modele=f.ids[0];x.volume=f.vol}
   const m4=p.match(/^ch\.(\d+)\.releve\.fam$/);
   if(m4){const r=S.ch[+m4[1]].releve,f=famCh(r.fam);r.modele=f.ids[Math.min(f.ids.length-1,Math.floor(f.ids.length/2))]}
+  if(p==='clim.type'&&S.clim.type==='airair'&&+S.clim.periode>3)S.clim.periode=3;
   const m2=p.match(/^ecs\.fam$/);
   if(m2){const f=famEcs(S.ecs.fam);S.ecs.modele=f.ids[0];S.ecs.volume=f.vol}
   if(simple)S=Open3CL.applySimple(S);

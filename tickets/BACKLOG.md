@@ -5,7 +5,6 @@ Prochain identifiant libre : **T-0027**
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
-| [T-0024](T-0024-clim-solaire-thermique.md) | IDEA | P3 | Climatisation et solaire thermique |
 | [T-0023](T-0023-ponts-mode-simple.md) | IDEA | P3 | Ponts thermiques et isolation « très bonne » du mode simple |
 | [T-0025](T-0025-verandas.md) | IDEA | P3 | Vérandas, loggias et espaces tampons solarisés |
 | [T-0016](T-0016-completer-catalogue-generateurs.md) | IDEA | P3 | Compléter le catalogue de générateurs (PAC hybrides, etc.) |
@@ -15,6 +14,7 @@ Prochain identifiant libre : **T-0027**
 (rien)
 
 ## Terminé
+- T-0024 — Climatisation (solaire thermique écarté : 2 %) ; 91/97 maisons à ±10 % sur DPE réels (386 tests) — 2026-10-20
 - T-0026 — Chauffage à plusieurs générateurs (salle de bain électrique, relève de PAC) : 85/89 maisons à ±10 % sur DPE réels (376 tests) — 2026-10-20
 - T-0007 — Maison mitoyenne (mode simple), adjacences mitoyennes (mode avancé) ; masques écartés (364 tests) — 2026-10-20
 - T-0004 — Caractéristiques de générateurs saisies (puissance, SCOP / COP) : 74/76 maisons à ±10 % sur DPE réels (359 tests) — 2026-10-20
@@ -40,4 +40,4 @@ Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; ré
 Ordre conseillé : le cœur du pitch est fait ; restent T-0018 (mode simple vs ADEME), T-0020 (DPE à +25 %), T-0001 (mobile / thème sombre) et les cas exclus T-0003..T-0006.
 
 ## Reprise
-État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 85/89, même classe 66/89. Tests : `npm test` (376), `npm run validate`.
+État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 91/97, même classe 73/97. Tests : `npm test` (386), `npm run validate`.

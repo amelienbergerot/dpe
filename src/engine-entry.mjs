@@ -15,3 +15,4 @@ export { altitudesPossibles } from './zones.mjs';
 export { fenetresSuggerees } from './simple.mjs';
 export { mkEcsExtra, MAX_ECS_EXTRA } from './form.mjs';
 export { BOIS_PRINCIPAL, PAC_EAU, FAM_RELEVE } from './form.mjs';
+export { CLIM_TYPES, climGenerateur } from './form.mjs';

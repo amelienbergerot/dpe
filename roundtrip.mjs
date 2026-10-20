@@ -124,7 +124,10 @@ function dpeToState(d) {
     if (chauffages[0]?.ecsMixte) { if (ecsListe[0].mixte) chauffages[0].generateurEcs = ecsListe[0].generateur; else reasons.push('ecs_mixte_absente'); }
     st.ecs = ecsListe.length === 1 ? ecsListe[0] : ecsListe.map((x) => ({ ...x }));
   }
-  if (arr(L.climatisation_collection, 'climatisation').length) reasons.push('clim');
+  // climatisation : systèmes thermodynamiques à valeurs forfaitaires (PAC air/air ou air/eau)
+  { const cl = arr(L.climatisation_collection, 'climatisation').map((x) => x.donnee_entree);
+    if (cl.some((x) => String(x.enum_methode_saisie_carac_sys_id) !== '1' || !(Number(x.enum_type_generateur_fr_id) >= 1 && Number(x.enum_type_generateur_fr_id) <= 7))) reasons.push('clim_complexe');
+    else if (cl.length) st.clim = cl.map((x) => ({ generateur: x.enum_type_generateur_fr_id, periode: x.enum_periode_installation_fr_id, surface: x.surface_clim, energie: x.enum_type_energie_id || 1 })); }
   { const e = L.production_elec_enr; const de = e?.donnee_entree ?? arr(e, 'production_elec_enr')[0]?.donnee_entree; if (de && Number(de.presence_production_pv) === 1) {
       if (arr(e, 'production_elec_enr').length > 1) reasons.push('enr_multiple');
       else st.pv = arr(e.panneaux_pv_collection, 'panneaux_pv').filter((p) => p.nombre_module || p.surface_totale_capteurs)

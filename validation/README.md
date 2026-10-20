@@ -1,6 +1,6 @@
 # Validation sur DPE réels
 
-`npm run validate` rejoue les 299 DPE ADEME des fixtures Open3CL (maisons uniquement : 130, dont 89 reproductibles par le formulaire),
+`npm run validate` rejoue les 299 DPE ADEME des fixtures Open3CL (maisons uniquement : 130, dont 97 reproductibles par le formulaire),
 reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et compare à `baseline.json`.
 
 - Fixtures : `git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine` (dossier ignoré par git, licence MIT) ou variable `OPEN3CL_FIXTURES`.
@@ -11,8 +11,8 @@ reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et 
 ## Résultat de référence (2026-10-20, moteur 1.7.0)
 | | EP ±5 % | ±10 % | ±20 % | même classe | à une classe près | biais médian |
 |--|--|--|--|--|--|--|
-| A (utilisateur) | 68/89 | 85/89 | 87/89 | 66/89 | 87/89 | +0,4 % |
-| B (ponts du DPE) | 79/89 | 87/89 | 88/89 | 67/89 | 87/89 | 0,0 % |
+| A (utilisateur) | 70/97 | 91/97 | 95/97 | 73/97 | 95/97 | +0,4 % |
+| B (ponts du DPE) | 83/97 | 93/97 | 96/97 | 73/97 | 95/97 | −0,2 % |
 
 ## Écarts résiduels
 Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait 34/50 à ±5 %, 46/50 à ±10 %, biais +1,8 %. Après T-0017 : 49/50 à ±10 %, le dernier écart (2187E0982013C, +25 %) venait de l'enduit isolant sur mur ancien (T-0020) : corrigé, plus aucune maison au-delà de 10 %. Le drapeau `paroi_ancienne` des XML est résolu par maison (appliqué ou non selon la déperdition des murs du DPE, voir `resoudreEnduit` dans `roundtrip.mjs`).
@@ -41,3 +41,6 @@ Les caractéristiques de générateurs saisies (puissance, SCOP / COP ; T-0004) 
 
 ## Maisons reproductibles : 76 -> 89
 Les installations de chauffage à plusieurs générateurs (appoint bois + salle de bain électrique, relève de PAC, relève de chaudière bois ; T-0026) ajoutent 13 maisons : 11 à ±10 %, 2 plus loin (2542E0238063B −18 %, 2595E0377407M −27 % : PAC hybride). Restent exclus : générateurs génériques (20), climatisation (10), vérandas (6), ECS en configuration complexe (6), chauffage complexe restant (7 : un générateur sur deux émetteurs, PAC hybrides à deux installations…).
+
+## Maisons reproductibles : 89 -> 97
+La climatisation (T-0024) ajoute 8 maisons : 6 à ±10 %, 2 à −16 % (2264E0573852T, 2287E0429850C) à cause d'une **anomalie du DPE de référence** (apport interne de froid 3,4 × 10⁶ et 1,8 × 10⁷ au lieu de ≈ 10⁴, donc un besoin de froid 25 à 30 fois trop fort). Restent exclus : générateurs génériques (20), vérandas (6), ECS en configuration complexe (6), chauffage complexe restant (7).

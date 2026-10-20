@@ -68,9 +68,13 @@ export const SAMPLE=()=>({
   ecs:{fam:'ballon',modele:69,volume:200,cop:'',pieces:false,hors:false},
   mode:'avance',simple:DEFAULT_SIMPLE(),incertitudes:{},
   pv:{on:false,modules:10,orientation:3,inclinaison:2},
-  ecsExtra:[]
+  ecsExtra:[],
+  clim:{on:false,type:'airair',periode:3,surface:''}
 });
 /** Production d'eau chaude supplémentaire (autre partie de la maison). */
+/** Climatisation : identifiants moteur selon le type (PAC air/air 1-3, air/eau 4-7) et la période d'installation (1 avant 2008, 2 de 2008 à 2014, 3 depuis 2015). */
+export const CLIM_TYPES=[['airair','Pompe à chaleur air/air réversible (split, gainable)'],['aireau','Pompe à chaleur air/eau réversible']];
+export const climGenerateur=(type,periode)=>type==='aireau'?[4,5,6,7][Math.min(3,Math.max(0,+periode-1))]:[1,2,3][Math.min(2,Math.max(0,+periode-1))];
 export const BOIS_PRINCIPAL=['poele','poeleg'];
 export const PAC_EAU=['pacae','pacee','pacgeo'];
 export const FAM_RELEVE=['gaz','fioul','gpl'];
@@ -127,6 +131,7 @@ export function toEngine(S){
   st.ecs=mixte?{}:{generateur:+e.modele,energie:ef.e,stockage:ef.stock,volume:ef.stock===3?(+e.volume||ef.vol):0,cop:FAM_ECS_PAC.includes(ef.k)&&+e.cop>0?+e.cop:undefined,piecesNonContigues:!!e.pieces,horsVolumeChauffe:!!e.hors};
   const extras=(S.ecsExtra||[]).map(x=>{const f=famEcs(x.fam)||ECS_FAM[0];return {surface:+x.surface||undefined,generateur:+x.modele,energie:f.e,stockage:f.stock,volume:f.stock===3?(+x.volume||f.vol):0,cop:FAM_ECS_PAC.includes(f.k)&&+x.cop>0?+x.cop:undefined,piecesNonContigues:!!x.pieces,horsVolumeChauffe:!!x.hors}});
   if(extras.length)st.ecs=[st.ecs,...extras];
+  if(S.clim&&S.clim.on)st.clim=[{generateur:climGenerateur(S.clim.type,S.clim.periode),periode:Math.min(3,Math.max(1,+S.clim.periode||3)),surface:+S.clim.surface||+S.sh,energie:1}];
   if(S.pv&&S.pv.on)st.pv=[{modules:+S.pv.modules,orientation:+S.pv.orientation,inclinaison:+S.pv.inclinaison}];
   return st;
 }
@@ -148,6 +153,7 @@ export function validate(S){
     for(const x of S.ecsExtra){if(!(+x.surface>0))return 'Eau chaude supplémentaire : indiquez la surface desservie.';total+=+x.surface}
     if(total>=+S.sh)return 'Eau chaude supplémentaire : les surfaces desservies doivent laisser une partie du logement à la première production d’eau chaude.';
   }
+  if(S.clim&&S.clim.on&&S.clim.surface!==''&&!(+S.clim.surface>0&&+S.clim.surface<=+S.sh))return 'Climatisation : la surface refroidie doit être inférieure ou égale à la surface habitable (laissez vide pour tout le logement).';
   if(S.pv&&S.pv.on&&!(Number.isInteger(+S.pv.modules)&&+S.pv.modules>0&&+S.pv.modules<=200))return 'Photovoltaïque : indiquez un nombre de panneaux entier entre 1 et 200.';
   if(!S.murs.length||!S.pbs.length||!S.phs.length)return 'Il faut au moins un mur, un plancher bas et une toiture.';
   for(const [nom,liste] of [['mur',S.murs],['plancher',S.pbs],['toiture',S.phs]])for(const x of liste)if(x.iso&&x.iso.mode==='u'&&!(+x.iso.u>0&&+x.iso.u<=6))return `U de « ${x.nom} » : indiquez une valeur entre 0 et 6 W/m²·K.`;

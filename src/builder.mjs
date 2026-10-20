@@ -433,6 +433,20 @@ export function buildDpe(st) {
       }
     : undefined;
 
+  // ---- climatisation : systèmes { generateur (enum_type_generateur_fr_id), periode (1 avant 2008, 2 de 2008 à 2014, 3 depuis 2015), surface (m² refroidis), energie }
+  const climatisations = (st.clim || []).filter((c) => Number(c.surface) > 0).map((c, i) => ({
+    donnee_entree: {
+      description: c.description || `Climatisation ${i + 1}`,
+      reference: `clim_${i}`,
+      enum_type_generateur_fr_id: s(c.generateur),
+      enum_periode_installation_fr_id: s(c.periode ?? 3),
+      enum_type_energie_id: s(c.energie ?? 1),
+      enum_methode_saisie_carac_sys_id: '1',
+      surface_clim: Number(c.surface)
+    },
+    donnee_intermediaire: {}
+  }));
+
   // ---- inertie (le moteur la recalcule ; ces drapeaux servent de valeur initiale)
   const dpe = {
     administratif: {
@@ -467,7 +481,7 @@ export function buildDpe(st) {
         ets_collection: { ets: [] }
       },
       ventilation_collection: { ventilation },
-      climatisation_collection: '',
+      climatisation_collection: climatisations.length ? { climatisation: climatisations } : '',
       installation_chauffage_collection: { installation_chauffage: installationChauffage },
       installation_ecs_collection: { installation_ecs: installationEcs },
       ...(productionEnr ? { production_elec_enr: productionEnr } : {})
