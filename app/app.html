@@ -221,16 +221,16 @@ const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const opts=(table,ids)=>ids.map(i=>[i,lab(table,i)]);
 
 const ORIENT=[['sud','Sud'],['nord','Nord'],['est','Est'],['ouest','Ouest']];
-const ADJ_MUR=[[1,'Extérieur'],[8,'Garage'],[9,'Cellier'],[6,'Sous-sol non chauffé'],[7,'Autre local non chauffé'],[10,'Véranda ou loggia fermée']];
+const ADJ_MUR=[[1,'Extérieur'],[22,'Mitoyen : logement chauffé voisin (aucune déperdition)'],[4,'Mitoyen : local non résidentiel (commerce, atelier…)'],[8,'Garage'],[9,'Cellier'],[6,'Sous-sol non chauffé'],[7,'Autre local non chauffé'],[21,'Autres dépendances'],[2,'Paroi enterrée'],[10,'Véranda ou loggia fermée']];
 const MAT=[[12,'Parpaing (blocs béton creux)'],[11,'Blocs béton pleins'],[13,'Béton banché'],[10,'Briques creuses'],[15,'Brique alvéolaire (monomur)'],[8,'Briques pleines'],[9,'Briques pleines doubles avec lame d’air'],[2,'Pierre (moellons, un seul matériau)'],[3,'Pierre avec remplissage tout venant'],[4,'Pisé ou terre crue'],[6,'Pan de bois avec remplissage'],[5,'Pan de bois sans remplissage'],[7,'Bois massif (rondins)'],[16,'Béton cellulaire avant 2013'],[17,'Béton cellulaire depuis 2013'],[18,'Ossature bois isolée, 2006 et après'],[24,'Ossature bois isolée, 2001-2005'],[26,'Ossature bois isolée, avant 2001'],[19,'Sandwich béton / isolant / béton'],[1,'Je ne sais pas']];
 const DOUBL=[[2,'Aucun doublage'],[5,'Doublage connu (plâtre, brique, bois)'],[3,'Doublage indéterminé ou lame d’air < 15 mm'],[4,'Doublage indéterminé, lame d’air > 15 mm'],[1,'Inconnu']];
 const ISO_MODE=[['aucune','Non isolé'],['epaisseur','Isolé, épaisseur d’isolant connue'],['resistance','Isolé, résistance thermique R connue'],['periode','Isolé, année d’isolation connue'],['inconnue','Isolé, caractéristiques inconnues'],['construction','Je ne sais pas (valeur selon l’année de construction)'],['u','U connu (document justificatif, étude thermique)']];
 const ISO_TYPE_MUR=[[3,'Par l’intérieur (ITI)'],[4,'Par l’extérieur (ITE)'],[5,'Répartie (ITR)'],[6,'Intérieur + extérieur']];
 const ISO_TYPE_PL=[[3,'Sous la dalle / sous le plancher'],[4,'Au-dessus / sur le plancher']];
 const PERIODES=range(1,10).map(i=>[i,lab('periode_isolation',i)]);
-const ADJ_PB=[[5,'Terre-plein'],[3,'Vide sanitaire'],[6,'Sous-sol non chauffé'],[8,'Garage'],[9,'Cellier'],[1,'Extérieur (porche, passage)']];
+const ADJ_PB=[[5,'Terre-plein'],[3,'Vide sanitaire'],[6,'Sous-sol non chauffé'],[8,'Garage'],[9,'Cellier'],[7,'Autre local non chauffé'],[21,'Autres dépendances'],[22,'Logement chauffé en dessous (aucune déperdition)'],[1,'Extérieur (porche, passage)']];
 const TYPE_PB=[[9,'Dalle béton'],[11,'Entrevous terre cuite et poutrelles béton'],[12,'Entrevous isolant'],[10,'Plancher bois sur solives bois'],[2,'Plancher avec ou sans remplissage'],[8,'Voûtains briques ou moellons'],[1,'Je ne sais pas']];
-const ADJ_PH=[[11,'Combles perdus fortement ventilés (tuiles)'],[12,'Combles perdus faiblement ventilés'],[13,'Combles perdus très faiblement ventilés'],[1,'Toiture directement sur l’extérieur (rampants, combles aménagés, toit-terrasse)'],[8,'Garage'],[7,'Autre local non chauffé']];
+const ADJ_PH=[[11,'Combles perdus fortement ventilés (tuiles)'],[12,'Combles perdus faiblement ventilés'],[13,'Combles perdus très faiblement ventilés'],[1,'Toiture directement sur l’extérieur (rampants, combles aménagés, toit-terrasse)'],[22,'Logement chauffé au-dessus (aucune déperdition)'],[8,'Garage'],[7,'Autre local non chauffé']];
 const TYPE_PH=[[4,'Plafond entre solives bois'],[9,'Plafond bois sur solives bois'],[8,'Dalle béton'],[11,'Entrevous terre cuite et poutrelles béton'],[12,'Combles aménagés sous rampant'],[14,'Plaque de plâtre'],[16,'Bac acier'],[2,'Plafond avec ou sans remplissage'],[1,'Je ne sais pas']];
 const VITRAGE=[[2,'Double vitrage'],[1,'Simple vitrage'],[3,'Triple vitrage'],[4,'Survitrage']];
 const MENUIS=[[5,'PVC'],[3,'Bois'],[4,'Bois / métal'],[6,'Métal avec rupture de pont thermique'],[7,'Métal sans rupture de pont thermique']];
@@ -246,7 +246,7 @@ const {FAM,JOULE,EAU_EM,ECS_FAM,APPOINT_IDS,famCh,famEcs,ecsIdFor,SAMPLE,mkMur,d
 const MAX_ECS_EXTRA=2;
 const {mkEcsExtra}=Open3CL;
 const {calculerFourchette,specsActives,valeursCandidates,nbCombinaisons,MAX_COMBINAISONS}=Open3CL;
-const {ISO_MURS,ISO_TOITURE,ISO_PLANCHER,COMBLES,VITRAGES,VENTILATIONS,FACADES}=Open3CL;
+const {ISO_MURS,ISO_TOITURE,ISO_PLANCHER,COMBLES,VITRAGES,VENTILATIONS,MITOYENNETES,FACADES}=Open3CL;
 const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum de température'],[2,'Programmateur central sans minimum de température'],[4,'Programmation par pièce'],[5,'Programmation par pièce avec détection de présence']];
 const PER_EM=[[3,'Après 2000'],[2,'1981 à 2000'],[1,'Avant 1981']];
 
@@ -503,6 +503,7 @@ function secSimple(){
   </div>`:''}`)
   +`<details class="sec"><summary><h2>Préciser (facultatif)</h2></summary><div class="body"><div class="grid">
     ${F('Isolation du plancher bas',sel('simple.isoPlancher',ISO_PLANCHER),null,'wide')}
+    ${F('Maison mitoyenne',sel('simple.mitoyen',MITOYENNETES),'Les pignons mitoyens (ouest, puis est) ne déperdent pas et n’ont pas de fenêtre','wide')}
     ${f.em==='eau'?F('Émetteurs',sel('ch.0.emIdx',EAU_EM.map((e,k)=>[k,e.l]),{t:'i'}),null,'wide'):''}
   </div>
   ${chk('ch.0.appoint.on','Appoint bois (poêle, insert, foyer)',{r:1})}

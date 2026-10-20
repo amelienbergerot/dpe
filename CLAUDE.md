@@ -7,7 +7,7 @@ Application web (fichier HTML unique) qui estime le DPE d'une maison individuell
     npm install
     node build_app.mjs            # -> dist/estimateur-dpe.html (bundle esbuild + app/app.html)
     node test_synth.mjs           # maison synthétique, calcul en Node
-    npm test                      # 359 tests (unitaires + UI jsdom, node:test), reconstruit dist/ avant ; npm run test:coverage pour la couverture
+    npm test                      # 364 tests (unitaires + UI jsdom, node:test), reconstruit dist/ avant ; npm run test:coverage pour la couverture
 node package_deploy.mjs       # tests + build + archive de déploiement -> releases/estimateur-dpe-<version>-<date>.zip
 node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'import de playwright)
 
@@ -35,7 +35,6 @@ Exclus : vérandas, climatisation, solaire thermique, U saisis directement, gén
 
 ## Pistes
 - Gérer les cas exclus (clim, solaire thermique, vérandas) ; les U saisis sont gérés ; le photovoltaïque est géré.
-- Masques solaires, murs mitoyens, plusieurs plafonds/planchers avec rattachement mur par mur plus fin.
 - Tester l'UI sur mobile (barre de résultat fixe en bas sous 960 px) et en thème sombre.
 - Les familles de générateurs (`FAM`, `ECS_FAM` dans `src/form.mjs`) mappent des plages d'ids d'énumération ; contrôlées contre `enums.js` par `test/catalogues.test.mjs`.
 - Pièges moteur : `presence_joint` non défini = « sans joints » ; `tv_rendement_distribution_ch_id` requis pour émetteurs « sans réseau » ; `pn` par défaut = 1,2·GV·(19−tbase)/0,95³.

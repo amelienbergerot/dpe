@@ -163,3 +163,19 @@ test('mode simple : aide à la saisie du nombre de fenêtres selon la surface', 
   await p.saisir('f-sh', '60');
   assert.match(p.d.getElementById('form').textContent, /Pour 60 m²/);
 });
+
+test('mode simple : « Maison mitoyenne » dans « Préciser » -> recalcul, et choix de mitoyenneté en mode avancé', async () => {
+  const p = await ouvrir();
+  const ep0 = p.ep();
+  await p.saisir('f-simple-mitoyen', 'un');
+  assert.ok(p.ep() < ep0, `${p.ep()} < ${ep0}`);
+  assert.equal(p.stocke().etat.murs[3].adjacence, 22);
+  await p.clic('[data-act="mode-avance"]');
+  const opts = [...p.d.getElementById('f-murs-3-adjacence').options].map((o) => o.value);
+  assert.ok(opts.includes('22') && opts.includes('4') && opts.includes('2'), opts.join(','));
+  assert.equal(p.d.getElementById('f-murs-3-adjacence').value, '22');
+  const pb = [...p.d.getElementById('f-pbs-0-adj').options].map((o) => o.value);
+  assert.ok(pb.includes('22'));
+  const ph = [...p.d.getElementById('f-phs-0-adj').options].map((o) => o.value);
+  assert.ok(ph.includes('22'));
+});

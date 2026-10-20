@@ -2,7 +2,7 @@
 // Sans DOM : le stockage est passé en paramètre pour pouvoir être testé.
 import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA } from './form.mjs';
 import { cheminValide, lire } from './uncertainty.mjs';
-import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS } from './simple.mjs';
+import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS, MITOYENNETES } from './simple.mjs';
 
 export const STORAGE_KEY = 'dpe-maison-v1';
 export const APP_ID = 'estimateur-dpe-maison';
@@ -93,7 +93,8 @@ function normaliser(etat) {
   const ds = def.simple;
   Object.assign(out.simple, {
     isoMurs: dans(ISO_MURS, out.simple.isoMurs, ds.isoMurs), isoToiture: dans(ISO_TOITURE, out.simple.isoToiture, ds.isoToiture), isoPlancher: dans(ISO_PLANCHER, out.simple.isoPlancher, ds.isoPlancher),
-    comble: dans(COMBLES, out.simple.comble, ds.comble), vitrage: dans(VITRAGES, out.simple.vitrage, ds.vitrage), ventilation: dans(VENTILATIONS, out.simple.ventilation, ds.ventilation)
+    comble: dans(COMBLES, out.simple.comble, ds.comble), vitrage: dans(VITRAGES, out.simple.vitrage, ds.vitrage), ventilation: dans(VENTILATIONS, out.simple.ventilation, ds.ventilation),
+    mitoyen: dans(MITOYENNETES, out.simple.mitoyen, ds.mitoyen)
   });
   // valeurs énumérées et références entre éléments
   for (const m of out.murs) {

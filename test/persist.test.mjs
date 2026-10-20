@@ -236,3 +236,14 @@ test('incertitudes : en mode simple, les champs du détail regénéré sont éca
   a.incertitudes = { 'murs.0.longueur': { min: 5, max: 9 } };
   assert.deepEqual(Object.keys(parseState(exporte(a)).incertitudes), ['murs.0.longueur']);
 });
+
+test('mitoyenneté : valeur inconnue ramenée à « non », valeurs valides conservées', () => {
+  const s = defaultState();
+  s.simple.mitoyen = 'un';
+  assert.equal(parseState(exporte(s)).simple.mitoyen, 'un');
+  s.simple.mitoyen = 'trois';
+  assert.equal(parseState(exporte(s)).simple.mitoyen, 'non');
+  const a = defaultState();
+  delete a.simple.mitoyen;
+  assert.equal(parseState(exporte(a)).simple.mitoyen, 'non');
+});

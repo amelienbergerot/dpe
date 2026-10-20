@@ -13,6 +13,7 @@ export const ISO_TOITURE = [['inconnue', 'Je ne sais pas (selon l’année de co
 export const ISO_PLANCHER = [['inconnue', 'Je ne sais pas (selon l’année de construction)'], ['aucune', 'Non isolé'], ['isole', 'Isolé']];
 export const COMBLES = [['perdu', 'Combles perdus (non aménagés)'], ['amenage', 'Combles aménagés (isolation sous les rampants)']];
 export const VITRAGES = [[2, 'Double vitrage'], [1, 'Simple vitrage'], [3, 'Triple vitrage']];
+export const MITOYENNETES = [['non', 'Non : toutes les façades sont exposées'], ['un', 'Mitoyenne d’un côté (un pignon contre un logement chauffé)'], ['deux', 'Mitoyenne des deux côtés (deux pignons contre des logements chauffés)']];
 export const VENTILATIONS = [['fenetres', 'Ouverture des fenêtres, sans bouches d’extraction'], ['naturelle', 'Entrées d’air et extraction naturelle'], ['vmc1', 'VMC simple flux'], ['vmc2', 'VMC double flux']];
 
 // Surface vitrée moyenne des maisons des 50 DPE réels reproductibles (fixtures Open3CL) : médiane 12,8 % de la surface habitable
@@ -36,7 +37,8 @@ export const DEFAULT_SIMPLE = () => ({
   isoPlancher: 'inconnue',
   vitrage: 2,
   fenetres: { sud: 4, nord: 2, est: 1, ouest: 1 },
-  ventilation: 'fenetres'
+  ventilation: 'fenetres',
+  mitoyen: 'non'
 });
 
 const nombre = (v, def) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Number(v) : def);
@@ -81,15 +83,17 @@ export function applySimple(S) {
   const g = geometrie(S.sh, S.niveaux, S.hsp);
   const annee = nombre(S.annee, 1975);
   const cotes = { sud: g.long, nord: g.long, est: g.court, ouest: g.court };
+  // pignons mitoyens (est, puis ouest) : contre un logement chauffé, sans déperdition (adjacence 22) ni fenêtre
+  const mitoyens = { non: [], un: ['ouest'], deux: ['ouest', 'est'] }[sm.mitoyen] ?? [];
   const murs = FACADES.map((o) => ({
-    nom: `Façade ${o}`, orientation: o, longueur: r2(cotes[o]), hauteur: r2(g.hauteur), adjacence: 1, materiau: 1, epaisseur: 20, doublage: 1, enduit: false, iso: isoMur(sm.isoMurs), pb: 0, ph: 0
+    nom: `Façade ${o}`, orientation: o, longueur: r2(cotes[o]), hauteur: r2(g.hauteur), adjacence: mitoyens.includes(o) ? 22 : 1, materiau: 1, epaisseur: 20, doublage: 1, enduit: false, iso: isoMur(sm.isoMurs), pb: 0, ph: 0
   }));
   const pbs = [{ nom: 'Plancher bas', adj: 5, surface: r2(g.emprise), perimetre: r2(2 * (g.long + g.court)), type: 9, iso: isoPlancher(sm.isoPlancher) }];
   const amenage = sm.comble === 'amenage';
   const phs = [amenage
     ? { nom: 'Combles aménagés', adj: 1, surface: r2(g.emprise * RAMPANTS), type: 12, iso: isoToiture(sm.isoToiture) }
     : { nom: 'Combles perdus', adj: 11, surface: r2(g.emprise), type: 4, iso: isoToiture(sm.isoToiture) }];
-  const baies = FACADES.map((o, i) => ({ o, i, n: entier(sm.fenetres[o]) }))
+  const baies = FACADES.map((o, i) => ({ o, i, n: mitoyens.includes(o) ? 0 : entier(sm.fenetres[o]) }))
     .filter(({ n }) => n > 0)
     .map(({ o, i, n }) => ({
       nom: `Fenêtres ${o}`, mur: i, ...SURFACE_FENETRE, nombre: n, vitrage: nombre(sm.vitrage, 2), menuiserie: annee < 1990 ? 3 : 5, type: 4, fermeture: 4, pose: 2, gaz: 1, lame: 16, vir: false, joints: 'oui'

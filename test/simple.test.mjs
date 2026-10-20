@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { applySimple, geometrie, ventilationId, validateSimple, DEFAULT_SIMPLE, RAMPANTS, MAX_FENETRES, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS } from '../src/simple.mjs';
 import { SAMPLE, defaultState, toEngine, validate } from '../src/form.mjs';
 import { compute } from '../src/compute.mjs';
+import { buildDpe as buildDpeLocal } from '../src/builder.mjs';
 
 const base = () => ({ ...SAMPLE(), mode: 'simple' });
 const ep = (S) => compute(toEngine(S)).result.energie.kwhEpM2;
@@ -162,4 +163,29 @@ test('cohérence : sur des murs bien isolés, plus de fenêtres au nord -> plus 
 test('mode simple et mode avancé donnent le même résultat à données égales', () => {
   const S = applySimple(base());
   assert.equal(ep({ ...S, mode: 'avance' }), ep(S));
+});
+
+// ---------- maison mitoyenne (T-0007)
+test('applySimple : mitoyenneté -> pignons ouest puis est contre un logement chauffé (adjacence 22), sans fenêtre', () => {
+  const adj = (m) => avec({ simple: { mitoyen: m } }).murs.map((x) => x.adjacence);
+  assert.deepEqual(adj('non'), [1, 1, 1, 1]);
+  assert.deepEqual(adj('un'), [1, 1, 1, 22]);
+  assert.deepEqual(adj('deux'), [1, 1, 22, 22]);
+  const noms = (m) => avec({ simple: { mitoyen: m } }).baies.map((b) => b.nom);
+  assert.deepEqual(noms('non'), ['Fenêtres sud', 'Fenêtres nord', 'Fenêtres est', 'Fenêtres ouest']);
+  assert.deepEqual(noms('un'), ['Fenêtres sud', 'Fenêtres nord', 'Fenêtres est']);
+  assert.deepEqual(noms('deux'), ['Fenêtres sud', 'Fenêtres nord']);
+  assert.deepEqual(avec({ simple: { mitoyen: 'inconnu' } }).murs.map((x) => x.adjacence), [1, 1, 1, 1]); // valeur inconnue = non
+});
+test('mitoyenneté : plus de pignons mitoyens -> moins d’énergie, calcul valide, pas de pont thermique sur un mur mitoyen', () => {
+  const e = (m) => ep(avec({ simple: { mitoyen: m } }));
+  assert.ok(e('non') > e('un') && e('un') > e('deux'), `${e('non')} > ${e('un')} > ${e('deux')}`);
+  for (const m of ['un', 'deux']) assert.equal(validate(avec({ simple: { mitoyen: m } })), null);
+  const S = avec({ simple: { mitoyen: 'un' } });
+  const ponts = buildDpeLocal(toEngine(S)).logement.enveloppe.pont_thermique_collection.pont_thermique;
+  assert.equal(ponts.some((p) => p.donnee_entree.reference_1 === 'mur_3'), false);
+});
+test('DEFAULT_SIMPLE : mitoyenneté « non » par défaut (résultat de l’exemple inchangé)', () => {
+  assert.equal(DEFAULT_SIMPLE().mitoyen, 'non');
+  assert.equal(ep(applySimple(base())), 198);
 });
