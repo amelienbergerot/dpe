@@ -1,7 +1,7 @@
 {
  "date": "2026-10-20",
  "moteur": "@open3cl/engine 1.9.0",
- "protocole": "Lignes 1000 à 1999 de l'API ADEME dpe03existant (maisons, DPE 3CL 2021 depuis le 2026-01-01, tri aléatoire stable), jamais utilisées pour régler les hypothèses du mode simple. Recréer : node fetch_ademe_opendata.mjs 2000, garder les lignes 1000-1999, node validation/ademe_run.mjs <fichier>.",
+ "protocole": "Maisons de l'open data ADEME désignées par validation/ademe_hors_echantillon_ids.json (1000 numero_dpe, lignes 1000 à 1999 de l'ordre sort=_rand au 2026-10-20), jamais utilisées pour régler les hypothèses du mode simple. L'ordre _rand est stable à requête identique (vérifié) mais de nouveaux DPE s'intercalent avec le temps : le rejeu se fait par identifiants. Rejouer : npm run validate:hors-echantillon (réseau).",
  "resume": {
   "lignes": 1000,
   "convertibles": 646,

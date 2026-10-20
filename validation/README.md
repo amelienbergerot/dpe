@@ -32,6 +32,8 @@ Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait
 | 1 000 hors échantillon (moteur 1.9.0) | 646 | 58 % | 49 % | 88 % | −3,2 % |
 | *(même échantillon, moteur 1.7.0)* | 641 | 57 % | 47 % | 88 % | −4,5 % |
 
+**Rejouer l'échantillon hors calibration** : `npm run validate:hors-echantillon` récupère par numéros (`validation/ademe_hors_echantillon_ids.json`, 1000 DPE) les maisons dans l'open data, recalcule le mode simple et compare au résultat publié (`ademe_hors_echantillon.json`, repris dans le pied de page de l'interface). L'ordre aléatoire de l'API (`sort=_rand`) est stable à requête identique (vérifié le 2026-10-20) mais de nouveaux DPE s'intercalent avec le temps : d'où le rejeu par identifiants. Un DPE ensuite remplacé ou retiré par l'ADEME serait compté comme introuvable. `-- --update` met à jour le résultat publié.
+
 À retenir : le mode simple donne une estimation à ±20 % environ (étiquette exacte une fois sur deux, à une étiquette près 9 fois sur 10) ; le mode avancé est nécessaire pour la précision. Détail et analyse par poste : `tickets/T-0018-valider-mode-simple-ademe.md`.
 
 ## Maisons reproductibles : 50 -> 56

@@ -5,7 +5,6 @@ Prochain identifiant libre : **T-0057**
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
 | [T-0047](T-0047-docs-a-jour.md) | TODO | P2 | Documentation : chiffres périmés, BACKLOG et architecture |
-| [T-0048](T-0048-echantillon-reproductible.md) | TODO | P2 | Échantillon ADEME hors calibration reproductible |
 | [T-0049](T-0049-code-mort.md) | TODO | P3 | Supprimer le code mort et les commentaires faux ; aligner les constantes |
 | [T-0050](T-0050-formatage-lint.md) | TODO | P3 | Prettier et ESLint (commit isolé) |
 | [T-0051](T-0051-nettoyage-scratch.md) | TODO | P3 | Nettoyer `scratch_debug/` |
@@ -21,6 +20,7 @@ Prochain identifiant libre : **T-0057**
 (rien)
 
 ## Terminé
+- T-0048 — Échantillon hors calibration rejouable par identifiants (npm run validate:hors-echantillon) ; stabilité de sort=_rand vérifiée — 2026-10-20
 - T-0046 — Tests d'interface : attente de l'état de repos de la page au lieu de délais fixes ; suite deux fois plus rapide (47 s -> 21 s) — 2026-10-20
 - T-0045 — Corpus ADEME minimisé : coordonnées GPS et champs techniques retirés, test sur les clés du corpus versionné — 2026-10-20
 - T-0044 — Validation par les entrées du formulaire (variante C) : EP à ±10 % pour 80/102 maisons contre 92/102 avec toutes les entrées du DPE — 2026-10-20

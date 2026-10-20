@@ -15,7 +15,8 @@
     "validate:update": "node validation/run.mjs --update",
     "deploy": "node package_deploy.mjs",
     "pretest": "node build_app.mjs",
-    "pretest:coverage": "node build_app.mjs"
+    "pretest:coverage": "node build_app.mjs",
+    "validate:hors-echantillon": "node validation/hors_echantillon.mjs"
   },
   "dependencies": {
     "@open3cl/engine": "1.9.0"
