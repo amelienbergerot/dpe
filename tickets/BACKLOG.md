@@ -16,7 +16,7 @@ Prochain identifiant libre : **T-0014**
 | [T-0005](T-0005-clim-pv-solaire.md) | IDEA | P3 | Climatisation, PV, solaire |
 | [T-0006](T-0006-verandas-u-saisis.md) | IDEA | P3 | Vérandas, U saisis |
 | [T-0007](T-0007-geometrie-fine.md) | IDEA | P3 | Masques solaires, mitoyens, plafonds/planchers multiples |
-| [T-0011](T-0011-projections.md) | IDEA | P3 | Projections à venir |
+| [T-0011](T-0011-projections.md) | IDEA | P3 | Résultats actualisés avec les réglementations à venir |
 
 ## En cours
 (rien)
@@ -25,7 +25,7 @@ Prochain identifiant libre : **T-0014**
 (rien)
 
 ## Pitch produit (2026-10-20)
-Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; résultats par année réglementaire (T-0010) et projections (T-0011) ; robustesse : fonctions testées (T-0012) et éprouvées sur DPE réels (T-0013).
+Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; résultats par année réglementaire (T-0010) et réglementations à venir (T-0011) ; robustesse : fonctions testées (T-0012) et éprouvées sur DPE réels (T-0013).
 Ordre conseillé : T-0012 → T-0013 → T-0008 → T-0009 → T-0010 → T-0011 (T-0002 et les cas exclus T-0003..T-0006 s'intercalent selon les écarts mesurés par T-0013).
 
 ## Reprise

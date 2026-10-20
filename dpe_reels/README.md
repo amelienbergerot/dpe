@@ -1,0 +1,20 @@
+# DPE réels (corpus de validation)
+
+Dépôt des DPE réels servant à éprouver l'outil (ticket T-0013). Un sous-dossier par source ; **toujours noter ici la source, la licence et la date de récupération**.
+
+| Dossier | Source | Licence | Contenu | Usage |
+|---------|--------|---------|---------|-------|
+| `ademe_opendata/` | [DPE Logements existants (depuis juillet 2021)](https://data.ademe.fr/datasets/dpe03existant), ADEME, API Data Fair `data.ademe.fr/data-fair/api/v1/datasets/dpe03existant/lines` (4,7 M de maisons ; mise à jour hebdomadaire) | Licence Ouverte 2.0 | JSONL : champs **tabulaires** saisis par les diagnostiqueurs (année, surface, qualités d'isolation, générateurs, déperditions par poste, besoins, conso EP/EF, étiquette) | Comparaison **partielle** : on reconstruit l'entrée depuis les champs disponibles et on compare déperditions, besoins, conso, étiquette |
+| `xml_ademe/` (à alimenter) | Observatoire DPE-Audit ADEME (observatoire-dpe-audit.ademe.fr) : recherche par n° de DPE, téléchargement du XML complet | Données publiques ADEME ; à vérifier au téléchargement | XML complet (entrées détaillées) | Validation **complète** par `roundtrip.mjs` (comme les 299 fixtures d'Open3CL) |
+| fixtures Open3CL | `git clone https://github.com/Open3CL/engine` (voir `CLAUDE.md`) | à vérifier dans le dépôt | 299 XML de test | Déjà utilisées (`roundtrip.mjs`) |
+
+## Limites des données ouvertes ADEME
+- Pas de XML dans le jeu ouvert : les parois, baies et ponts thermiques ne sont pas détaillés, seulement leurs déperditions agrégées et des qualités d'isolation. Les jeux ouverts servent donc surtout à contrôler les ordres de grandeur et la cohérence statistique ; la validation fine reste celle des XML.
+- Données brutes « telles que saisies » : non corrigées, non représentatives du parc (DPE faits à la vente, location, neuf).
+- Les champs identifiant le logement (adresse, coordonnées, id RNB, etc.) sont retirés par le script ; code postal et INSEE sont conservés pour la zone climatique.
+
+## Récupérer ou rafraîchir l'échantillon
+    node fetch_ademe_opendata.mjs 200 2026-01-01     # n DPE aléatoires de maisons, 3CL 2021, depuis la date
+
+## Obtenir des XML complets
+Le jeu ouvert contient le `numero_dpe` de chaque DPE : on peut le saisir dans l'observatoire ADEME pour télécharger le XML (un compte peut être nécessaire). Déposer les XML dans `xml_ademe/` ; ne jamais committer de données permettant d'identifier une personne (retirer adresse et nom du propriétaire).

@@ -35,3 +35,6 @@ Exclus : ECS multiples, chaudières saisies à la plaque, vérandas, climatisati
 
 ## Tickets
 Backlog et règles : `tickets/BACKLOG.md`, `tickets/README.md` (cadre dans `cadre.txt`). Un commit par ticket, préfixé `T-XXXX:`.
+
+## Corpus de DPE réels
+`dpe_reels/` (README = sources, licences, limites). `node fetch_ademe_opendata.mjs [n] [depuis]` récupère un échantillon de maisons depuis l'open data ADEME.

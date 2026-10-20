@@ -1,7 +1,7 @@
 # T-0010 — Résultats par année de calcul : ce qui a changé dans la méthode
 
 - **Statut :** IDEA
-- **Priorité :** P2
+- **Priorité :** P2 (réglementations à venir : voir T-0011)
 - **Dépendances :** T-0012, T-0013
 
 ## Contexte / pourquoi
@@ -16,8 +16,10 @@ Table de paramètres réglementaires datés (coef énergie primaire par vecteur,
 - Année courante ⇒ résultat identique à l'actuel.
 
 ## Questions ouvertes
-- À CONFIRMER : « chaque année où les calculs ont changé » = changements réglementaires de la méthode DPE (hypothèse retenue) ? ou évolution de la maison (travaux) ?
 - Jusqu'à quelle année remonter (3CL-DPE 2021 ?) ?
+
+## Décision utilisateur (2026-10-20)
+Confirmé : il s'agit des changements réglementaires de la méthode DPE (pas des travaux).
 
 ## Journal
 - 2026-10-20 : ticket créé à partir du pitch utilisateur.
