@@ -136,7 +136,7 @@ test('interface (mode simple) : case photovoltaïque dans « Préciser » -> cha
   const avant = Number(/(\d+) kWh/.exec(p.d.querySelector('.final').textContent.replace(/\s+/g, ' '))[1]);
   await p.saisir('f-pv-on', null, true);
   for (const id of ['f-pv-modules', 'f-pv-orientation', 'f-pv-inclinaison']) assert.ok(p.d.getElementById(id), id);
-  assert.match(p.d.getElementById('pv-res').textContent, /Production photovoltaïque estimée : [\d\s  ]+ kWh\/an, dont [\d\s  ]+ kWh autoconsommés/);
+  assert.match(p.d.getElementById('pv-res').textContent, /Production photovoltaïque estimée : [\d\s\u202f\u00a0]+ kWh\/an, dont [\d\s\u202f\u00a0]+ kWh autoconsommés/);
   const apres = Number(/(\d+) kWh/.exec(p.d.querySelector('.final').textContent.replace(/\s+/g, ' '))[1]);
   assert.ok(apres < avant, `${apres} < ${avant}`);
 });

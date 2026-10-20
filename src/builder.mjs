@@ -11,7 +11,6 @@ const ORIENT = { sud: '1', nord: '2', est: '3', ouest: '4', horizontal: '5' };
 
 // adjacences qui nécessitent un coefficient de réduction b (locaux non chauffés)
 const ADJ_LNC = ['6', '7', '8', '9', '10', '11', '12', '13', '14', '15', '16', '17', '18', '19', '21'];
-const ADJ_SANS_B_AIU = ['1', '2', '3', '4', '5', '22'];
 
 /** Période de construction (id 1..10) à partir de l'année. */
 export function periodeFromAnnee(a) {

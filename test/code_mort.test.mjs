@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { buildDpe } from '../src/builder.mjs';
-import { SAMPLE, toEngine, validate, MAX_INSTALLATIONS_CHAUFFAGE } from '../src/form.mjs';
+import { SAMPLE, validate, MAX_INSTALLATIONS_CHAUFFAGE } from '../src/form.mjs';
 import { appliquerAction } from '../src/actions.mjs';
 import { parseState, serialize } from '../src/persist.mjs';
 import { maisonSynth } from './fixture.mjs';

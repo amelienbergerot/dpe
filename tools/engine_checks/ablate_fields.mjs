@@ -44,17 +44,6 @@ function ablate(node, target, trail = []) {
   }
   return node;
 }
-function paths(node, trail, set) {
-  if (Array.isArray(node)) return node.forEach((n) => paths(n, trail, set));
-  if (node && typeof node === 'object') {
-    for (const [k, v] of Object.entries(node)) {
-      const p = [...trail, k];
-      if (v && typeof v === 'object') paths(v, p, set);
-      else if (trail.includes('donnee_entree')) set.add(p.slice(p.indexOf('donnee_entree') - 1).join('.'));
-    }
-  }
-}
-function trailFix(p) { return p; }
 
 const dpes = [];
 mute();

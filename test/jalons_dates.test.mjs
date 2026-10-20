@@ -80,7 +80,7 @@ const ligneVigueur = (d) => [...d.querySelectorAll('#reg tbody tr')].find((tr) =
 for (const [date, coef] of [['2026-12-31', '1,9'], ['2027-01-01', '1,7']]) {
   test(`interface au ${date} : étiquette principale au coefficient ${coef}, identique à la ligne « en vigueur » du panneau`, async () => {
     const d = await ouvrir(date);
-    assert.match(texte(d), new RegExp(`coef\. électricité ${coef}`));
+    assert.match(texte(d), new RegExp(`coef[.] électricité ${coef}`));
     const lv = ligneVigueur(d);
     assert.ok(lv, 'une période est « en vigueur »');
     assert.match(lv.children[1].textContent, new RegExp(coef));

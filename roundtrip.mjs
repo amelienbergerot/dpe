@@ -28,7 +28,6 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.xml'))) {
     if (variant === 'B') {
       const env = dpe.logement.enveloppe, oe = d.logement.enveloppe;
       const pairs = [['mur_collection', 'mur'], ['plancher_bas_collection', 'plancher_bas'], ['plancher_haut_collection', 'plancher_haut'], ['baie_vitree_collection', 'baie_vitree'], ['porte_collection', 'porte']];
-      for (const [c, k] of pairs) arr(oe, c).length; // no-op
       for (const [c, k] of pairs) { const mine = env[c][k]; const real = arr(oe[c], k); mine.forEach((e, i) => { if (real[i]?.donnee_entree.reference) e.donnee_entree.reference = real[i].donnee_entree.reference; if (real[i]?.donnee_entree.description) e.donnee_entree.description = real[i].donnee_entree.description; }); }
       env.pont_thermique_collection = { pont_thermique: arr(oe.pont_thermique_collection, 'pont_thermique').map((p) => ({ donnee_entree: { ...p.donnee_entree }, donnee_intermediaire: { k: p.donnee_intermediaire?.k } })) };
     }

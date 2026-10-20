@@ -50,7 +50,7 @@ test('panneau réglementaire : échéances de location G 2025, F 2028, E 2034 av
 test('logement tout électrique : EP décroissant d’une période à l’autre, et mention du coefficient', async () => {
   const p = await ouvrir();
   await p.saisir('f-ch-0-fam', 'joule');
-  const eps = [...p.reg().querySelectorAll('tbody tr')].map((tr) => Number(tr.children[2].textContent.replace(/\s/g, '').replace(/ /g, '')));
+  const eps = [...p.reg().querySelectorAll('tbody tr')].map((tr) => Number(tr.children[2].textContent.replace(/\s/g, '').replace(/\u202f/g, '')));
   assert.ok(eps[0] > eps[1] && eps[1] > eps[2], eps.join(' > '));
   assert.match(p.reg().textContent, /baisse/);
 });

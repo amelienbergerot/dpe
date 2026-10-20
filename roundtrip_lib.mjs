@@ -9,7 +9,7 @@ set_bug_for_bug_compat();
 const arr = (c, k) => { const v = c?.[k]; return Array.isArray(v) ? v : v ? [v] : []; };
 const INV = { 1: 'sud', 2: 'nord', 3: 'est', 4: 'ouest', 5: 'horizontal' };
 
-function isoOf(de, kind) {
+function isoOf(de) {
   const m = String(de.enum_methode_saisie_u_id);
   const type = String(de.enum_type_isolation_id);
   if (m === '1') return { methode: 'aucune' };

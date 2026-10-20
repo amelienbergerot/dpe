@@ -246,7 +246,7 @@ export function validate(S){
   if(S.veranda&&S.veranda.on&&!(+S.veranda.surface>0&&+S.veranda.surface<=200))return 'Véranda : indiquez la surface vitrée (entre 0 et 200 m²).';
   if(S.pv&&S.pv.on&&!(Number.isInteger(+S.pv.modules)&&+S.pv.modules>0&&+S.pv.modules<=200))return 'Photovoltaïque : indiquez un nombre de panneaux entier entre 1 et 200.';
   if(!S.murs.length||!S.pbs.length||!S.phs.length)return 'Il faut au moins un mur, un plancher bas et une toiture.';
-  for(const [nom,liste] of [['mur',S.murs],['plancher',S.pbs],['toiture',S.phs]])for(const x of liste)if(x.iso&&x.iso.mode==='u'&&!(+x.iso.u>0&&+x.iso.u<=6))return `U de « ${x.nom} » : indiquez une valeur entre 0 et 6 W/m²·K.`;
+  for(const liste of [S.murs,S.pbs,S.phs])for(const x of liste)if(x.iso&&x.iso.mode==='u'&&!(+x.iso.u>0&&+x.iso.u<=6))return `U de « ${x.nom} » : indiquez une valeur entre 0 et 6 W/m²·K.`;
   for(const p of S.portes)if(p.u!==''&&p.u!==undefined&&p.u!==null&&!(+p.u>0&&+p.u<=6))return `U de la porte « ${p.nom} » : indiquez une valeur entre 0 et 6 W/m²·K, ou laissez vide.`;
   for(const m of S.murs)if(!(+m.longueur>0)||!(+m.hauteur>0))return `Le mur « ${m.nom} » n’a pas de dimensions.`;
   for(const m of S.murs)if(m.faitage!==''&&m.faitage!==undefined&&m.faitage!==null&&!(+m.faitage>+m.hauteur&&+m.faitage<=+m.hauteur*3))return `Le mur « ${m.nom} » : la hauteur au faîtage doit dépasser la hauteur du mur (et rester raisonnable), ou être laissée vide.`;

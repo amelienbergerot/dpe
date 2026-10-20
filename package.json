@@ -16,13 +16,20 @@
     "deploy": "node package_deploy.mjs",
     "pretest": "node build_app.mjs",
     "pretest:coverage": "node build_app.mjs",
-    "validate:hors-echantillon": "node validation/hors_echantillon.mjs"
+    "validate:hors-echantillon": "node validation/hors_echantillon.mjs",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@open3cl/engine": "1.9.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
     "esbuild": "^0.28.2",
-    "jsdom": "^29.1.1"
+    "eslint": "^10.13.0",
+    "globals": "^17.13.0",
+    "jsdom": "^29.1.1",
+    "prettier": "^3.9.10"
   }
 }
