@@ -77,6 +77,7 @@ export function adjFields(e) {
 }
 
 // planchers « lourds » (dalle béton, entrevous terre-cuite, voûtains, entrevous isolant) : ids enum_type_plancher_bas_id / enum_type_plancher_haut_id
+const LIAISON_NOMS = { 1: 'plancher bas', 2: 'plancher intermédiaire', 3: 'plancher haut', 4: 'refend', 5: 'menuiserie' };
 const PB_LOURDS = ['8', '9', '11', '12'];
 const PH_LOURDS = ['8', '11'];
 const MATERIAUX_ANCIENS = ['2', '3', '4', '8', '9', '21']; // pierre, pisé, briques pleines, ancien
@@ -260,6 +261,28 @@ export function buildDpe(st) {
       (Number(p.largeur) > 0 && Number(p.hauteur) > 0 ? 2 * (Number(p.largeur) + Number(p.hauteur)) : 2 * (Number(p.surface) / 2.1 + 2.1)) *
       Number(p.nombre ?? 1);
     addPt(`${m.nom || 'Mur ' + (m._i + 1)} / ${p.nom || 'Porte ' + (p._i + 1)}`, '5', per, `mur_${m._i}`, `porte_${p._i}`);
+  }
+  // Liste saisie par l'utilisateur (T-0060) : elle remplace entièrement les ponts déduits de la géométrie.
+  // k vide : valeur forfaitaire de la méthode (retrouvée par le moteur) ; k renseigné : valeur justifiée (méthode de saisie 2).
+  if (Array.isArray(st.ponts)) {
+    pts.length = 0;
+    const refAutre = (a) => {
+      const m = /^(pb|ph|baie|porte):(\d+)$/.exec(String(a ?? ''));
+      if (!m) return undefined;
+      const i = Number(m[2]);
+      if (m[1] === 'pb') return pbItems[i]?.donnee_entree.reference;
+      if (m[1] === 'ph') return phItems[i]?.donnee_entree.reference;
+      if (m[1] === 'baie') return baies[i] ? `baie_vitree_${baies[i]._i}` : undefined;
+      return portes[i] ? `porte_${portes[i]._i}` : undefined;
+    };
+    st.ponts.forEach((p, k) => {
+      const m = murs[Number(p.mur)];
+      if (!m) return;
+      const r2 = refAutre(p.autre);
+      const nomMur = m.nom || `Mur ${m._i + 1}`;
+      const extra = Number(p.k) > 0 ? { enum_methode_saisie_pont_thermique_id: '2', k_saisi: Number(p.k) } : {};
+      addPt(`${nomMur} / ${LIAISON_NOMS[String(p.liaison)] ?? 'Liaison'} ${k + 1}`, String(p.liaison), Number(p.longueur), `mur_${m._i}`, r2, extra);
+    });
   }
 
   // ---- ventilation

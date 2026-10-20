@@ -4,7 +4,7 @@
 reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et compare à `baseline.json`.
 
 - Fixtures : `git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine` (dossier ignoré par git, licence MIT) ou variable `OPEN3CL_FIXTURES`.
-- Variante A = ponts thermiques générés depuis la géométrie, avec **toutes** les entrées du DPE d'origine (certaines n'existent pas dans le formulaire : masques, dormant, retour d'isolation, U0, surfaces opaques exactes…) ; variante B = ponts repris du DPE (isole les erreurs de conversion hors géométrie) ; **variante C = comme A, limitée aux entrées que le formulaire peut produire** (`projeterSurFormulaire`, liste des clés dans `roundtrip_lib.mjs`, mesurée par `scratch_debug/cles_roundtrip.mjs`) : c'est la précision que l'interface peut réellement atteindre (audit T-0044).
+- Variante D = variante C avec la **liste des ponts thermiques du DPE** (liaisons, éléments, longueurs, valeurs k) saisie dans la section « Ponts thermiques » du formulaire (T-0060) : ce qu'obtient un utilisateur qui dispose du détail des ponts (étude thermique, DPE existant). Variante A = ponts thermiques générés depuis la géométrie, avec **toutes** les entrées du DPE d'origine (certaines n'existent pas dans le formulaire : masques, dormant, retour d'isolation, U0, surfaces opaques exactes…) ; variante B = ponts repris du DPE (isole les erreurs de conversion hors géométrie) ; **variante C = comme A, limitée aux entrées que le formulaire peut produire** (`projeterSurFormulaire`, liste des clés dans `roundtrip_lib.mjs`, mesurée par `scratch_debug/cles_roundtrip.mjs`) : c'est la précision que l'interface peut réellement atteindre (audit T-0044).
 - Seuils d'échec (variante A, voir `compare.mjs`) : EP ±10 % ou classes en baisse de plus de 1 maison, biais médian qui dérive de plus de 1,5 pt, une maison dont l'écart dérive de plus de 10 pts, moins de maisons reproductibles, une erreur de calcul de plus.
 - `npm run validate:update` remplace la baseline (à faire dans le commit du ticket qui améliore le résultat).
 
@@ -14,6 +14,7 @@ reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et 
 | A (toutes les entrées du DPE) | 73/102 | 90/102 | 99/102 | 74/102 | 100/102 | +1,3 % |
 | B (ponts du DPE) | 85/102 | 97/102 | 101/102 | 74/102 | 100/102 | +0,5 % |
 | **C (entrées du formulaire)** | 63/102 | **89/102** | 99/102 | 73/102 | 101/102 | +2,1 % |
+| **D (C + liste exacte des ponts du DPE saisie)** | 78/102 | **96/102** | 100/102 | 74/102 | 101/102 | +1,2 % |
 
 À retenir : la précision que l'interface peut atteindre est celle de C (89/102 à ±10 %, 63/102 à ±5 %), pas de A. Ablation (`scratch_debug/ablation_formulaire.mjs`) : l'écart A → C vient surtout de la surface opaque exacte des murs (mesuré à l'époque : 92 → 82) puis de l'année de construction approchée par la période ; les masques, dormants et retours d'isolation pèsent peu.
 
@@ -59,3 +60,6 @@ Les DPE réels déclarent des ponts thermiques sur les murs qui donnent sur un g
 
 ## Surface opaque saisissable (T-0059)
 La surface opaque exacte des murs coûtait ≈ 10 maisons à ±10 % entre la variante A et la variante C (les logiciels déclarent des surfaces nettes, pas « longueur × hauteur − ouvertures »). Le formulaire accepte maintenant une surface opaque par mur : la variante C la reprend (elle n'est plus retirée), ±5 % 47 → 63 maisons, ±10 % 84 → 89. **Ces chiffres supposent que l'utilisateur relève la surface opaque** ; sans la saisir, l'outil retombe sur « brut − ouvertures » (ancien résultat de la variante C : 84/102 à ±10 %).
+
+## Ponts thermiques saisissables (T-0060)
+Le formulaire permet de remplacer les ponts déduits de la géométrie par une liste saisie (liaison, mur, élément de l'autre côté, longueur, valeur k justifiée ou forfaitaire). Variante D : les 102 maisons rejouées avec la liste exacte des ponts de leur DPE — ±5 % **63 → 78**, ±10 % **89 → 96**, biais +2,1 → +1,2 % (`scratch_debug/ponts_variante_d.mjs` : 96 maisons sur 102 retrouvent la déperdition de ponts du DPE à 5 % près ; les 5 autres ont des ponts sans référence ni description exploitable). Avec les seules valeurs forfaitaires de k (sans reprendre les k du DPE), la liste exacte ne suffisait pas (±10 % : 83/102) : **la valeur k pèse autant que la longueur et le type de liaison**, d'où le champ k.

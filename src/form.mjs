@@ -1,5 +1,6 @@
 // Logique du formulaire (sans DOM) : catalogues de générateurs, état par défaut, conversion état formulaire -> état moteur, validation.
 // Extrait de app/app.html (T-0015) pour être testable ; l'interface n'en garde que le rendu et les événements.
+import { validerPonts } from './ponts.mjs';
 import { zoneFromCode, altitudesPossibles, ZONE_LABEL } from './zones.mjs';
 import { DEFAULT_SIMPLE, applySimple, validateSimple } from './simple.mjs';
 
@@ -110,6 +111,7 @@ export const SAMPLE = () => ({
   hsp: 2.5,
   interLourd: false,
   refends: '',
+  ponts: null, // null : ponts déduits de la géométrie ; liste : ponts saisis (voir ponts.mjs)
   murs: [mkMur('Façade sud', 'sud', 10, 5), mkMur('Façade nord', 'nord', 10, 5), mkMur('Pignon est', 'est', 5, 5), mkMur('Pignon ouest', 'ouest', 5, 5)],
   pbs: [
     {
@@ -279,6 +281,8 @@ export function toEngine(S) {
   // liaisons internes : plancher intermédiaire lourd (dalle béton, entrevous) et refends (murs porteurs intérieurs) -> ponts thermiques
   if (S.interLourd && st.niveaux > 1) st.plancherIntermediaireLourd = true;
   if (+S.refends > 0) st.refendsLongueur = +S.refends;
+  if (Array.isArray(S.ponts))
+    st.ponts = S.ponts.map((p) => ({ liaison: String(p.liaison), mur: +p.mur, autre: p.autre ?? '', longueur: +p.longueur, k: +p.k > 0 ? +p.k : undefined }));
   st.murs = S.murs.map((m) => ({
     nom: m.nom,
     orientation: m.orientation,
@@ -496,6 +500,8 @@ function bornes(S) {
   const entier = (v, [min, max]) => Number.isInteger(+v) && +v >= min && +v <= max;
   if (!dans(S.sh, BORNES.surface)) return `La surface habitable doit être comprise entre ${BORNES.surface[0]} et 5 000 m².`;
   if (!dans(S.annee, BORNES.annee)) return `L’année de construction doit être comprise entre ${BORNES.annee[0]} et ${BORNES.annee[1]}.`;
+  const ponts = validerPonts(S);
+  if (ponts) return ponts;
   if (S.ch.length > MAX_INSTALLATIONS_CHAUFFAGE) return `Au plus ${MAX_INSTALLATIONS_CHAUFFAGE} installations de chauffage.`;
   if (!entier(S.niveaux, BORNES.niveaux)) return 'Le nombre de niveaux chauffés doit être un entier entre 1 et 10.';
   if (S.hsp !== '' && S.hsp !== undefined && S.hsp !== null && !dans(S.hsp, BORNES.hsp)) return 'La hauteur sous plafond doit être comprise entre 1,5 et 6 m.';

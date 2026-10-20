@@ -1,5 +1,5 @@
 // Capture d'écran de la page construite dans Chrome (émulation d'un écran de téléphone ou de bureau, thème clair ou sombre), par le protocole DevTools.
-//   node tools/capture_ecran.mjs [--largeur=390] [--hauteur=844] [--mobile] [--sombre] [--pleine-page] [--clic=<sélecteur>]... [--vers=<sélecteur à faire défiler>] [--stockage=<export .json à charger comme sauvegarde locale>] [--texte=<sélecteur> : affiche son texte] [--mesure] [--sortie=refs/capture.png] [fichier.html]
+//   node tools/capture_ecran.mjs [--largeur=390] [--hauteur=844] [--mobile] [--sombre] [--pleine-page] [--clic=<sélecteur>]... [--ouvrir=<sélecteur : ouvre les <details> qui le contiennent>] [--vers=<sélecteur à faire défiler>] [--stockage=<export .json à charger comme sauvegarde locale>] [--texte=<sélecteur> : affiche son texte] [--mesure] [--sortie=refs/capture.png] [fichier.html]
 // --mesure : affiche la largeur de défilement du document (un débordement horizontal est un défaut) et la liste des éléments qui dépassent à droite.
 // Dépend de Chrome installé (variable CHROME pour le chemin) ; sert au contrôle visuel de l'interface, pas aux tests automatiques.
 import { spawn } from 'node:child_process';
@@ -80,6 +80,13 @@ try {
   for (const clic of args.filter((a) => a.startsWith('--clic=')).map((a) => a.slice(7))) {
     await evaluer(`document.querySelector(${JSON.stringify(clic)})?.click()`);
     await dormir(1200);
+  }
+  const ouvrir = opt('ouvrir');
+  if (ouvrir) {
+    await evaluer(
+      `document.querySelectorAll(${JSON.stringify(ouvrir)}).forEach((e) => { let d = e.closest('details'); while (d) { d.open = true; d = d.parentElement?.closest('details'); } })`
+    );
+    await dormir(300);
   }
   const texte = opt('texte');
   if (texte)

@@ -4,7 +4,6 @@ Prochain identifiant libre : **T-0064**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
-| [T-0060](T-0060-ponts-editables.md) | TODO | P1 | Ponts thermiques éditables |
 | [T-0061](T-0061-simple-deux-installations.md) | TODO | P1 | Mode simple : deuxième installation de chauffage |
 | [T-0062](T-0062-generateurs-generiques.md) | TODO | P2 | Générateurs « génériques », PAC hybrides et configurations complexes |
 | [T-0063](T-0063-simple-fourchette-auto.md) | TODO | P1 | Mode simple : « je ne sais pas » produit une fourchette automatique |
@@ -15,6 +14,7 @@ Prochain identifiant libre : **T-0064**
 (rien)
 
 ## Terminé
+- T-0060 — Ponts thermiques éditables (liste saisie : liaison, mur, élément, longueur, k) : avec les ponts du DPE, ±5 % 63 -> 78 et ±10 % 89 -> 96 sur 102 maisons — 2026-10-20
 - T-0059 — Surface opaque saisissable par mur : variante C à ±5 % 47 -> 63 maisons, à ±10 % 84 -> 89 sur 102 — 2026-10-20
 - T-0058 — Ponts thermiques sur les murs donnant sur un local non chauffé (garage, cellier, sous-sol, local non accessible…) comme dans les DPE réels — 2026-10-20
 - T-0057 — CSP : unsafe-eval autorisé quand le moteur utilise eval (calcul impossible pour certains logements, régression de T-0052) ; tests Chrome réels — 2026-10-20

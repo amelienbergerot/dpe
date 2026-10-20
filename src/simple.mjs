@@ -171,7 +171,20 @@ export function applySimple(S) {
   const ch = S.ch.slice(0, 1).map((c) => ({ ...c, per, sdb: { ...c.sdb, on: false }, releve: { ...c.releve, on: false } }));
   const ecsExtra = [];
   const veranda = { ...S.veranda, on: false };
-  return { ...S, simple: sm, murs, pbs, phs, baies, portes, ch, ecsExtra, veranda, vent: { type: ventilationId(sm.ventilation, annee), traversant: true } };
+  return {
+    ...S,
+    simple: sm,
+    murs,
+    pbs,
+    phs,
+    baies,
+    portes,
+    ponts: null,
+    ch,
+    ecsExtra,
+    veranda,
+    vent: { type: ventilationId(sm.ventilation, annee), traversant: true }
+  };
 }
 
 /** Message d'erreur sur les réponses simples, ou null. */

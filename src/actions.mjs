@@ -1,5 +1,6 @@
 // Actions de l'interface sur l'état du formulaire (ajouter / supprimer un élément, effets d'un changement de liste), sans DOM.
 // Elles modifient l'état passé en paramètre. L'interface les appelle puis redessine ; les tests les exercent directement.
+import { mkPont, nettoyerPonts, choixAutre, MAX_PONTS } from './ponts.mjs';
 import { famCh, famEcs, mkMur, mkEcsExtra, MAX_ECS_EXTRA, MAX_INSTALLATIONS_CHAUFFAGE } from './form.mjs';
 
 const milieu = (f) => f.ids[Math.min(f.ids.length - 1, Math.floor(f.ids.length / 2))];
@@ -30,6 +31,9 @@ const ajouts = {
       joints: 'oui'
     }),
   porte: (S) => S.portes.push({ nom: 'Porte ' + (S.portes.length + 1), mur: 0, surface: 2, nombre: 1, type: 1, pose: 2, joints: 'oui', u: '' }),
+  pont: (S) => {
+    if (Array.isArray(S.ponts) && S.ponts.length < MAX_PONTS) S.ponts.push(mkPont());
+  },
   ecs: (S) => {
     if ((S.ecsExtra || []).length < MAX_ECS_EXTRA) (S.ecsExtra = S.ecsExtra || []).push(mkEcsExtra());
   },
@@ -61,21 +65,29 @@ const ajouts = {
 const suppressions = {
   mur: (S, i) => {
     S.murs.splice(i, 1);
+    nettoyerPonts(S, 'mur', i);
     for (const x of [...S.baies, ...S.portes]) x.mur = apresSuppression(x.mur, i);
   },
   pb: (S, i) => {
     S.pbs.splice(i, 1);
+    nettoyerPonts(S, 'pb', i);
     for (const m of S.murs) m.pb = apresSuppression(m.pb ?? 0, i);
   },
   ph: (S, i) => {
     S.phs.splice(i, 1);
+    nettoyerPonts(S, 'ph', i);
     for (const m of S.murs) m.ph = apresSuppression(m.ph ?? 0, i);
   },
   baie: (S, i) => {
     S.baies.splice(i, 1);
+    nettoyerPonts(S, 'baie', i);
   },
   porte: (S, i) => {
     S.portes.splice(i, 1);
+    nettoyerPonts(S, 'porte', i);
+  },
+  pont: (S, i) => {
+    S.ponts.splice(i, 1);
   },
   ecs: (S, i) => {
     S.ecsExtra.splice(i, 1);
@@ -86,7 +98,7 @@ const suppressions = {
 };
 
 // préfixe des chemins d'incertitude à élaguer quand la liste change
-const PREFIXES = { mur: 'murs.', pb: 'pbs.', ph: 'phs.', baie: 'baies.', porte: 'portes.', ch: 'ch.', ecs: 'ecsExtra.' };
+const PREFIXES = { pont: 'ponts.', mur: 'murs.', pb: 'pbs.', ph: 'phs.', baie: 'baies.', porte: 'portes.', ch: 'ch.', ecs: 'ecsExtra.' };
 
 /**
  * Applique une action « add-xxx » ou « del-xxx » (xxx : mur, pb, ph, baie, porte, ecs, ch) à l'état.
@@ -98,7 +110,7 @@ export function appliquerAction(S, action, i) {
   const [, sens, type] = m;
   if (sens === 'add') ajouts[type](S);
   else {
-    const liste = { mur: S.murs, pb: S.pbs, ph: S.phs, baie: S.baies, porte: S.portes, ecs: S.ecsExtra ?? [], ch: S.ch }[type];
+    const liste = { pont: S.ponts ?? [], mur: S.murs, pb: S.pbs, ph: S.phs, baie: S.baies, porte: S.portes, ecs: S.ecsExtra ?? [], ch: S.ch }[type];
     if (!Number.isInteger(i) || i < 0 || i >= liste.length) return null;
     suppressions[type](S, i);
   }
@@ -135,6 +147,13 @@ export function appliquerChangement(S, chemin) {
       f = famCh(r.fam);
     r.modele = milieu(f);
     return false;
+  }
+  m = /^ponts\.(\d+)\.liaison$/.exec(chemin);
+  if (m) {
+    const p = S.ponts[+m[1]];
+    p.liaison = String(p.liaison);
+    p.autre = choixAutre(S, p.liaison)[0]?.[0] ?? '';
+    return true;
   }
   if (chemin === 'clim.type' && S.clim.type === 'airair' && +S.clim.periode > 3) S.clim.periode = 3;
   if (chemin === 'ecs.fam') {

@@ -15,6 +15,7 @@ import {
   VERANDA_ORIENTATIONS
 } from './form.mjs';
 import { dateLocale } from './horloge.mjs';
+import { LIAISONS, MAX_PONTS, mkPont } from './ponts.mjs';
 import { cheminValide, lire } from './uncertainty.mjs';
 import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS, MITOYENNETES } from './simple.mjs';
 
@@ -107,6 +108,12 @@ function normaliser(etat) {
   out.baies = liste('baies');
   out.portes = liste('portes');
   out.ch = liste('ch');
+  out.ponts = Array.isArray(etat.ponts)
+    ? etat.ponts
+        .slice(0, MAX_PONTS)
+        .map((p) => ajuster(mkPont(), p))
+        .filter((p) => LIAISONS.some(([k]) => k === String(p.liaison)) && Number.isInteger(Number(p.mur)) && p.mur >= 0 && p.mur < out.murs.length)
+    : null;
   out.vent = ajuster(def.vent, etat.vent);
   out.ecs = ajuster(def.ecs, etat.ecs);
   out.pv = ajuster(def.pv, etat.pv);

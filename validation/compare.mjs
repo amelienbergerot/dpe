@@ -37,6 +37,18 @@ export function compare(baseline, courant, seuils = SEUILS) {
       infos.push('amélioration de la variante C : pensez à mettre à jour la baseline (npm run validate:update)');
   }
 
+  // variante D : variante C avec la liste exacte des ponts thermiques du DPE saisie dans le formulaire
+  if (baseline.resume.D && courant.resume.D) {
+    const bd = baseline.resume.D,
+      cd = courant.resume.D;
+    if (cd.erreurs > bd.erreurs) echecs.push(`variante D, erreurs de calcul : ${cd.erreurs} > ${bd.erreurs}`);
+    if (cd.ep10 < bd.ep10 - seuils.tolEp10) echecs.push(`variante D, EP à ±10 % : ${cd.ep10}/${cd.n} < ${bd.ep10}/${bd.n} (tolérance ${seuils.tolEp10})`);
+    if (cd.ep5 < bd.ep5 - 2 * seuils.tolEp10) echecs.push(`variante D, EP à ±5 % : ${cd.ep5}/${cd.n} < ${bd.ep5}/${bd.n}`);
+    if (cd.memeClasse < bd.memeClasse - seuils.tolClasse) echecs.push(`variante D, même classe : ${cd.memeClasse} < ${bd.memeClasse}`);
+    if (Math.abs(cd.biaisMedianPct) - Math.abs(bd.biaisMedianPct) > seuils.tolBiaisPts)
+      echecs.push(`variante D, biais médian : ${cd.biaisMedianPct} % contre ${bd.biaisMedianPct} %`);
+  }
+
   const ref = new Map(baseline.detail.A.map((r) => [r.f, r]));
   for (const r of courant.detail.A) {
     const avant = ref.get(r.f);

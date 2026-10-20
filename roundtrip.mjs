@@ -1,6 +1,7 @@
 // Test de bout en bout : vrai DPE ADEME -> état du formulaire -> builder -> moteur, comparé au DPE d'origine.
 // Variante A : ponts thermiques générés depuis la géométrie (expérience utilisateur réelle).
 // Variante B : ponts thermiques repris du DPE (isole les erreurs de conversion hors géométrie).
+// Variante D : comme C, avec la liste des ponts thermiques du DPE (liaisons, éléments, longueurs et valeurs k) saisie dans le formulaire (T-0060).
 // Variante C : comme A, mais limitée aux entrées que le formulaire peut produire (masques, dormant, retour d'isolation, U0…, retirés).
 //   node roundtrip.mjs <dossier des XML> [--json=rapport.json]   (voir validation/README.md)
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -8,11 +9,12 @@ import { join } from 'node:path';
 import { xmlParser } from '@open3cl/engine/utils.js';
 import { buildDpe } from './src/builder.mjs';
 import { dpeToState, run, arr, resoudreEnduit, projeterSurFormulaire } from './roundtrip_lib.mjs';
+import { pontsDepuisDpe } from './src/ponts.mjs';
 
 const dir = process.argv[2];
 
 const rel = (a, b) => (a ? Math.abs(b - a) / Math.abs(a) : NaN);
-const stats = { A: [], B: [], C: [] };
+const stats = { A: [], B: [], C: [], D: [] };
 let total = 0,
   supported = 0;
 const excluded = {};
@@ -31,10 +33,12 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.xml'))) {
   const refEp = ref.ep_conso.ep_conso_5_usages_m2;
   const refCl = ref.ep_conso.classe_bilan_dpe;
   // moteur sur le DPE complet d'origine (plafond de précision atteignable)
-  for (const variant of ['A', 'B', 'C']) {
+  for (const variant of ['A', 'B', 'C', 'D']) {
     let dpe;
     try {
-      dpe = buildDpe(variant === 'C' ? projeterSurFormulaire(st) : st);
+      dpe = buildDpe(
+        variant === 'C' ? projeterSurFormulaire(st) : variant === 'D' ? { ...projeterSurFormulaire(st), ponts: pontsDepuisDpe(d, { avecK: true }) } : st
+      );
     } catch (e) {
       stats[variant].push({ f, err: e.message });
       continue;
@@ -75,7 +79,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.xml'))) {
 console.log(`maisons : ${total}, reproductibles par le formulaire : ${supported}`);
 console.log('exclues (une même maison peut cumuler plusieurs raisons) :', JSON.stringify(excluded));
 const resume = {};
-for (const v of ['A', 'B', 'C']) {
+for (const v of ['A', 'B', 'C', 'D']) {
   const ok = stats[v].filter((r) => !r.err);
   const e = stats[v].length - ok.length;
   const w = (t) => ok.filter((r) => rel(r.ref, r.new) <= t).length;
@@ -102,7 +106,7 @@ for (const v of ['A', 'B', 'C']) {
 const jsonArg = process.argv.find((a) => a.startsWith('--json='));
 if (jsonArg) {
   const detail = Object.fromEntries(
-    ['A', 'B', 'C'].map((v) => [v, stats[v].map((r) => ({ f: r.f, ref: r.ref, new: r.new, refCl: r.refCl, newCl: r.newCl, err: r.err }))])
+    ['A', 'B', 'C', 'D'].map((v) => [v, stats[v].map((r) => ({ f: r.f, ref: r.ref, new: r.new, refCl: r.refCl, newCl: r.newCl, err: r.err }))])
   );
   writeFileSync(jsonArg.slice(7), JSON.stringify({ total, reproductibles: supported, exclues: excluded, resume, detail }, null, 1) + '\n');
   console.log('rapport :', jsonArg.slice(7));

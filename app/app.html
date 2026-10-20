@@ -260,7 +260,7 @@ footer a{color:var(--accent)}
         <li>même étiquette énergie : {{XML_CL}} sur {{XML_N}}, à une étiquette près : {{XML_UNE}} sur {{XML_N}} ;</li>
         <li>écart médian : {{XML_BIAIS}} %.</li>
       </ul>
-      <p class="help">En reprenant en plus des détails que le formulaire ne propose pas (surfaces exactes de parois, masques solaires, retours d’isolation, caractéristiques fines des menuiseries…), le résultat est à ±10 % pour {{XML_A_EP10}} maisons sur {{XML_N}}. Ces chiffres valent pour des descriptions fidèles, faites par un professionnel qui voit le bâti.</p>
+      <p class="help">À ±5 %, {{XML_C_EP5}} maisons sur {{XML_N}} ; si l’on saisit en plus la liste exacte des ponts thermiques du DPE (liaisons, longueurs, valeurs k), {{XML_D_EP10}} maisons sont à ±10 % et {{XML_D_EP5}} à ±5 %. Avec toutes les entrées d’un DPE, y compris celles que le formulaire ne propose pas (masques solaires, retours d’isolation, caractéristiques fines des menuiseries…), {{XML_A_EP10}} sont à ±10 %. Ces chiffres valent pour des descriptions fidèles, faites par un professionnel qui voit le bâti.</p>
       <p class="help"><b>Mode simple.</b> Sur {{ADEME_N}} autres DPE de maisons de l’open data ADEME, jamais utilisés pour régler les hypothèses : même étiquette dans {{ADEME_CL}} % des cas, à une étiquette près dans {{ADEME_UNE}} %, énergie primaire à ±20 % dans {{ADEME_EP20}} % ; biais médian {{ADEME_BIAIS}} %. Une saisie à l’estime, sans connaître l’épaisseur d’isolant ou l’année des équipements, s’écartera davantage.</p>
       <p class="help">Moteur de calcul : {{MOTEUR}}.</p>
     </div>
@@ -330,7 +330,7 @@ const VENT=opts('type_ventilation',[1,2,25,3,4,5,6,7,8,9,13,14,15,19,20,26,27,28
 
 /* catalogues de générateurs, état par défaut, conversion et validation : voir src/form.mjs (global Open3CL) */
 const {FAM,JOULE,EAU_EM,ECS_FAM,APPOINT_IDS,famCh,famEcs,ecsIdFor,SAMPLE,mkMur,defaultState}=Open3CL;
-const {MAX_ECS_EXTRA,MAX_INSTALLATIONS_CHAUFFAGE,mkEcsExtra,BOIS_PRINCIPAL,PAC_EAU,FAM_RELEVE,CLIM_TYPES,VERANDA_ORIENTATIONS}=Open3CL;
+const {LIAISONS,typeAutre,choixAutre,MAX_ECS_EXTRA,MAX_INSTALLATIONS_CHAUFFAGE,mkEcsExtra,BOIS_PRINCIPAL,PAC_EAU,FAM_RELEVE,CLIM_TYPES,VERANDA_ORIENTATIONS}=Open3CL;
 const {calculerFourchette,specsActives,valeursCandidates,nbCombinaisons,MAX_COMBINAISONS}=Open3CL;
 const {ISO_MURS,ISO_TOITURE,ISO_PLANCHER,COMBLES,VITRAGES,VENTILATIONS,MITOYENNETES,FACADES}=Open3CL;
 const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum de température'],[2,'Programmateur central sans minimum de température'],[4,'Programmation par pièce'],[5,'Programmation par pièce avec détection de présence']];
@@ -478,6 +478,32 @@ function secBaies(){
     </div></div>`).join('');
   const tot=S.baies.reduce((a,b)=>a+(+b.largeur||0)*(+b.hauteur||0)*(+b.nombre||1),0);
   return `<details class="sec" open><summary><h2>Fenêtres</h2><span class="sum">${tot.toFixed(1)} m²</span></summary><div class="body">${cards}<div class="row-actions">${btn('add-baie','Ajouter des fenêtres','primary small')}</div></div></details>`;
+}
+let dernierDpe=null; // dernier DPE calculé : point de départ de la personnalisation des ponts thermiques
+function secPonts(){
+  const total=VZ.dep?VZ.dep.elements.find(e=>e.id==='ponts'):null;
+  let corps;
+  if(S.ponts===null){
+    corps='<p class="help">Les ponts thermiques sont déduits de la géométrie : liaison de chaque mur avec le plancher bas, le plafond lourd, le plancher intermédiaire et les refends, pourtour des fenêtres et portes (valeurs forfaitaires de la méthode). Si vous connaissez la liste exacte (étude thermique, DPE existant), vous pouvez la corriger.</p>'
+      +'<div class="row-actions">'+btn('ponts-perso','Modifier la liste des ponts','small')+'</div>';
+  }else{
+    const lignes=S.ponts.map((p,i)=>{
+      const kRetenu=total&&total.detail[i]?total.detail[i].k:null;
+      const autres=choixAutre(S,p.liaison);
+      return '<div class="card"><header><h3>Pont '+(i+1)+'</h3>'+btn('del-pont','Supprimer','del small','data-i="'+i+'"')+'</header><div class="grid">'
+        +F('Liaison',sel('ponts.'+i+'.liaison',LIAISONS,{t:'s'}),null,'wide')
+        +F('Mur',sel('ponts.'+i+'.mur',murOpts(),{t:'i'}))
+        +(typeAutre(p.liaison)?F('Avec',sel('ponts.'+i+'.autre',autres,{t:'s'})):'')
+        +F('Longueur (m)',num('ponts.'+i+'.longueur'))
+        +F('k (W/m·K)',num('ponts.'+i+'.k',{step:0.01}),kRetenu!==null?'Vide : valeur forfaitaire de la méthode (retenue : '+fmt(kRetenu,2)+')':'Vide : valeur forfaitaire de la méthode')
+        +'</div></div>';
+    }).join('');
+    corps='<p class="help">Liste saisie : elle remplace les ponts déduits de la géométrie. Laissez k vide pour la valeur forfaitaire de la méthode, ou saisissez une valeur justifiée (étude thermique).</p>'
+      +lignes
+      +'<div class="row-actions">'+btn('add-pont','Ajouter un pont','primary small')+btn('ponts-auto','Revenir aux ponts déduits','small')+'</div>'
+      +'<div class="info" id="ponts-total">'+(total?'Total des ponts thermiques : '+fmt(total.wk,1)+' W/K':'')+'</div>';
+  }
+  return '<details class="sec"><summary><h2>Ponts thermiques</h2><span class="sum">'+(S.ponts===null?'déduits':S.ponts.length+' saisis')+'</span></summary><div class="body">'+corps+'</div></details>';
 }
 function secPortes(){
   const cards=S.portes.map((b,i)=>`<div class="card"><header>${F('Nom',txt(`portes.${i}.nom`))}${btn('del-porte','Supprimer','del small',`data-i="${i}"`)}</header><div class="grid">
@@ -863,6 +889,7 @@ function renderViz(st,dpe){
   if(VZ.sel&&!VZ.dep.elements.some(e=>e.id===VZ.sel))VZ.sel=null;
   if(!box.dataset.init){vzInit(box);box.dataset.init='1'}
   box.hidden=false; vzListe(); vzPonts(); vzInfo(); vzDessine();
+  const pt=document.getElementById('ponts-total');if(pt){const e=VZ.dep.elements.find(x=>x.id==='ponts');pt.textContent='Total des ponts thermiques : '+fmt(e.wk,1)+' W/K'}
 }
 // annule la fourchette programmée ou en cours (saisie invalide, erreur de calcul) et efface son affichage
 function cancelRange(){clearTimeout(rangeTimer);rangeRun++;busy('range',false);renderRange(null)}
@@ -901,7 +928,7 @@ document.getElementById('form').addEventListener('change',e=>{
 });
 function renderForm(focusId){
   const open={};document.querySelectorAll('#form details.sec').forEach((d,i)=>open[i]=d.open);
-  document.getElementById('form').innerHTML=secMode()+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secVent(),secChauffage(),secEcs(),secVeranda(),secClim(),secPv()].join(''));
+  document.getElementById('form').innerHTML=secMode()+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secPonts(),secVent(),secChauffage(),secEcs(),secVeranda(),secClim(),secPv()].join(''));
   decorerIncertains();
   if(Object.keys(open).length)document.querySelectorAll('#form details.sec').forEach((d,i)=>{if(i in open)d.open=open[i]});
   if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true})}
@@ -983,7 +1010,7 @@ function recalc(){
   if(!ls||!Open3CL.saveToStorage(ls,S))tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
   const bad=validate();
   if(bad){renderError(bad);cancelRange();renderReg(null);renderViz(null);return}
-  try{const st=toEngine();const {result,messages,dpe}=Open3CL.compute(st,{date:Open3CL.dateLocale()});renderResult(result,messages);showPv(result);renderReg(result);renderViz(st,dpe);launchRange()}
+  try{const st=toEngine();const {result,messages,dpe}=Open3CL.compute(st,{date:Open3CL.dateLocale()});dernierDpe=dpe;renderResult(result,messages);showPv(result);renderReg(result);renderViz(st,dpe);launchRange()}
   catch(e){renderError(e.message||String(e));cancelRange();renderReg(null);renderViz(null)}
 }
 const schedule=()=>{clearTimeout(timer);busy('recalc',true);timer=setTimeout(recalc,120)};
@@ -1018,6 +1045,8 @@ form.addEventListener('click',e=>{
   const a=b.dataset.act,i=+b.dataset.i;
   if(a==='mode-avance'&&S.mode!=='avance'){S.mode='avance';renderForm();schedule();return}
   if(a==='mode-simple'&&S.mode!=='simple'){ask('Revenir au mode simple ? Les réglages détaillés (murs, planchers, fenêtres, portes, installations de chauffage supplémentaires) seront remplacés par vos réponses simples.',()=>{S=Open3CL.applySimple({...S,mode:'simple'});elaguerIncertitudes(['murs.','pbs.','phs.','baies.','portes.']);renderForm();recalc();tbMsg('Mode simple.')});return}
+  if(a==='ponts-perso'){S.ponts=dernierDpe?Open3CL.pontsDepuisDpe(dernierDpe):[];renderForm();schedule();return}
+  if(a==='ponts-auto'){ask('Revenir aux ponts thermiques déduits de la géométrie ? La liste saisie sera perdue.',()=>{S.ponts=null;renderForm();recalc();tbMsg('Ponts thermiques déduits de la géométrie.')});return}
   const pre=Open3CL.appliquerAction(S,a,i);
   if(pre)elaguerIncertitudes([pre]);
   renderForm();schedule();
