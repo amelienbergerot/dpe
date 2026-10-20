@@ -7,7 +7,7 @@ Application web (fichier HTML unique) qui estime le DPE d'une maison individuell
     npm install
     node build_app.mjs            # -> dist/estimateur-dpe.html (bundle esbuild + app/app.html)
     node test_synth.mjs           # maison synthétique, calcul en Node
-    npm test                      # 309 tests (unitaires + UI jsdom, node:test), reconstruit dist/ avant ; npm run test:coverage pour la couverture
+    npm test                      # 323 tests (unitaires + UI jsdom, node:test), reconstruit dist/ avant ; npm run test:coverage pour la couverture
 node package_deploy.mjs       # tests + build + archive de déploiement -> releases/estimateur-dpe-<version>-<date>.zip
 node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'import de playwright)
 
@@ -31,10 +31,10 @@ node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'i
 
 ## Résultats de validation (50 maisons reproductibles sur 130)
 EP à ±10 % : 50/50 ; même étiquette énergie 39/50, à une étiquette près 48/50 ; biais médian ≈ −0,4 % (voir validation/README.md).
-Exclus : ECS multiples, chaudières saisies à la plaque, vérandas, climatisation, PV/solaire, U saisis directement, générateurs génériques.
+Exclus : ECS multiples, chaudières saisies à la plaque, vérandas, climatisation, solaire thermique, U saisis directement, générateurs génériques.
 
 ## Pistes
-- Gérer les cas exclus (ECS multiples, `carac_*_saisies`, clim, PV, vérandas, U saisis).
+- Gérer les cas exclus (ECS multiples, `carac_*_saisies`, clim, solaire thermique, vérandas, U saisis) ; le photovoltaïque est géré.
 - Masques solaires, murs mitoyens, plusieurs plafonds/planchers avec rattachement mur par mur plus fin.
 - Tester l'UI sur mobile (barre de résultat fixe en bas sous 960 px) et en thème sombre.
 - Les familles de générateurs (`FAM`, `ECS_FAM` dans `src/form.mjs`) mappent des plages d'ids d'énumération ; contrôlées contre `enums.js` par `test/catalogues.test.mjs`.

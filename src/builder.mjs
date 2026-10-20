@@ -401,6 +401,23 @@ export function buildDpe(st) {
     }
   ];
 
+  // ---- production d'électricité photovoltaïque : pans { modules | surface, orientation (1 est … 5 ouest), inclinaison (1 ≤ 15° … 4 > 75°) }
+  const pans = (st.pv || []).filter((p) => Number(p.modules) > 0 || Number(p.surface) > 0);
+  const productionEnr = pans.length
+    ? {
+        donnee_entree: { description: 'ENR Photovoltaique', reference: 'ENR', presence_production_pv: 1, enum_type_enr_id: 1 },
+        donnee_intermediaire: {},
+        panneaux_pv_collection: {
+          panneaux_pv: pans.map((p) => ({
+            ...(Number(p.modules) > 0 ? { nombre_module: Number(p.modules) } : {}),
+            surface_totale_capteurs: Number(p.modules) > 0 ? round(1.6 * Number(p.modules)) : Number(p.surface),
+            enum_orientation_pv_id: Number(p.orientation ?? 3),
+            enum_inclinaison_pv_id: Number(p.inclinaison ?? 2)
+          }))
+        }
+      }
+    : undefined;
+
   // ---- inertie (le moteur la recalcule ; ces drapeaux servent de valeur initiale)
   const dpe = {
     administratif: {
@@ -437,7 +454,8 @@ export function buildDpe(st) {
       ventilation_collection: { ventilation },
       climatisation_collection: '',
       installation_chauffage_collection: { installation_chauffage: installationChauffage },
-      installation_ecs_collection: { installation_ecs: installationEcs }
+      installation_ecs_collection: { installation_ecs: installationEcs },
+      ...(productionEnr ? { production_elec_enr: productionEnr } : {})
     }
   };
   return dpe;

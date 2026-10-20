@@ -62,6 +62,7 @@ export function summarize(dpe) {
       eclairage: { ef: ef.conso_eclairage, ep: ep.ep_conso_eclairage, ges: ges.emission_ges_eclairage },
       auxiliaires: { ef: ef.conso_auxiliaire_generation_ch + (ef.conso_auxiliaire_distribution_ch || 0) + (ef.conso_auxiliaire_ventilation || 0) + (ef.conso_auxiliaire_generation_ecs || 0) + (ef.conso_auxiliaire_distribution_ecs || 0), ep: ep.ep_conso_totale_auxiliaire }
     },
+    pv: so.production_electricite?.production_pv > 0 ? { productionKwh: so.production_electricite.production_pv, autoconsommeKwh: so.production_electricite.conso_elec_ac } : null,
     deperditions: so.deperdition,
     confortEte: so.confort_ete,
     qualiteIsolation: so.qualite_isolation,

@@ -415,6 +415,14 @@ function secChauffage(){
     <p class="help">Une seule installation suffit en général. Ajoutez-en une si deux parties de la maison ont des systèmes différents (rez-de-chaussée et étage, par exemple).</p>
     </div></details>`;
 }
+function pvChamps(){
+  const o=[1,2,3,4,5].map(k=>[k,lab('orientation_pv',k)]), i=[1,2,3,4].map(k=>[k,lab('inclinaison_pv',k)]);
+  return chk('pv.on','Panneaux solaires photovoltaïques',{r:1})
+    +(S.pv.on?`<div class="grid">${F('Nombre de panneaux',num('pv.modules',{step:1,min:1}),'Un panneau ≈ 1,6 m² ≈ 0,3 kWc')}${F('Orientation',sel('pv.orientation',o))}${F('Inclinaison',sel('pv.inclinaison',i),'Toiture classique : 15° à 45°')}</div>`:'');
+}
+function secPv(){
+  return `<details class="sec"><summary><h2>Électricité photovoltaïque</h2><span class="sum">${S.pv.on?esc(S.pv.modules)+' panneaux':'aucune'}</span></summary><div class="body">${pvChamps()}<p class="help">La méthode 3CL ne compte que la part d’électricité produite et consommée sur place pour les usages réglementaires : l’effet sur l’étiquette est limité.</p></div></details>`;
+}
 function secEcs(){
   const c=S.ch[0];const f=famCh(c.fam);
   const mixOk=ecsIdFor(f,c.modele)!=null&&f.em!=='joule';
@@ -480,6 +488,7 @@ function secSimple(){
   ${chk('ch.0.appoint.on','Appoint bois (poêle, insert, foyer)',{r:1})}
   ${S.ch[0].appoint.on?F('Appareil d’appoint',sel('ch.0.appoint.gen',APPOINT_IDS.map(id=>[id,lab('type_generateur_ch',id)]),{t:'i'}),null,'wide'):''}
   ${sep?chk('ecs.pieces','Pièces d’eau éloignées du chauffe-eau (réseau long)'):''}
+  ${pvChamps()}
   </div></details>`;
 }
 /* ---------- champs incertains : valeurs candidates ou intervalle -> fourchette de résultats ---------- */
@@ -538,6 +547,10 @@ function renderRange(f){
    +(infl?'<div><b>Ce qui pèse le plus</b></div><ul>'+infl+'</ul>':'')
    +'<div class="small-print">'+r.n+' combinaison'+(r.n>1?'s':'')+' calculée'+(r.n>1?'s':'')+(f.echantillonne?' (échantillon de '+f.combinaisons+')':'')+(r.ignores?' · '+r.ignores+' ignorée'+(r.ignores>1?'s':'')+' (non calculables)':'')+'. Le calcul a lui-même une marge d’environ ±5 à 10 % par rapport aux DPE réels.</div>';
 }
+function showPv(r){
+  if(!r.pv)return;
+  document.getElementById('res').insertAdjacentHTML('beforeend','<div class="small-print" id="pv-res">Production photovoltaïque estimée : '+fmt(r.pv.productionKwh)+' kWh/an, dont '+fmt(r.pv.autoconsommeKwh)+' kWh autoconsommés (pris en compte dans le calcul).</div>');
+}
 function renderReg(r){
   const box=document.getElementById('reg');
   if(!r){box.hidden=true;box.innerHTML='';return}
@@ -587,7 +600,7 @@ document.getElementById('form').addEventListener('change',e=>{
 });
 function renderForm(focusId){
   const open={};document.querySelectorAll('#form details.sec').forEach((d,i)=>open[i]=d.open);
-  document.getElementById('form').innerHTML=secMode()+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secVent(),secChauffage(),secEcs()].join(''));
+  document.getElementById('form').innerHTML=secMode()+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secVent(),secChauffage(),secEcs(),secPv()].join(''));
   decorerIncertains();
   if(Object.keys(open).length)document.querySelectorAll('#form details.sec').forEach((d,i)=>{if(i in open)d.open=open[i]});
   if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true})}
@@ -676,7 +689,7 @@ function recalc(){
   if(!ls||!Open3CL.saveToStorage(ls,S))tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
   const bad=validate();
   if(bad){renderError(bad);renderRange(null);renderReg(null);return}
-  try{const {result,messages}=Open3CL.compute(toEngine());renderResult(result,messages);renderReg(result);launchRange()}
+  try{const {result,messages}=Open3CL.compute(toEngine());renderResult(result,messages);showPv(result);renderReg(result);launchRange()}
   catch(e){renderError(e.message||String(e));renderReg(null)}
 }
 const schedule=()=>{clearTimeout(timer);timer=setTimeout(recalc,120)};

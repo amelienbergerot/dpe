@@ -100,7 +100,10 @@ function dpeToState(d) {
       st.ecs = { puissance: gs[0].donnee_intermediaire?.pn ? gs[0].donnee_intermediaire.pn / 1000 : undefined, generateur: g.enum_type_generateur_ecs_id, energie: g.enum_type_energie_id, stockage: g.enum_type_stockage_ecs_id, volume: g.volume_stockage, piecesNonContigues: Number(ie.donnee_entree.tv_rendement_distribution_ecs_id) === 2, horsVolumeChauffe: !g.position_volume_chauffe, ventouse: !!g.presence_ventouse };
       if (chauffages[0]?.ecsMixte) chauffages[0].generateurEcs = g.enum_type_generateur_ecs_id; } }
   if (arr(L.climatisation_collection, 'climatisation').length) reasons.push('clim');
-  { const e = L.production_elec_enr; const de = e?.donnee_entree ?? arr(e, 'production_elec_enr')[0]?.donnee_entree; if (de && Number(de.presence_production_pv) === 1) reasons.push('enr'); }
+  { const e = L.production_elec_enr; const de = e?.donnee_entree ?? arr(e, 'production_elec_enr')[0]?.donnee_entree; if (de && Number(de.presence_production_pv) === 1) {
+      if (arr(e, 'production_elec_enr').length > 1) reasons.push('enr_multiple');
+      else st.pv = arr(e.panneaux_pv_collection, 'panneaux_pv').filter((p) => p.nombre_module || p.surface_totale_capteurs)
+        .map((p) => ({ modules: p.nombre_module, surface: p.surface_totale_capteurs, orientation: p.enum_orientation_pv_id, inclinaison: p.enum_inclinaison_pv_id })); } }
   if (arr(env.ets_collection, 'ets').length) reasons.push('veranda');
   return { st, reasons };
 }

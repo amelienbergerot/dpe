@@ -80,6 +80,10 @@ function normaliser(etat) {
   out.ch = liste('ch');
   out.vent = ajuster(def.vent, etat.vent);
   out.ecs = ajuster(def.ecs, etat.ecs);
+  out.pv = ajuster(def.pv, etat.pv);
+  if (out.pv.modules === '' || !Number.isFinite(Number(out.pv.modules))) out.pv.modules = def.pv.modules;
+  if (![1, 2, 3, 4, 5].includes(Number(out.pv.orientation))) out.pv.orientation = def.pv.orientation;
+  if (![1, 2, 3, 4].includes(Number(out.pv.inclinaison))) out.pv.inclinaison = def.pv.inclinaison;
   out.simple = ajuster(def.simple, etat.simple);
   const dans = (liste, v, repli) => (liste.some(([k]) => String(k) === String(v)) ? v : repli);
   const ds = def.simple;

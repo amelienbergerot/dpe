@@ -1,6 +1,6 @@
 {
  "total": 130,
- "reproductibles": 50,
+ "reproductibles": 51,
  "exclues": {
   "ecs_multiple": 14,
   "cfg_chauffage_complexe": 22,
@@ -12,28 +12,27 @@
   "u_porte_saisi": 11,
   "u_mur_saisi": 4,
   "u0_mur_saisi": 1,
-  "enr": 11,
   "cfg_ecs_complexe": 2
  },
  "resume": {
   "A": {
-   "n": 50,
+   "n": 51,
    "erreurs": 0,
-   "ep5": 41,
-   "ep10": 50,
-   "ep20": 50,
-   "memeClasse": 39,
-   "uneClasse": 48,
+   "ep5": 42,
+   "ep10": 51,
+   "ep20": 51,
+   "memeClasse": 40,
+   "uneClasse": 49,
    "biaisMedianPct": -0.37
   },
   "B": {
-   "n": 50,
+   "n": 51,
    "erreurs": 0,
-   "ep5": 46,
-   "ep10": 50,
-   "ep20": 50,
-   "memeClasse": 39,
-   "uneClasse": 48,
+   "ep5": 47,
+   "ep10": 51,
+   "ep20": 51,
+   "memeClasse": 40,
+   "uneClasse": 49,
    "biaisMedianPct": -0.42
   }
  },
@@ -234,6 +233,13 @@
     "new": 652,
     "refCl": "G",
     "newCl": "G"
+   },
+   {
+    "f": "2316E1073443Z.xml",
+    "ref": 284.241724263395,
+    "new": 298,
+    "refCl": "E",
+    "newCl": "E"
    },
    {
     "f": "2335E2213173M.xml",
@@ -586,6 +592,13 @@
     "new": 650,
     "refCl": "G",
     "newCl": "G"
+   },
+   {
+    "f": "2316E1073443Z.xml",
+    "ref": 284.241724263395,
+    "new": 288,
+    "refCl": "E",
+    "newCl": "E"
    },
    {
     "f": "2335E2213173M.xml",
