@@ -97,7 +97,8 @@ export function applySimple(S) {
   const portes = [{ nom: 'Porte d’entrée', mur: 1, surface: 2, nombre: 1, type: 1, pose: 2, joints: 'oui' }];
   const per = annee < 1981 ? 1 : annee <= 2000 ? 2 : 3;
   const ch = S.ch.slice(0, 1).map((c) => ({ ...c, per }));
-  return { ...S, simple: sm, murs, pbs, phs, baies, portes, ch, vent: { type: ventilationId(sm.ventilation, annee), traversant: true } };
+  const ecsExtra = [];
+  return { ...S, simple: sm, murs, pbs, phs, baies, portes, ch, ecsExtra, vent: { type: ventilationId(sm.ventilation, annee), traversant: true } };
 }
 
 /** Message d'erreur sur les réponses simples, ou null. */

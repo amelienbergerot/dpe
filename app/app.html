@@ -243,6 +243,8 @@ const VENT=opts('type_ventilation',[1,2,25,3,4,5,6,7,8,9,13,14,15,19,20,26,27,28
 
 /* catalogues de générateurs, état par défaut, conversion et validation : voir src/form.mjs (global Open3CL) */
 const {FAM,JOULE,EAU_EM,ECS_FAM,APPOINT_IDS,famCh,famEcs,ecsIdFor,SAMPLE,mkMur,defaultState}=Open3CL;
+const MAX_ECS_EXTRA=2;
+const {mkEcsExtra}=Open3CL;
 const {calculerFourchette,specsActives,valeursCandidates,nbCombinaisons,MAX_COMBINAISONS}=Open3CL;
 const {ISO_MURS,ISO_TOITURE,ISO_PLANCHER,COMBLES,VITRAGES,VENTILATIONS,FACADES}=Open3CL;
 const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum de température'],[2,'Programmateur central sans minimum de température'],[4,'Programmation par pièce'],[5,'Programmation par pièce avec détection de présence']];
@@ -423,6 +425,17 @@ function pvChamps(){
 function secPv(){
   return `<details class="sec"><summary><h2>Électricité photovoltaïque</h2><span class="sum">${S.pv.on?esc(S.pv.modules)+' panneaux':'aucune'}</span></summary><div class="body">${pvChamps()}<p class="help">La méthode 3CL ne compte que la part d’électricité produite et consommée sur place pour les usages réglementaires : l’effet sur l’étiquette est limité.</p></div></details>`;
 }
+function ecsExtraCard(x,i){
+  const ef=famEcs(x.fam)||ECS_FAM[0];
+  return `<div class="card"><header><h3>Production d’eau chaude ${i+2}</h3>${btn('del-ecs','Supprimer','del small',`data-i="${i}"`)}</header><div class="grid">
+    ${F('Production d’eau chaude',sel(`ecsExtra.${i}.fam`,ECS_FAM.map(y=>[y.k,y.nom]),{t:'s',r:1}),null,'wide')}
+    ${F('Modèle ou année',sel(`ecsExtra.${i}.modele`,ef.ids.map(id=>[id,lab('type_generateur_ecs',id)]),{t:'i'}),null,'wide')}
+    ${F('Surface desservie (m²)',num(`ecsExtra.${i}.surface`),'La première production dessert le reste du logement')}
+    ${ef.stock===3?F('Volume du ballon (L)',num(`ecsExtra.${i}.volume`,{step:10})):''}
+    ${chk(`ecsExtra.${i}.pieces`,'Pièces d’eau éloignées du générateur (réseau long)')}
+    ${chk(`ecsExtra.${i}.hors`,'Ballon hors volume chauffé (garage, cellier)')}
+  </div></div>`;
+}
 function secEcs(){
   const c=S.ch[0];const f=famCh(c.fam);
   const mixOk=ecsIdFor(f,c.modele)!=null&&f.em!=='joule';
@@ -439,7 +452,9 @@ function secEcs(){
     ${chk('ecs.pieces','Pièces d’eau éloignées du générateur (réseau long)')}
     ${chk('ecs.hors','Ballon hors volume chauffé (garage, cellier)')}
   </div>`:'';
-  return `<details class="sec"><summary><h2>Eau chaude sanitaire</h2><span class="sum">${sep?esc(ef.nom):'avec le chauffage'}</span></summary><div class="body">${body}${sepHtml}</div></details>`;
+  const extra=(S.ecsExtra||[]).map(ecsExtraCard).join('');
+  const ajout=(S.ecsExtra||[]).length<MAX_ECS_EXTRA?`<div class="row-actions">${btn('add-ecs','Ajouter une autre production d’eau chaude (autre partie de la maison)','small')}</div>`:'';
+  return `<details class="sec"><summary><h2>Eau chaude sanitaire</h2><span class="sum">${sep?esc(ef.nom):'avec le chauffage'}${(S.ecsExtra||[]).length?' + '+S.ecsExtra.length:''}</span></summary><div class="body">${body}${sepHtml}${extra}${ajout}</div></details>`;
 }
 function secMode(){
   const simple=S.mode==='simple';
@@ -711,6 +726,8 @@ function onChange(ev){
   /* effets de bord sur les listes dépendantes */
   const m=p.match(/^ch\.(\d+)\.fam$/);
   if(m){const c=S.ch[+m[1]],f=famCh(c.fam);c.modele=f.em==='joule'?0:f.ids[Math.min(f.ids.length-1,Math.floor(f.ids.length/2))];c.emIdx=0;c.interm=f.em==='eau'?3:1;c.ecsMixte=!!f.comb||f.k==='celec'}
+  const m3=p.match(/^ecsExtra\.(\d+)\.fam$/);
+  if(m3){const x=S.ecsExtra[+m3[1]],f=famEcs(x.fam);x.modele=f.ids[0];x.volume=f.vol}
   const m2=p.match(/^ecs\.fam$/);
   if(m2){const f=famEcs(S.ecs.fam);S.ecs.modele=f.ids[0];S.ecs.volume=f.vol}
   if(simple)S=Open3CL.applySimple(S);
@@ -737,9 +754,11 @@ form.addEventListener('click',e=>{
   if(a==='del-baie')S.baies.splice(i,1);
   if(a==='add-porte')S.portes.push({nom:'Porte '+(S.portes.length+1),mur:0,surface:2,nombre:1,type:1,pose:2,joints:'oui'});
   if(a==='del-porte')S.portes.splice(i,1);
+  if(a==='add-ecs'&&(S.ecsExtra||[]).length<MAX_ECS_EXTRA)(S.ecsExtra=S.ecsExtra||[]).push(mkEcsExtra());
+  if(a==='del-ecs')S.ecsExtra.splice(i,1);
   if(a==='add-ch')S.ch.push({fam:'joule',modele:0,surface:'',emIdx:0,haute:false,reg:true,interm:1,per:3,puissance:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:false});
   if(a==='del-ch')S.ch.splice(i,1);
-  if(/^(add|del)-/.test(a)){const pre={mur:'murs.',pb:'pbs.',ph:'phs.',baie:'baies.',porte:'portes.',ch:'ch.'}[a.replace(/^(add|del)-/,'')];if(pre)elaguerIncertitudes([pre])}
+  if(/^(add|del)-/.test(a)){const pre={mur:'murs.',pb:'pbs.',ph:'phs.',baie:'baies.',porte:'portes.',ch:'ch.',ecs:'ecsExtra.'}[a.replace(/^(add|del)-/,'')];if(pre)elaguerIncertitudes([pre])}
   renderForm();schedule();
 });
 

@@ -1,6 +1,6 @@
 // Sauvegarde de la saisie : sérialisation JSON (export/import), lecture défensive d'un fichier non fiable, localStorage.
 // Sans DOM : le stockage est passé en paramètre pour pouvoir être testé.
-import { SAMPLE, FAM, ECS_FAM } from './form.mjs';
+import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA } from './form.mjs';
 import { cheminValide, lire } from './uncertainty.mjs';
 import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS } from './simple.mjs';
 
@@ -81,6 +81,10 @@ function normaliser(etat) {
   out.vent = ajuster(def.vent, etat.vent);
   out.ecs = ajuster(def.ecs, etat.ecs);
   out.pv = ajuster(def.pv, etat.pv);
+  out.ecsExtra = (Array.isArray(etat.ecsExtra) ? etat.ecsExtra : []).slice(0, MAX_ECS_EXTRA).map((x) => {
+    const e = ajuster(mkEcsExtra(), x);
+    return ECS_FAM.some((f) => f.k === e.fam) ? e : { ...e, fam: mkEcsExtra().fam, modele: mkEcsExtra().modele };
+  });
   if (out.pv.modules === '' || !Number.isFinite(Number(out.pv.modules))) out.pv.modules = def.pv.modules;
   if (![1, 2, 3, 4, 5].includes(Number(out.pv.orientation))) out.pv.orientation = def.pv.orientation;
   if (![1, 2, 3, 4].includes(Number(out.pv.inclinaison))) out.pv.inclinaison = def.pv.inclinaison;

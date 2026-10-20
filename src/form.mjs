@@ -67,8 +67,12 @@ export const SAMPLE=()=>({
   ch:[{fam:'gaz',modele:88,surface:'',emIdx:0,haute:false,reg:true,interm:3,per:3,puissance:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:true}],
   ecs:{fam:'ballon',modele:69,volume:200,pieces:false,hors:false},
   mode:'avance',simple:DEFAULT_SIMPLE(),incertitudes:{},
-  pv:{on:false,modules:10,orientation:3,inclinaison:2}
+  pv:{on:false,modules:10,orientation:3,inclinaison:2},
+  ecsExtra:[]
 });
+/** Production d'eau chaude supplémentaire (autre partie de la maison). */
+export const mkEcsExtra=()=>({fam:'ballon',modele:69,volume:200,surface:'',pieces:false,hors:false});
+export const MAX_ECS_EXTRA=2;
 /** État du premier chargement et de la réinitialisation : maison d'exemple en mode simple. */
 export const defaultState=()=>applySimple({...SAMPLE(),mode:'simple'});
 
@@ -111,6 +115,8 @@ export function toEngine(S){
   const mixte=!!st.chauffages[0].ecsMixte;
   const e=S.ecs, ef=famEcs(e.fam);
   st.ecs=mixte?{}:{generateur:+e.modele,energie:ef.e,stockage:ef.stock,volume:ef.stock===3?(+e.volume||ef.vol):0,piecesNonContigues:!!e.pieces,horsVolumeChauffe:!!e.hors};
+  const extras=(S.ecsExtra||[]).map(x=>{const f=famEcs(x.fam)||ECS_FAM[0];return {surface:+x.surface||undefined,generateur:+x.modele,energie:f.e,stockage:f.stock,volume:f.stock===3?(+x.volume||f.vol):0,piecesNonContigues:!!x.pieces,horsVolumeChauffe:!!x.hors}});
+  if(extras.length)st.ecs=[st.ecs,...extras];
   if(S.pv&&S.pv.on)st.pv=[{modules:+S.pv.modules,orientation:+S.pv.orientation,inclinaison:+S.pv.inclinaison}];
   return st;
 }
@@ -122,6 +128,11 @@ export function validate(S){
   if(!(+S.sh>0))return 'Indiquez la surface habitable.';
   if(!(+S.annee>1000))return 'Indiquez l’année de construction.';
   if(S.mode==='simple'){const e=validateSimple(S);if(e)return e}
+  if((S.ecsExtra||[]).length){
+    let total=0;
+    for(const x of S.ecsExtra){if(!(+x.surface>0))return 'Eau chaude supplémentaire : indiquez la surface desservie.';total+=+x.surface}
+    if(total>=+S.sh)return 'Eau chaude supplémentaire : les surfaces desservies doivent laisser une partie du logement à la première production d’eau chaude.';
+  }
   if(S.pv&&S.pv.on&&!(Number.isInteger(+S.pv.modules)&&+S.pv.modules>0&&+S.pv.modules<=200))return 'Photovoltaïque : indiquez un nombre de panneaux entier entre 1 et 200.';
   if(!S.murs.length||!S.pbs.length||!S.phs.length)return 'Il faut au moins un mur, un plancher bas et une toiture.';
   for(const m of S.murs)if(!(+m.longueur>0)||!(+m.hauteur>0))return `Le mur « ${m.nom} » n’a pas de dimensions.`;

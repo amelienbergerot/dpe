@@ -367,39 +367,42 @@ export function buildDpe(st) {
     };
   });
 
-  // ---- eau chaude
-  const e = st.ecs || {};
-  const mixte = !!ch.ecsMixte;
-  const genEcs = {
-    description: e.description || 'Production eau chaude',
-    ref_produit_generateur_ecs: '',
-    enum_type_generateur_ecs_id: s(mixte ? ch.generateurEcs ?? e.generateur : e.generateur),
-    enum_usage_generateur_id: mixte ? '3' : '2',
-    enum_type_energie_id: s(mixte ? ch.energie : e.energie),
-    enum_methode_saisie_carac_sys_id: '1',
-    enum_type_stockage_ecs_id: s(e.stockage ?? '1'),
-    position_volume_chauffe: e.horsVolumeChauffe ? 0 : 1,
-    volume_stockage: Number(e.volume ?? 0),
-    presence_ventouse: e.ventouse ? 1 : 0
-  };
-  if (mixte) genEcs.reference_generateur_mixte = 'mixte_0';
-  const installationEcs = [
-    {
+  // ---- eau chaude : une ou plusieurs installations (ex. un ballon par partie de la maison) ; seule la première peut être mixte avec le chauffage
+  const ecsListe = Array.isArray(st.ecs) && st.ecs.length ? st.ecs : [Array.isArray(st.ecs) ? {} : st.ecs || {}];
+  const surfaceEcsTotale = ecsListe.reduce((a, x) => a + (Number(x.surface) || 0), 0);
+  const installationEcs = ecsListe.map((e, idx) => {
+    const mixte = idx === 0 && !!ch.ecsMixte;
+    const surf = Number(e.surface) || (ecsListe.length === 1 ? sh : Math.max(0, sh - surfaceEcsTotale));
+    const genEcs = {
+      description: e.description || 'Production eau chaude',
+      ref_produit_generateur_ecs: '',
+      enum_type_generateur_ecs_id: s(mixte ? ch.generateurEcs ?? e.generateur : e.generateur),
+      enum_usage_generateur_id: mixte ? '3' : '2',
+      enum_type_energie_id: s(mixte ? ch.energie : e.energie),
+      enum_methode_saisie_carac_sys_id: '1',
+      enum_type_stockage_ecs_id: s(e.stockage ?? '1'),
+      position_volume_chauffe: e.horsVolumeChauffe ? 0 : 1,
+      volume_stockage: Number(e.volume ?? 0),
+      presence_ventouse: e.ventouse ? 1 : 0
+    };
+    if (mixte) genEcs.reference_generateur_mixte = 'mixte_0';
+    const pn = mixte ? ch.puissance : e.puissance;
+    return {
       donnee_entree: {
-        description: 'Installation ECS',
+        description: ecsListe.length > 1 ? `Installation ECS ${idx + 1}` : 'Installation ECS',
         enum_cfg_installation_ecs_id: '1',
         enum_type_installation_id: '1',
         enum_methode_calcul_conso_id: '1',
-        surface_habitable: sh,
+        surface_habitable: surf,
         nombre_logement: 1,
         nombre_niveau_installation_ecs: niveaux,
         enum_bouclage_reseau_ecs_id: '1',
         ...(e.piecesNonContigues && !e.horsVolumeChauffe ? { tv_rendement_distribution_ecs_id: 2 } : {})
       },
       donnee_intermediaire: {},
-      generateur_ecs_collection: { generateur_ecs: [{ donnee_entree: genEcs, donnee_intermediaire: (mixte ? ch.puissance : e.puissance) ? { pn: Number(mixte ? ch.puissance : e.puissance) * 1000 } : {} }] }
-    }
-  ];
+      generateur_ecs_collection: { generateur_ecs: [{ donnee_entree: genEcs, donnee_intermediaire: pn ? { pn: Number(pn) * 1000 } : {} }] }
+    };
+  });
 
   // ---- production d'électricité photovoltaïque : pans { modules | surface, orientation (1 est … 5 ouest), inclinaison (1 ≤ 15° … 4 > 75°) }
   const pans = (st.pv || []).filter((p) => Number(p.modules) > 0 || Number(p.surface) > 0);

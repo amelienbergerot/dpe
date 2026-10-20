@@ -13,3 +13,4 @@ export { nettoyerIncertitudes } from './persist.mjs';
 export { JALONS, INTERDICTIONS_LOCATION, frise, echeancesLocation, locationInterdite, jalonA, statutJalon } from './reglementation.mjs';
 export { altitudesPossibles } from './zones.mjs';
 export { fenetresSuggerees } from './simple.mjs';
+export { mkEcsExtra, MAX_ECS_EXTRA } from './form.mjs';

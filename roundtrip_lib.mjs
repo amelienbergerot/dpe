@@ -91,14 +91,25 @@ function dpeToState(d) {
   st.chauffages = chauffages;
   if (chauffages.length > 1 && chauffages.some((c, i) => i > 0 && c.ecsMixte)) reasons.push('ecs_mixte_secondaire');
   const ies = arr(L.installation_ecs_collection, 'installation_ecs');
-  if (ies.length !== 1) reasons.push('ecs_multiple');
-  else { const ie = ies[0]; const gs = arr(ie.generateur_ecs_collection, 'generateur_ecs'); if (gs.length !== 1) reasons.push('ecs_gen_multiple');
-    if (String(ie.donnee_entree.enum_type_installation_id) !== '1') reasons.push('ecs_collective');
-    if (String(ie.donnee_entree.enum_cfg_installation_ecs_id) !== '1') reasons.push('cfg_ecs_complexe');
-    if (gs[0]) { const g = gs[0].donnee_entree; if (String(g.enum_methode_saisie_carac_sys_id) !== '1') reasons.push('carac_ecs_saisies');
-      if (['78','79','80','81','82','83','84','119'].includes(String(g.enum_type_generateur_ecs_id))) reasons.push('generateur_generique');
-      st.ecs = { puissance: gs[0].donnee_intermediaire?.pn ? gs[0].donnee_intermediaire.pn / 1000 : undefined, generateur: g.enum_type_generateur_ecs_id, energie: g.enum_type_energie_id, stockage: g.enum_type_stockage_ecs_id, volume: g.volume_stockage, piecesNonContigues: Number(ie.donnee_entree.tv_rendement_distribution_ecs_id) === 2, horsVolumeChauffe: !g.position_volume_chauffe, ventouse: !!g.presence_ventouse };
-      if (chauffages[0]?.ecsMixte) chauffages[0].generateurEcs = g.enum_type_generateur_ecs_id; } }
+  // une ou plusieurs installations d'eau chaude simples (1 générateur, cfg 1) ; l'installation mixte avec le chauffage passe en premier
+  const ecsListe = [];
+  if (!ies.length) reasons.push('ecs_absente');
+  for (const ie of ies) {
+    const gs = arr(ie.generateur_ecs_collection, 'generateur_ecs');
+    if (gs.length !== 1) { reasons.push('ecs_gen_multiple'); continue; }
+    if (String(ie.donnee_entree.enum_type_installation_id) !== '1') { reasons.push('ecs_collective'); continue; }
+    if (String(ie.donnee_entree.enum_cfg_installation_ecs_id) !== '1') { reasons.push('cfg_ecs_complexe'); continue; }
+    const g = gs[0].donnee_entree;
+    if (String(g.enum_methode_saisie_carac_sys_id) !== '1') reasons.push('carac_ecs_saisies');
+    if (['78','79','80','81','82','83','84','119'].includes(String(g.enum_type_generateur_ecs_id))) reasons.push('generateur_generique');
+    ecsListe.push({ mixte: String(g.enum_usage_generateur_id) === '3', surface: ie.donnee_entree.surface_habitable, puissance: gs[0].donnee_intermediaire?.pn ? gs[0].donnee_intermediaire.pn / 1000 : undefined, generateur: g.enum_type_generateur_ecs_id, energie: g.enum_type_energie_id, stockage: g.enum_type_stockage_ecs_id, volume: g.volume_stockage, piecesNonContigues: Number(ie.donnee_entree.tv_rendement_distribution_ecs_id) === 2, horsVolumeChauffe: !g.position_volume_chauffe, ventouse: !!g.presence_ventouse });
+  }
+  if (ecsListe.filter((x) => x.mixte).length > 1) reasons.push('ecs_mixte_multiple');
+  ecsListe.sort((x, y) => Number(y.mixte) - Number(x.mixte));
+  if (ecsListe.length) {
+    if (chauffages[0]?.ecsMixte) { if (ecsListe[0].mixte) chauffages[0].generateurEcs = ecsListe[0].generateur; else reasons.push('ecs_mixte_absente'); }
+    st.ecs = ecsListe.length === 1 ? ecsListe[0] : ecsListe.map((x) => ({ ...x }));
+  }
   if (arr(L.climatisation_collection, 'climatisation').length) reasons.push('clim');
   { const e = L.production_elec_enr; const de = e?.donnee_entree ?? arr(e, 'production_elec_enr')[0]?.donnee_entree; if (de && Number(de.presence_production_pv) === 1) {
       if (arr(e, 'production_elec_enr').length > 1) reasons.push('enr_multiple');
