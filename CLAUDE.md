@@ -44,6 +44,6 @@ Exclus de la validation XML : générateurs génériques (20), ECS en configurat
 - Les tests d'interface lisent `dist/estimateur-dpe.html` : `npm test` le reconstruit (`pretest`) ; pour lancer un seul fichier, faire `npm run build` avant.
 
 ## Pistes (voir `tickets/BACKLOG.md`)
-- Générateurs génériques, PAC hybrides, PAC eau glycolée, air chaud (T-0016) ; ponts thermiques du mode simple (T-0023).
+- Générateurs génériques, PAC hybrides, PAC eau glycolée, air chaud (T-0016). Les ponts thermiques du mode simple ont été analysés (T-0023) : rien à corriger par défaut.
 - Interface mobile (barre de résultat fixe en bas sous 960 px) et thème sombre (T-0001) : jamais testés sur de vrais écrans.
 - Suivi du projet d'assouplissement des interdictions de location (T-0022) ; vérifier le texte de l'arrêté du 19 août 2026 (coefficient 1,7) sur Légifrance.

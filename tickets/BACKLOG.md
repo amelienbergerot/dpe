@@ -5,7 +5,6 @@ Prochain identifiant libre : **T-0028**
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
-| [T-0023](T-0023-ponts-mode-simple.md) | IDEA | P3 | Ponts thermiques et isolation « très bonne » du mode simple |
 | [T-0016](T-0016-completer-catalogue-generateurs.md) | IDEA | P3 | Compléter le catalogue de générateurs (reste : PAC hybrides, eau glycolée, air chaud, radiateurs gaz, génériques) |
 | [T-0022](T-0022-suivi-assouplissement-location.md) | IDEA | P3 | Suivre le projet d'assouplissement des interdictions de location |
 
@@ -13,6 +12,7 @@ Prochain identifiant libre : **T-0028**
 (rien)
 
 ## Terminé
+- T-0023 — Ponts thermiques du mode simple : analysée puis clôturée sans changement (CANCELLED : l'écart restant est de la dispersion, pas un biais) — 2026-10-20
 - T-0025 — Véranda / loggia fermée : 93/102 maisons à ±10 % sur DPE réels (412 tests) — 2026-10-20
 - T-0027 — Relecture finale (doublon roundtrip supprimé, scripts obsolètes retirés, dist/ non versionné, README, CLAUDE.md) — 2026-10-20
 - T-0024 — Climatisation (solaire thermique écarté : 2 %) ; 91/97 maisons à ±10 % sur DPE réels (386 tests) — 2026-10-20
