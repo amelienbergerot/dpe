@@ -17,8 +17,37 @@ Classer chaque champ de `app/app.html` en essentiel / avancé ; bascule persista
 - Même résultat entre les deux modes à données identiques (test).
 - `smoke_ui.mjs` couvre les deux modes.
 
+## Proposition de champs (2026-10-20, à valider par l'utilisateur)
+Base : sensibilité de l'EP de la maison d'exemple (141 kWh/m²/an, classe C) à chaque champ, un seul champ modifié à la fois (`scratch_debug/sensibilite.mjs`). « Écart » = variation d'EP en kWh/m²/an pour les autres valeurs plausibles.
+
+**Mode simple : 12 questions**
+| # | Question | Écart | Défauts / remarques |
+|---|----------|-------|---------------------|
+| 1 | Code postal | −43 à +15 | zone climatique déduite |
+| 2 | Altitude (< 400 / 400-800 / > 800 m) | +35 (400-800) | choix filtré selon la zone (voir T-0021) |
+| 3 | Année de construction | −22 à +5 | pilote aussi les valeurs par défaut |
+| 4 | Surface habitable | −39 à +28 | |
+| 5 | Nombre de niveaux | 0 sur l'exemple, mais fixe l'emprise au sol et la toiture | sert à dériver la géométrie |
+| 6 | Isolation des murs : non isolés / < 10 cm / ≥ 10 cm / je ne sais pas (selon l'année) | **−25 à +150** | champ n°1 en influence : candidat prioritaire aux fourchettes (T-0009) |
+| 7 | Isolation de la toiture : non isolée / ~10 cm / ≥ 20 cm / je ne sais pas | −2 à +25 | |
+| 8 | Fenêtres : simple / double / triple vitrage | −2 à +8 | menuiserie, volets, joints : défauts |
+| 9 | Ventilation : naturelle / VMC simple flux / VMC double flux | −23 à +12 | |
+| 10 | Chauffage principal (famille d'appareil) | −49 à +46 | |
+| 11 | Âge de l'appareil (tranche d'années) | −22 à +10 | |
+| 12 | Eau chaude : avec le chauffage / ballon électrique / thermodynamique / gaz | −13 à +20 | |
+
+Option « Préciser » (repliée) : isolation du plancher bas (−11 à +2), surface vitrée (±2), poêle bois d'appoint (+4).
+
+**Dérivé automatiquement en mode simple** : maison rectangulaire à 4 façades (emprise = surface / niveaux, hauteur sous plafond 2,5 m), plancher bas sur terre-plein et toiture en combles perdus de même emprise, surface vitrée ≈ 15 % de la surface habitable répartie sur les 4 façades, 1 porte d'entrée, matériau et doublage « inconnus » (le moteur applique ses valeurs par défaut de la période), émetteurs = radiateurs à eau (ou électriques pour un chauffage électrique), régulation et programmation par défaut de la famille, ECS mixte quand l'appareil le permet.
+
+**Mode avancé** : tout le formulaire actuel (murs un par un avec orientation et dimensions, matériaux, doublage, planchers et toitures multiples, fenêtres détaillées, portes, émetteurs, régulation, programmation, appoint, puissance, ECS détaillée) + options existantes non exposées dans l'interface (plancher intermédiaire lourd, refends : ≈ 260 W/K sur les fixtures, cf. T-0017).
+
+**Peu influents (avancé uniquement)** : gaz et épaisseur de lame, joints, ventouse, générateur hors volume chauffé, régulation pièce par pièce, hauteur sous plafond, épaisseur des murs, porte d'entrée (≤ 3 chacun).
+
 ## Questions ouvertes
-- Quels champs sont essentiels ? (proposition à valider avec l'utilisateur avant dev.)
+- La liste ci-dessus convient-elle (12 questions) ? Ajouter/retirer des champs ?
+- Surface vitrée par défaut 15 % et répartition égale sur les 4 façades : acceptable pour le mode simple ?
+- En mode simple, l'altitude est-elle posée à tout le monde ou seulement quand le code postal est en zone de montagne ?
 
 ## Journal
 - 2026-10-20 : ticket créé à partir du pitch utilisateur.

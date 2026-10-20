@@ -1,12 +1,13 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0021**
+Prochain identifiant libre : **T-0022**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
 | [T-0020](T-0020-dpe-2187E0982013C.md) | TODO | P2 | Comprendre l'écart de +25 % du DPE 2187E0982013C |
 | [T-0008](T-0008-mode-simple-avance.md) | TODO | P1 | Mode simple / avancé |
 | [T-0009](T-0009-fourchettes-incertitude.md) | TODO | P1 | Fourchettes / valeurs multiples → fourchette de résultats |
+| [T-0021](T-0021-altitude-combinaisons.md) | TODO | P2 | Altitude > 800 m impossible en H1a/H2a/H2b : message et choix filtré |
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
 | [T-0010](T-0010-historique-annuel.md) | IDEA | P2 | Résultats par année réglementaire |
 | [T-0003](T-0003-ecs-multiples.md) | IDEA | P2 | ECS multiples |
