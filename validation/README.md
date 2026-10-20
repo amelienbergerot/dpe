@@ -1,6 +1,6 @@
 # Validation sur DPE réels
 
-`npm run validate` rejoue les 299 DPE ADEME des fixtures Open3CL (maisons uniquement : 130, dont 66 reproductibles par le formulaire),
+`npm run validate` rejoue les 299 DPE ADEME des fixtures Open3CL (maisons uniquement : 130, dont 76 reproductibles par le formulaire),
 reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et compare à `baseline.json`.
 
 - Fixtures : `git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine` (dossier ignoré par git, licence MIT) ou variable `OPEN3CL_FIXTURES`.
@@ -11,8 +11,8 @@ reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et 
 ## Résultat de référence (2026-10-20, moteur 1.7.0)
 | | EP ±5 % | ±10 % | ±20 % | même classe | à une classe près | biais médian |
 |--|--|--|--|--|--|--|
-| A (utilisateur) | 53/66 | 66/66 | 66/66 | 51/66 | 64/66 | +0,4 % |
-| B (ponts du DPE) | 60/66 | 66/66 | 66/66 | 52/66 | 64/66 | +0,5 % |
+| A (utilisateur) | 59/76 | 74/76 | 75/76 | 56/76 | 74/76 | +0,5 % |
+| B (ponts du DPE) | 68/76 | 75/76 | 76/76 | 57/76 | 74/76 | +0,5 % |
 
 ## Écarts résiduels
 Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait 34/50 à ±5 %, 46/50 à ±10 %, biais +1,8 %. Après T-0017 : 49/50 à ±10 %, le dernier écart (2187E0982013C, +25 %) venait de l'enduit isolant sur mur ancien (T-0020) : corrigé, plus aucune maison au-delà de 10 %. Le drapeau `paroi_ancienne` des XML est résolu par maison (appliqué ou non selon la déperdition des murs du DPE, voir `resoudreEnduit` dans `roundtrip.mjs`).
@@ -35,3 +35,6 @@ Le photovoltaïque (T-0005) et les productions d'eau chaude multiples (T-0003) r
 
 ## Maisons reproductibles : 56 -> 66
 Les U saisis directement (portes, murs, planchers, toiture ; T-0006) ajoutent 10 maisons, toutes à ±10 %. Restent exclus : chauffage en configuration complexe (22), générateurs génériques (20), caractéristiques de générateurs saisies (15 + 15), climatisation (10), vérandas (6), ECS en configuration complexe (6).
+
+## Maisons reproductibles : 66 -> 76
+Les caractéristiques de générateurs saisies (puissance, SCOP / COP ; T-0004) ajoutent 10 maisons : 8 à ±10 %, 2 plus loin (2187E1039187C +20 %, 2287E1043883T +14 %) pour des écarts de géométrie (ponts thermiques, plancher bas, murs). Restent exclus : chauffage en configuration complexe (22), générateurs génériques (20), climatisation (10), vérandas (6), ECS en configuration complexe (6).

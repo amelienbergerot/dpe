@@ -402,6 +402,7 @@ function chauffageCard(c,i){
     ${f.em==='joule'?F('Programmation',sel(`ch.${i}.interm`,INTERM,{t:'i'})):''}
     ${f.em==='eau'?F('Âge des émetteurs',sel(`ch.${i}.per`,PER_EM,{t:'i'})):''}
     ${combustion||f.k.startsWith('pac')&&f.em==='eau'||f.k==='celec'?F('Puissance du générateur (kW)',num(`ch.${i}.puissance`),'Optionnel, plaque signalétique. Sinon estimée.'):''}
+    ${f.k.startsWith('pac')?F('SCOP / COP de la PAC',num(`ch.${i}.scop`,{step:0.1}),'Facultatif : valeur de la fiche technique ; sinon valeur forfaitaire'):''}
     ${combustion?chk(`ch.${i}.ventouse`,'Chaudière étanche (ventouse)'):''}
     ${chk(`ch.${i}.hors`,'Générateur hors volume chauffé (garage, cellier)')}
     </div>
@@ -434,6 +435,7 @@ function ecsExtraCard(x,i){
     ${F('Modèle ou année',sel(`ecsExtra.${i}.modele`,ef.ids.map(id=>[id,lab('type_generateur_ecs',id)]),{t:'i'}),null,'wide')}
     ${F('Surface desservie (m²)',num(`ecsExtra.${i}.surface`),'La première production dessert le reste du logement')}
     ${ef.stock===3?F('Volume du ballon (L)',num(`ecsExtra.${i}.volume`,{step:10})):''}
+    ${['cet','pacds'].includes(ef.k)?F('COP du chauffe-eau thermodynamique',num(`ecsExtra.${i}.cop`,{step:0.1}),'Facultatif : valeur de la fiche technique'):''}
     ${chk(`ecsExtra.${i}.pieces`,'Pièces d’eau éloignées du générateur (réseau long)')}
     ${chk(`ecsExtra.${i}.hors`,'Ballon hors volume chauffé (garage, cellier)')}
   </div></div>`;
@@ -451,6 +453,7 @@ function secEcs(){
     ${F('Production d’eau chaude',sel('ecs.fam',ECS_FAM.map(x=>[x.k,x.nom]),{t:'s',r:1}),null,'wide')}
     ${F('Modèle ou année',sel('ecs.modele',ef.ids.map(id=>[id,lab('type_generateur_ecs',id)]),{t:'i'}),null,'wide')}
     ${ef.stock===3?F('Volume du ballon (L)',num('ecs.volume',{step:10})):''}
+    ${['cet','pacds'].includes(ef.k)?F('COP du chauffe-eau thermodynamique',num('ecs.cop',{step:0.1}),'Facultatif : valeur de la fiche technique'):''}
     ${chk('ecs.pieces','Pièces d’eau éloignées du générateur (réseau long)')}
     ${chk('ecs.hors','Ballon hors volume chauffé (garage, cellier)')}
   </div>`:'';
@@ -758,7 +761,7 @@ form.addEventListener('click',e=>{
   if(a==='del-porte')S.portes.splice(i,1);
   if(a==='add-ecs'&&(S.ecsExtra||[]).length<MAX_ECS_EXTRA)(S.ecsExtra=S.ecsExtra||[]).push(mkEcsExtra());
   if(a==='del-ecs')S.ecsExtra.splice(i,1);
-  if(a==='add-ch')S.ch.push({fam:'joule',modele:0,surface:'',emIdx:0,haute:false,reg:true,interm:1,per:3,puissance:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:false});
+  if(a==='add-ch')S.ch.push({fam:'joule',modele:0,surface:'',emIdx:0,haute:false,reg:true,interm:1,per:3,puissance:'',scop:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:false});
   if(a==='del-ch')S.ch.splice(i,1);
   if(/^(add|del)-/.test(a)){const pre={mur:'murs.',pb:'pbs.',ph:'phs.',baie:'baies.',porte:'portes.',ch:'ch.',ecs:'ecsExtra.'}[a.replace(/^(add|del)-/,'')];if(pre)elaguerIncertitudes([pre])}
   renderForm();schedule();

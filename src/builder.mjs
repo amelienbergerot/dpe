@@ -298,7 +298,7 @@ export function buildDpe(st) {
       enum_type_energie_id: s(c.energie),
       position_volume_chauffe: c.horsVolumeChauffe ? 0 : 1,
       presence_ventouse: c.ventouse ? 1 : 0,
-      enum_methode_saisie_carac_sys_id: '1',
+      enum_methode_saisie_carac_sys_id: s(Number(c.scop) > 0 ? 6 : c.carac ?? 1), // 1 forfaitaire, 2 puissance saisie (plaque), 6 SCOP / COP saisi
       enum_lien_generateur_emetteur_id: '1',
       n_radiateurs_gaz: '',
       priorite_generateur_cascade: ''
@@ -318,7 +318,7 @@ export function buildDpe(st) {
       reseau_distribution_isole: c.reseauIsole ? 1 : 0,
       enum_periode_installation_emetteur_id: s(c.periodeEmetteur ?? '3')
     };
-    const gens = [{ donnee_entree: gen, donnee_intermediaire: c.puissance ? { pn: Number(c.puissance) * 1000 } : {} }];
+    const gens = [{ donnee_entree: gen, donnee_intermediaire: { ...(c.puissance ? { pn: Number(c.puissance) * 1000 } : {}), ...(Number(c.scop) > 0 ? { scop: Number(c.scop) } : {}) } }];
     const ems = [{ donnee_entree: emetteur, donnee_intermediaire: {} }];
     let cfg = '1';
     if (c.appoint) {
@@ -387,7 +387,7 @@ export function buildDpe(st) {
       enum_type_generateur_ecs_id: s(mixte ? ch.generateurEcs ?? e.generateur : e.generateur),
       enum_usage_generateur_id: mixte ? '3' : '2',
       enum_type_energie_id: s(mixte ? ch.energie : e.energie),
-      enum_methode_saisie_carac_sys_id: '1',
+      enum_methode_saisie_carac_sys_id: s(Number(e.cop) > 0 ? 6 : e.carac ?? 1),
       enum_type_stockage_ecs_id: s(e.stockage ?? '1'),
       position_volume_chauffe: e.horsVolumeChauffe ? 0 : 1,
       volume_stockage: Number(e.volume ?? 0),
@@ -408,7 +408,7 @@ export function buildDpe(st) {
         ...(e.piecesNonContigues && !e.horsVolumeChauffe ? { tv_rendement_distribution_ecs_id: 2 } : {})
       },
       donnee_intermediaire: {},
-      generateur_ecs_collection: { generateur_ecs: [{ donnee_entree: genEcs, donnee_intermediaire: pn ? { pn: Number(pn) * 1000 } : {} }] }
+      generateur_ecs_collection: { generateur_ecs: [{ donnee_entree: genEcs, donnee_intermediaire: { ...(pn ? { pn: Number(pn) * 1000 } : {}), ...(Number(e.cop) > 0 ? { cop: Number(e.cop) } : {}) } }] }
     };
   });
 

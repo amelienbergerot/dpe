@@ -64,14 +64,15 @@ export const SAMPLE=()=>({
     {nom:'Fenêtre ouest',mur:3,largeur:0.8,hauteur:1.2,nombre:1,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'}],
   portes:[{nom:'Porte d’entrée',mur:1,surface:2,nombre:1,type:1,pose:2,joints:'oui',u:''}],
   vent:{type:1,traversant:true},
-  ch:[{fam:'gaz',modele:88,surface:'',emIdx:0,haute:false,reg:true,interm:3,per:3,puissance:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:true}],
-  ecs:{fam:'ballon',modele:69,volume:200,pieces:false,hors:false},
+  ch:[{fam:'gaz',modele:88,surface:'',emIdx:0,haute:false,reg:true,interm:3,per:3,puissance:'',scop:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:true}],
+  ecs:{fam:'ballon',modele:69,volume:200,cop:'',pieces:false,hors:false},
   mode:'avance',simple:DEFAULT_SIMPLE(),incertitudes:{},
   pv:{on:false,modules:10,orientation:3,inclinaison:2},
   ecsExtra:[]
 });
 /** Production d'eau chaude supplémentaire (autre partie de la maison). */
-export const mkEcsExtra=()=>({fam:'ballon',modele:69,volume:200,surface:'',pieces:false,hors:false});
+export const mkEcsExtra=()=>({fam:'ballon',modele:69,volume:200,cop:'',surface:'',pieces:false,hors:false});
+const FAM_ECS_PAC=['cet','pacds'];
 export const MAX_ECS_EXTRA=2;
 /** État du premier chargement et de la réinitialisation : maison d'exemple en mode simple. */
 export const defaultState=()=>applySimple({...SAMPLE(),mode:'simple'});
@@ -103,7 +104,7 @@ export function toEngine(S){
   st.portes=S.portes.map(p=>({nom:p.nom,mur:+p.mur,surface:+p.surface,nombre:+p.nombre||1,type:String(p.type),pose:String(p.pose),joints:jn(p.joints),u:+p.u||undefined}));
   st.ventilation={type:String(S.vent.type),plusieursFacades:!!S.vent.traversant};
   st.chauffages=S.ch.map((c,i)=>{const f=famCh(c.fam);
-    const o={surface:+c.surface||undefined,energie:f.e,intermittence:+c.interm||1,periodeEmetteur:+c.per||3,puissance:+c.puissance||undefined,ventouse:!!c.ventouse,horsVolumeChauffe:!!c.hors};
+    const o={surface:+c.surface||undefined,energie:f.e,intermittence:+c.interm||1,periodeEmetteur:+c.per||3,puissance:+c.puissance||undefined,scop:f.k.startsWith('pac')&&+c.scop>0?+c.scop:undefined,ventouse:!!c.ventouse,horsVolumeChauffe:!!c.hors};
     if(f.em==='joule'){const j=JOULE[+c.modele]||JOULE[0];o.generateur=j.g;o.emission=j.em;o.typeChauffage=1;o.temperature=1;o.regulation=c.reg===false?1:2}
     else if(f.em==='eau'){const e=EAU_EM[+c.emIdx]||EAU_EM[0];o.generateur=+c.modele;o.emission=c.haute?e.h:e.b;o.typeChauffage=2;o.temperature=c.haute?4:3;o.regulation=e.reg}
     else if(f.em==='aa'){o.generateur=+c.modele;o.emission=42;o.typeChauffage=1;o.temperature=1;o.regulation=2}
@@ -115,8 +116,8 @@ export function toEngine(S){
   const c0=S.ch[0],f0=famCh(c0.fam);
   const mixte=!!st.chauffages[0].ecsMixte;
   const e=S.ecs, ef=famEcs(e.fam);
-  st.ecs=mixte?{}:{generateur:+e.modele,energie:ef.e,stockage:ef.stock,volume:ef.stock===3?(+e.volume||ef.vol):0,piecesNonContigues:!!e.pieces,horsVolumeChauffe:!!e.hors};
-  const extras=(S.ecsExtra||[]).map(x=>{const f=famEcs(x.fam)||ECS_FAM[0];return {surface:+x.surface||undefined,generateur:+x.modele,energie:f.e,stockage:f.stock,volume:f.stock===3?(+x.volume||f.vol):0,piecesNonContigues:!!x.pieces,horsVolumeChauffe:!!x.hors}});
+  st.ecs=mixte?{}:{generateur:+e.modele,energie:ef.e,stockage:ef.stock,volume:ef.stock===3?(+e.volume||ef.vol):0,cop:FAM_ECS_PAC.includes(ef.k)&&+e.cop>0?+e.cop:undefined,piecesNonContigues:!!e.pieces,horsVolumeChauffe:!!e.hors};
+  const extras=(S.ecsExtra||[]).map(x=>{const f=famEcs(x.fam)||ECS_FAM[0];return {surface:+x.surface||undefined,generateur:+x.modele,energie:f.e,stockage:f.stock,volume:f.stock===3?(+x.volume||f.vol):0,cop:FAM_ECS_PAC.includes(f.k)&&+x.cop>0?+x.cop:undefined,piecesNonContigues:!!x.pieces,horsVolumeChauffe:!!x.hors}});
   if(extras.length)st.ecs=[st.ecs,...extras];
   if(S.pv&&S.pv.on)st.pv=[{modules:+S.pv.modules,orientation:+S.pv.orientation,inclinaison:+S.pv.inclinaison}];
   return st;
@@ -129,6 +130,7 @@ export function validate(S){
   if(!(+S.sh>0))return 'Indiquez la surface habitable.';
   if(!(+S.annee>1000))return 'Indiquez l’année de construction.';
   if(S.mode==='simple'){const e=validateSimple(S);if(e)return e}
+  for(const [lib,v] of [...S.ch.map((c,i)=>[`Chauffage ${i+1} : SCOP`,c.scop]),[`Eau chaude : COP`,S.ecs&&S.ecs.cop],...(S.ecsExtra||[]).map((x,i)=>[`Eau chaude ${i+2} : COP`,x.cop])])if(v!==''&&v!==undefined&&v!==null&&!(+v>=0.8&&+v<=8))return `${lib} : indiquez une valeur entre 0,8 et 8, ou laissez vide.`;
   if((S.ecsExtra||[]).length){
     let total=0;
     for(const x of S.ecsExtra){if(!(+x.surface>0))return 'Eau chaude supplémentaire : indiquez la surface desservie.';total+=+x.surface}

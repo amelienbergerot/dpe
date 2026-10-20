@@ -14,6 +14,9 @@ Mesurer d'abord la fréquence de ces générateurs dans les 200 DPE ADEME de `dp
 - Fréquences mesurées et consignées dans ce ticket.
 - Familles ajoutées : calcul valide (test par famille) et ids contrôlés contre `enums.js`.
 
+## Complément (T-0004, 2026-10-20)
+Les 20 maisons exclues pour « générateur générique » utilisent les ids 113-116 (autre système à combustion gaz / fioul / bois / autres énergies), 117-119 et 142 en chauffage, 78-84 et 119 en eau chaude (`autre système thermodynamique électrique` = 82 est le plus fréquent). Pour ces ids le moteur n'a pas de table : il faut saisir `pn`, `rpn`, `rpint`, `qp0` (et `temp_fonc_30/100` pour certains). À traiter avec un bloc « Caractéristiques du générateur (fiche technique) » en mode avancé uniquement.
+
 ## Journal
 - 2026-10-20 : ticket créé en clôturant T-0002.
 

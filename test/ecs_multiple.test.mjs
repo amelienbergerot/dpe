@@ -87,7 +87,7 @@ test('toEngine : sans ecsExtra, ecs reste un objet ; avec ecsExtra, une liste', 
   s.ecsExtra = [{ ...mkEcsExtra(), fam: 'gaza', modele: 60, volume: '', surface: '40' }];
   const e = toEngine(s).ecs;
   assert.equal(e.length, 2);
-  assert.deepEqual(e[1], { surface: 40, generateur: 60, energie: 2, stockage: 3, volume: 150, piecesNonContigues: false, horsVolumeChauffe: false });
+  assert.deepEqual(e[1], { surface: 40, generateur: 60, energie: 2, stockage: 3, volume: 150, cop: undefined, piecesNonContigues: false, horsVolumeChauffe: false });
 });
 test('validate : surface desservie obligatoire et inférieure à la surface habitable', () => {
   const s = defaultState();

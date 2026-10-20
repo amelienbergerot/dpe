@@ -77,9 +77,9 @@ function dpeToState(d) {
     if (String(ic.donnee_entree.enum_type_installation_id) !== '1') { reasons.push('chauffage_collectif'); continue; }
     if (!(cfg === '1' && gens.length === 1 && ems.length === 1) && !(cfg === '3' && gens.length === 2 && ems.length === 2)) { reasons.push('cfg_chauffage_complexe'); continue; }
     const g = gens[0].donnee_entree, e = ems[0].donnee_entree;
-    if (String(g.enum_methode_saisie_carac_sys_id) !== '1') reasons.push('carac_generateur_saisies');
+    if (!['1', '2', '6'].includes(String(g.enum_methode_saisie_carac_sys_id))) reasons.push('carac_generateur_saisies');
     if (['113','114','115','116','117','118','119','142'].includes(String(g.enum_type_generateur_ch_id))) reasons.push('generateur_generique');
-    const c = { surface: ic.donnee_entree.surface_chauffee, puissance: gens[0].donnee_intermediaire?.pn ? gens[0].donnee_intermediaire.pn / 1000 : undefined, generateur: g.enum_type_generateur_ch_id, energie: g.enum_type_energie_id,
+    const c = { carac: Number(g.enum_methode_saisie_carac_sys_id), scop: String(g.enum_methode_saisie_carac_sys_id) === '6' ? (gens[0].donnee_intermediaire?.scop ?? gens[0].donnee_intermediaire?.cop) : undefined, surface: ic.donnee_entree.surface_chauffee, puissance: gens[0].donnee_intermediaire?.pn ? gens[0].donnee_intermediaire.pn / 1000 : undefined, generateur: g.enum_type_generateur_ch_id, energie: g.enum_type_energie_id,
       ecsMixte: String(g.enum_usage_generateur_id) === '3', ventouse: !!g.presence_ventouse, horsVolumeChauffe: !g.position_volume_chauffe, emission: e.enum_type_emission_distribution_id,
       intermittence: e.enum_equipement_intermittence_id, regulation: e.enum_type_regulation_id, typeChauffage: e.enum_type_chauffage_id, temperature: e.enum_temp_distribution_ch_id,
       reseauIsole: !!e.reseau_distribution_isole, periodeEmetteur: e.enum_periode_installation_emetteur_id };
@@ -100,9 +100,9 @@ function dpeToState(d) {
     if (String(ie.donnee_entree.enum_type_installation_id) !== '1') { reasons.push('ecs_collective'); continue; }
     if (String(ie.donnee_entree.enum_cfg_installation_ecs_id) !== '1') { reasons.push('cfg_ecs_complexe'); continue; }
     const g = gs[0].donnee_entree;
-    if (String(g.enum_methode_saisie_carac_sys_id) !== '1') reasons.push('carac_ecs_saisies');
+    if (!['1', '2', '6'].includes(String(g.enum_methode_saisie_carac_sys_id))) reasons.push('carac_ecs_saisies');
     if (['78','79','80','81','82','83','84','119'].includes(String(g.enum_type_generateur_ecs_id))) reasons.push('generateur_generique');
-    ecsListe.push({ mixte: String(g.enum_usage_generateur_id) === '3', surface: ie.donnee_entree.surface_habitable, puissance: gs[0].donnee_intermediaire?.pn ? gs[0].donnee_intermediaire.pn / 1000 : undefined, generateur: g.enum_type_generateur_ecs_id, energie: g.enum_type_energie_id, stockage: g.enum_type_stockage_ecs_id, volume: g.volume_stockage, piecesNonContigues: Number(ie.donnee_entree.tv_rendement_distribution_ecs_id) === 2, horsVolumeChauffe: !g.position_volume_chauffe, ventouse: !!g.presence_ventouse });
+    ecsListe.push({ carac: Number(g.enum_methode_saisie_carac_sys_id), cop: String(g.enum_methode_saisie_carac_sys_id) === '6' ? (gs[0].donnee_intermediaire?.cop ?? gs[0].donnee_intermediaire?.scop) : undefined, mixte: String(g.enum_usage_generateur_id) === '3', surface: ie.donnee_entree.surface_habitable, puissance: gs[0].donnee_intermediaire?.pn ? gs[0].donnee_intermediaire.pn / 1000 : undefined, generateur: g.enum_type_generateur_ecs_id, energie: g.enum_type_energie_id, stockage: g.enum_type_stockage_ecs_id, volume: g.volume_stockage, piecesNonContigues: Number(ie.donnee_entree.tv_rendement_distribution_ecs_id) === 2, horsVolumeChauffe: !g.position_volume_chauffe, ventouse: !!g.presence_ventouse });
   }
   if (ecsListe.filter((x) => x.mixte).length > 1) reasons.push('ecs_mixte_multiple');
   ecsListe.sort((x, y) => Number(y.mixte) - Number(x.mixte));
