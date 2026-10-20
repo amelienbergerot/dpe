@@ -1,6 +1,6 @@
 // Sauvegarde de la saisie : sérialisation JSON (export/import), lecture défensive d'un fichier non fiable, localStorage.
 // Sans DOM : le stockage est passé en paramètre pour pouvoir être testé.
-import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA, JOULE, EAU_EM, APPOINT_IDS, FAM_RELEVE, CLIM_TYPES, VERANDA_ORIENTATIONS } from './form.mjs';
+import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA, MAX_INSTALLATIONS_CHAUFFAGE, JOULE, EAU_EM, APPOINT_IDS, FAM_RELEVE, CLIM_TYPES, VERANDA_ORIENTATIONS } from './form.mjs';
 import { dateLocale } from './horloge.mjs';
 import { cheminValide, lire } from './uncertainty.mjs';
 import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS, MITOYENNETES } from './simple.mjs';
@@ -10,7 +10,7 @@ export const APP_ID = 'estimateur-dpe-maison';
 export const FORMAT_VERSION = 1;
 export const MAX_TEXTE = 1_000_000;
 const MAX_CHAINE = 200;
-const LIMITES = { murs: [1, 50], pbs: [1, 20], phs: [1, 20], baies: [0, 100], portes: [0, 50], ch: [1, 10] };
+const LIMITES = { murs: [1, 50], pbs: [1, 20], phs: [1, 20], baies: [0, 100], portes: [0, 50], ch: [1, MAX_INSTALLATIONS_CHAUFFAGE] };
 const ORIENTATIONS = ['sud', 'nord', 'est', 'ouest'];
 const MODES_ISO = ['aucune', 'epaisseur', 'resistance', 'periode', 'inconnue', 'construction', 'u'];
 

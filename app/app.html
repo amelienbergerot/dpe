@@ -276,8 +276,7 @@ const VENT=opts('type_ventilation',[1,2,25,3,4,5,6,7,8,9,13,14,15,19,20,26,27,28
 
 /* catalogues de générateurs, état par défaut, conversion et validation : voir src/form.mjs (global Open3CL) */
 const {FAM,JOULE,EAU_EM,ECS_FAM,APPOINT_IDS,famCh,famEcs,ecsIdFor,SAMPLE,mkMur,defaultState}=Open3CL;
-const MAX_ECS_EXTRA=2;
-const {mkEcsExtra,BOIS_PRINCIPAL,PAC_EAU,FAM_RELEVE,CLIM_TYPES,VERANDA_ORIENTATIONS}=Open3CL;
+const {MAX_ECS_EXTRA,MAX_INSTALLATIONS_CHAUFFAGE,mkEcsExtra,BOIS_PRINCIPAL,PAC_EAU,FAM_RELEVE,CLIM_TYPES,VERANDA_ORIENTATIONS}=Open3CL;
 const {calculerFourchette,specsActives,valeursCandidates,nbCombinaisons,MAX_COMBINAISONS}=Open3CL;
 const {ISO_MURS,ISO_TOITURE,ISO_PLANCHER,COMBLES,VITRAGES,VENTILATIONS,MITOYENNETES,FACADES}=Open3CL;
 const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum de température'],[2,'Programmateur central sans minimum de température'],[4,'Programmation par pièce'],[5,'Programmation par pièce avec détection de présence']];
@@ -477,10 +476,9 @@ function chauffageCard(c,i){
     </div></div>`;
 }
 function secChauffage(){
-  const eauOk=S.ch.length&&famCh(S.ch[0].fam).comb;
   return `<details class="sec" open><summary><h2>Chauffage</h2><span class="sum">${esc(famCh(S.ch[0].fam).nom)}</span></summary><div class="body">
     ${S.ch.map(chauffageCard).join('')}
-    <div class="row-actions">${S.ch.length<3?btn('add-ch','Ajouter une installation (autre partie de la maison)','small'):''}</div>
+    <div class="row-actions">${S.ch.length<MAX_INSTALLATIONS_CHAUFFAGE?btn('add-ch','Ajouter une installation (autre partie de la maison)','small'):''}</div>
     <p class="help">Une seule installation suffit en général. Ajoutez-en une si deux parties de la maison ont des systèmes différents (rez-de-chaussée et étage, par exemple).</p>
     </div></details>`;
 }
@@ -723,11 +721,10 @@ function vzDessine(){
     const f=t.f, e=f.id?vzEl(f.id):null, ouv=f.kind==='baie'||f.kind==='porte';
     const fond=f.kind==='toit'?'rgba(140,150,160,.22)':(e&&e.wk>0?vzCouleur(vzValeur(e)/mx):'rgba(140,150,160,.35)');
     const choisi=!!f.id&&actif===f.id, estompe=actif!==undefined&&actif!==null&&actif!==''&&!pontsActifs&&actif!=='air'&&!choisi;
-    const surlignePont=false;
     g.globalAlpha=estompe?.25:(ouv?1:.9);
     g.beginPath(); t.pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)); g.closePath();
     g.fillStyle=fond; g.fill();
-    g.lineWidth=choisi||surlignePont?3:1; g.strokeStyle=choisi||surlignePont?acc:ligne; g.stroke();
+    g.lineWidth=choisi?3:1; g.strokeStyle=choisi?acc:ligne; g.stroke();
     if(f.kind==='baie'){g.globalAlpha=.5;g.beginPath();g.moveTo(t.pts[0].x,t.pts[0].y);g.lineTo(t.pts[2].x,t.pts[2].y);g.strokeStyle=ink;g.lineWidth=.6;g.stroke()}
   }
   g.globalAlpha=1;

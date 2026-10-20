@@ -1,6 +1,6 @@
 // Actions de l'interface sur l'état du formulaire (ajouter / supprimer un élément, effets d'un changement de liste), sans DOM.
 // Elles modifient l'état passé en paramètre. L'interface les appelle puis redessine ; les tests les exercent directement.
-import { famCh, famEcs, mkMur, mkEcsExtra, MAX_ECS_EXTRA } from './form.mjs';
+import { famCh, famEcs, mkMur, mkEcsExtra, MAX_ECS_EXTRA, MAX_INSTALLATIONS_CHAUFFAGE } from './form.mjs';
 
 const milieu = (f) => f.ids[Math.min(f.ids.length - 1, Math.floor(f.ids.length / 2))];
 const isoParDefaut = () => ({ mode: 'construction', type: 3, epaisseur: 10, resistance: 2, periode: 3, u: 0.5 });
@@ -16,6 +16,7 @@ const ajouts = {
   porte: (S) => S.portes.push({ nom: 'Porte ' + (S.portes.length + 1), mur: 0, surface: 2, nombre: 1, type: 1, pose: 2, joints: 'oui', u: '' }),
   ecs: (S) => { if ((S.ecsExtra || []).length < MAX_ECS_EXTRA) (S.ecsExtra = S.ecsExtra || []).push(mkEcsExtra()); },
   ch: (S) => {
+    if (S.ch.length >= MAX_INSTALLATIONS_CHAUFFAGE) return;
     // la première installation, sans surface, chauffe encore toute la maison : on la ramène à la moitié pour que l'état reste valide
     if (S.ch.length === 1 && S.ch[0].surface === '' && +S.sh > 0) S.ch[0].surface = Math.round(+S.sh / 2);
     S.ch.push({ fam: 'joule', modele: 0, surface: '', emIdx: 0, haute: false, reg: true, interm: 1, per: 3, puissance: '', scop: '', ventouse: false, hors: false, appoint: { on: false, gen: 34 }, sdb: { on: false, modele: 1, surface: 5 }, releve: { on: false, fam: 'gaz', modele: 93 }, ecsMixte: false });

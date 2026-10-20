@@ -239,9 +239,6 @@ export function buildDpe(st) {
     if (niveaux > 1 && st.plancherIntermediaireLourd) {
       addPt(`${m.nom || 'Mur ' + (m._i + 1)} / Plancher intermédiaire`, '2', L * (niveaux - 1), `mur_${m._i}`, undefined);
     }
-    if (st.refendsLongueur && murs.filter(murExt).length) {
-      // refends répartis au prorata de la longueur de chaque mur
-    }
   }
   if (st.refendsLongueur > 0) {
     const totalL = murs.filter(murExt).reduce((a, m) => a + Number(m.longueur), 0);
@@ -258,7 +255,7 @@ export function buildDpe(st) {
   for (const p of portes) {
     const m = murs[p.mur];
     if (!m || !murExt(m)) continue;
-    const per = Number(p.largeur && p.hauteur ? 2 * (p.largeur + p.hauteur) : 2 * (Number(p.surface) / 2.1 + 2.1)) * Number(p.nombre ?? 1);
+    const per = (Number(p.largeur) > 0 && Number(p.hauteur) > 0 ? 2 * (Number(p.largeur) + Number(p.hauteur)) : 2 * (Number(p.surface) / 2.1 + 2.1)) * Number(p.nombre ?? 1);
     addPt(`${m.nom || 'Mur ' + (m._i + 1)} / ${p.nom || 'Porte ' + (p._i + 1)}`, '5', per, `mur_${m._i}`, `porte_${p._i}`);
   }
 

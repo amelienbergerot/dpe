@@ -96,6 +96,8 @@ export const FAM_RELEVE=['gaz','fioul','gpl'];
 export const mkEcsExtra=()=>({fam:'ballon',modele:69,volume:200,cop:'',surface:'',pieces:false,hors:false});
 const FAM_ECS_PAC=['cet','pacds'];
 export const MAX_ECS_EXTRA=2;
+/** Nombre maximal d'installations de chauffage (autres parties de la maison) proposées par l'interface, et acceptées à l'import. */
+export const MAX_INSTALLATIONS_CHAUFFAGE=3;
 /** État du premier chargement et de la réinitialisation : maison d'exemple en mode simple. */
 export const defaultState=()=>applySimple({...SAMPLE(),mode:'simple'});
 
@@ -145,7 +147,6 @@ export function toEngine(S){
     if(c.releve&&c.releve.on&&PAC_EAU.includes(f.k)){const r=famCh(c.releve.fam)||FAM[0];secondaires.push({lien:'same',generateur:+c.releve.modele,energie:r.e});cfg=o.appoint?9:8}
     if(secondaires.length){o.secondaires=secondaires;o.cfg=cfg}
     return o});
-  const c0=S.ch[0],f0=famCh(c0.fam);
   const mixte=!!st.chauffages[0].ecsMixte;
   const e=S.ecs, ef=famEcs(e.fam);
   st.ecs=mixte?{}:{generateur:+e.modele,energie:ef.e,stockage:ef.stock,volume:ef.stock===3?(+e.volume||ef.vol):0,cop:FAM_ECS_PAC.includes(ef.k)&&+e.cop>0?+e.cop:undefined,piecesNonContigues:!!e.pieces,horsVolumeChauffe:!!e.hors};
@@ -165,6 +166,7 @@ function bornes(S){
   const entier=(v,[min,max])=>Number.isInteger(+v)&&+v>=min&&+v<=max;
   if(!dans(S.sh,BORNES.surface))return `La surface habitable doit être comprise entre ${BORNES.surface[0]} et 5 000 m².`;
   if(!dans(S.annee,BORNES.annee))return `L’année de construction doit être comprise entre ${BORNES.annee[0]} et ${BORNES.annee[1]}.`;
+  if(S.ch.length>MAX_INSTALLATIONS_CHAUFFAGE)return `Au plus ${MAX_INSTALLATIONS_CHAUFFAGE} installations de chauffage.`;
   if(!entier(S.niveaux,BORNES.niveaux))return 'Le nombre de niveaux chauffés doit être un entier entre 1 et 10.';
   if(S.hsp!==''&&S.hsp!==undefined&&S.hsp!==null&&!dans(S.hsp,BORNES.hsp))return 'La hauteur sous plafond doit être comprise entre 1,5 et 6 m.';
   for(const m of S.murs){
