@@ -148,13 +148,62 @@ export function saveToStorage(storage, etat) {
   }
 }
 
-/** Relit la saisie enregistrée ; null si absente, illisible ou stockage indisponible. */
-export function loadFromStorage(storage) {
+// Copie de sauvegarde d'un enregistrement illisible : conservée telle quelle, jamais écrasée par la saisie suivante.
+export const STORAGE_KEY_COPIE = 'dpe-maison-v1-illisible';
+
+/**
+ * Relit la saisie enregistrée en distinguant les cas :
+ *  - « absent » : rien d'enregistré (première visite) ;
+ *  - « ok » : `etat` est l'état relu ;
+ *  - « illisible » : un enregistrement existe mais n'a pas pu être relu (`cause`, texte brut dans `brut`) ;
+ *  - « indisponible » : stockage inaccessible (navigation privée, données de site bloquées).
+ */
+export function lireStockage(storage) {
+  let brut;
   try {
-    const brut = storage.getItem(STORAGE_KEY);
-    return brut ? parseState(brut) : null;
+    brut = storage.getItem(STORAGE_KEY);
+  } catch (e) {
+    return { statut: 'indisponible', cause: e?.message ?? String(e) };
+  }
+  if (brut === null || brut === undefined || brut === '') return { statut: 'absent' };
+  try {
+    return { statut: 'ok', etat: parseState(brut) };
+  } catch (e) {
+    return { statut: 'illisible', cause: e?.message ?? String(e), brut };
+  }
+}
+
+/** Relit la saisie enregistrée ; null si absente, illisible ou stockage indisponible (voir `lireStockage` pour la raison). */
+export function loadFromStorage(storage) {
+  const l = lireStockage(storage);
+  return l.statut === 'ok' ? l.etat : null;
+}
+
+/** Garde le texte d'un enregistrement illisible sous une clé de secours. @returns {boolean} false si le stockage refuse l'écriture. */
+export function conserverCopie(storage, brut) {
+  try {
+    storage.setItem(STORAGE_KEY_COPIE, brut);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Copie de secours conservée (texte brut) ou null. */
+export function lireCopie(storage) {
+  try {
+    return storage.getItem(STORAGE_KEY_COPIE) ?? null;
   } catch {
     return null;
+  }
+}
+
+export function supprimerCopie(storage) {
+  try {
+    storage.removeItem(STORAGE_KEY_COPIE);
+    return true;
+  } catch {
+    return false;
   }
 }
 

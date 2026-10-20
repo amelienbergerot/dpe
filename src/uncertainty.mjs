@@ -91,19 +91,24 @@ export function plan(specs, { max = MAX_COMBINAISONS, graine = 1 } = {}) {
 
 /** Calcule un état avec une affectation de valeurs ; null si l'état obtenu est invalide ou non calculable. */
 export function evaluer(etat, affectation, date) {
+  return evaluerAvecCause(etat, affectation, date).res;
+}
+
+/** Comme `evaluer`, avec le message d'erreur quand le calcul échoue (`cause`) ; une saisie simplement invalide n'a pas de cause. */
+export function evaluerAvecCause(etat, affectation, date) {
   try {
     let S = structuredClone(etat);
     for (const [chemin, valeur] of Object.entries(affectation)) ecrire(S, chemin, valeur);
     if (S.mode === 'simple') S = applySimple(S);
-    if (validate(S)) return null;
+    if (validate(S)) return { res: null };
     const { result } = compute(toEngine(S), { date });
     const e = result.energie;
     const c = result.climat;
-    if (!Number.isFinite(e.kwhEpM2) || !Number.isFinite(c.kgCo2M2)) return null;
+    if (!Number.isFinite(e.kwhEpM2) || !Number.isFinite(c.kgCo2M2)) return { res: null, cause: 'résultat non fini' };
     const finale = LETTRES[Math.max(LETTRES.indexOf(e.classe), LETTRES.indexOf(c.classe))];
-    return { ep: e.kwhEpM2, ges: c.kgCo2M2, classe: e.classe, classeGes: c.classe, finale };
-  } catch {
-    return null;
+    return { res: { ep: e.kwhEpM2, ges: c.kgCo2M2, classe: e.classe, classeGes: c.classe, finale } };
+  } catch (e) {
+    return { res: null, cause: e?.message ?? String(e) };
   }
 }
 
@@ -148,6 +153,7 @@ export function agreger(lignes, specs) {
   return {
     n: ok.length,
     ignores: lignes.length - ok.length,
+    cause: lignes.find((l) => !l.res && l.cause)?.cause ?? null,
     ep: stats(eps),
     ges: stats(ok.map((l) => l.res.ges)),
     classes: repartition(ok.map((l) => l.res.classe)),
@@ -171,7 +177,7 @@ export async function calculerFourchette(etat, incertitudes, { max = MAX_COMBINA
   const lignes = [];
   for (let i = 0; i < affectations.length; i += lot) {
     if (annule?.()) return null;
-    for (const affectation of affectations.slice(i, i + lot)) lignes.push({ affectation, res: evaluer(etat, affectation, date) });
+    for (const affectation of affectations.slice(i, i + lot)) lignes.push({ affectation, ...evaluerAvecCause(etat, affectation, date) });
     onProgress?.(Math.min(i + lot, affectations.length), affectations.length);
     await rendreLaMain();
   }

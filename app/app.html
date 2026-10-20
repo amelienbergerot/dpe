@@ -179,6 +179,7 @@ footer a{color:var(--accent)}
   <button type="button" class="btn small" id="tb-import">Importer…</button>
   <input type="file" id="tb-file" accept=".json,application/json" hidden>
   <button type="button" class="btn small del" id="tb-reset">Réinitialiser le formulaire</button>
+  <button type="button" class="btn small" id="tb-copie" hidden>Télécharger la copie de la sauvegarde illisible</button>
   <span class="tb-msg" id="tb-msg" role="status">Votre saisie est enregistrée automatiquement dans ce navigateur.</span>
   <div class="tb-ask" id="tb-ask"><span id="tb-ask-t"></span><button type="button" class="btn small primary" id="tb-yes">Confirmer</button><button type="button" class="btn small" id="tb-no">Annuler</button></div>
 </div>
@@ -284,7 +285,11 @@ const PER_EM=[[3,'Après 2000'],[2,'1981 à 2000'],[1,'Avant 1981']];
 
 /* ---------- état ---------- */
 let ls=null;try{ls=window.localStorage}catch(e){}
-let S=(ls&&Open3CL.loadFromStorage(ls))||defaultState();
+const lecture=ls?Open3CL.lireStockage(ls):{statut:'indisponible'};
+let copieIllisible=null; // texte brut d'une sauvegarde locale illisible, conservé pour téléchargement
+if(lecture.statut==='illisible'){copieIllisible=lecture.brut;Open3CL.conserverCopie(ls,lecture.brut)}
+else if(ls){copieIllisible=Open3CL.lireCopie(ls)}
+let S=lecture.etat||defaultState();
 
 /* ---------- helpers de rendu ---------- */
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -639,7 +644,7 @@ function renderRange(f){
    +'<div class="small-print">Médiane '+fmt(r.ep.mediane)+' · 80 % des cas entre '+fmt(r.ep.p10)+' et '+fmt(r.ep.p90)+' · climat '+fmt(r.ges.min)+' – '+fmt(r.ges.max)+' kg CO₂/m²/an</div>'
    +'<div><b>Étiquette finale</b> (probabilité, valeurs candidates équiprobables)</div><div class="probas">'+chips+'</div>'
    +(infl?'<div><b>Ce qui pèse le plus</b></div><ul>'+infl+'</ul>':'')
-   +'<div class="small-print">'+r.n+' combinaison'+(r.n>1?'s':'')+' calculée'+(r.n>1?'s':'')+(f.echantillonne?' (échantillon de '+f.combinaisons+')':'')+(r.ignores?' · '+r.ignores+' ignorée'+(r.ignores>1?'s':'')+' (non calculables)':'')+'. Le calcul a lui-même une marge d’environ ±5 à 10 % par rapport aux DPE réels.</div>';
+   +'<div class="small-print">'+r.n+' combinaison'+(r.n>1?'s':'')+' calculée'+(r.n>1?'s':'')+(f.echantillonne?' (échantillon de '+f.combinaisons+')':'')+(r.ignores?' · '+r.ignores+' ignorée'+(r.ignores>1?'s':'')+' (non calculables'+(r.cause?' : '+esc(r.cause):'')+')':'')+'. Le calcul a lui-même une marge d’environ ±5 à 10 % par rapport aux DPE réels.</div>';
 }
 function showPv(r){
   if(!r.pv)return;
@@ -969,6 +974,16 @@ $('tb-export').addEventListener('click',()=>{
     setTimeout(()=>URL.revokeObjectURL(url),1000);tbMsg('Saisie exportée : '+a.download+'.');
   }catch(e){tbMsg('Export impossible : '+(e.message||e),true)}
 });
+function telecharger(nom,texte){
+  const url=URL.createObjectURL(new Blob([texte],{type:'application/json'}));
+  const a=document.createElement('a');a.href=url;a.download=nom;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+$('tb-copie').addEventListener('click',()=>{
+  if(copieIllisible===null)return;
+  try{telecharger('dpe-sauvegarde-illisible-'+Open3CL.dateLocale()+'.json',copieIllisible);if(ls)Open3CL.supprimerCopie(ls);copieIllisible=null;$('tb-copie').hidden=true;tbMsg('Copie téléchargée (et retirée du navigateur).')}
+  catch(e){tbMsg('Téléchargement impossible : '+(e.message||e),true)}
+});
 $('tb-import').addEventListener('click',()=>$('tb-file').click());
 $('tb-file').addEventListener('change',e=>{
   const file=e.target.files&&e.target.files[0];if(!file)return;
@@ -983,6 +998,8 @@ $('tb-file').addEventListener('change',e=>{
 $('tb-reset').addEventListener('click',()=>ask('Réinitialiser tout le formulaire (retour à la maison d’exemple) ? La saisie actuelle sera perdue ; pensez à l’exporter avant.',()=>{setState(defaultState());tbMsg('Formulaire réinitialisé.')}));
 
 renderForm();recalc();
+if(copieIllisible!==null){$('tb-copie').hidden=false;if(lecture.statut==='illisible')tbMsg('Votre sauvegarde locale n’a pas pu être relue ('+lecture.cause+'). Une copie est conservée : téléchargez-la avant de poursuivre, vous pourrez l’examiner ou la réimporter.',true)}
+else if(lecture.statut==='indisponible')tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
 try{document.getElementById('engver').textContent='méthode 3CL-DPE 2021 · moteur Open3CL '+Open3CL.getVersion()}catch(e){}
 })();
 </script>
