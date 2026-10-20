@@ -4,7 +4,6 @@ Prochain identifiant libre : **T-0057**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
-| [T-0043](T-0043-fourchette-annulee.md) | TODO | P2 | Annuler la fourchette en cours sur saisie invalide ou erreur de calcul |
 | [T-0044](T-0044-validation-chemin-interface.md) | TODO | P1 | Mesurer la précision par le chemin réel de l'interface |
 | [T-0045](T-0045-minimisation-geopoint.md) | TODO | P1 | Corpus ADEME : retirer `_geopoint` et les champs `_*` |
 | [T-0046](T-0046-attentes-conditionnelles.md) | TODO | P2 | Tests d'interface : attendre une condition plutôt qu'un délai fixe |
@@ -25,6 +24,7 @@ Prochain identifiant libre : **T-0057**
 (rien)
 
 ## Terminé
+- T-0043 — Fourchette annulée sur saisie invalide ou erreur de calcul (plus de fourchette périmée à côté de « Calcul impossible ») — 2026-10-20
 - T-0042 — Sauvegarde locale illisible : copie de secours conservée, message avec la cause, téléchargement ; causes d'erreur de la fourchette affichées — 2026-10-20
 - T-0041 — Suppression d'un plancher ou d'une toiture : rattachements des murs décalés comme pour un mur (plus de ponts thermiques rattachés au mauvais élément) — 2026-10-20
 - T-0054 — Actions de l'interface extraites en fonctions pures (src/actions.mjs) et testées (13 tests, dont suite aléatoire de 300 ajouts / suppressions) — 2026-10-20

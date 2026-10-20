@@ -806,6 +806,8 @@ function renderViz(st,dpe){
   if(!box.dataset.init){vzInit(box);box.dataset.init='1'}
   box.hidden=false; vzListe(); vzPonts(); vzInfo(); vzDessine();
 }
+// annule la fourchette programmée ou en cours (saisie invalide, erreur de calcul) et efface son affichage
+function cancelRange(){clearTimeout(rangeTimer);rangeRun++;renderRange(null)}
 function launchRange(){
   clearTimeout(rangeTimer);
   const id=++rangeRun;
@@ -918,9 +920,9 @@ function recalc(){
   updateInfos();
   if(!ls||!Open3CL.saveToStorage(ls,S))tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
   const bad=validate();
-  if(bad){renderError(bad);renderRange(null);renderReg(null);renderViz(null);return}
+  if(bad){renderError(bad);cancelRange();renderReg(null);renderViz(null);return}
   try{const st=toEngine();const {result,messages,dpe}=Open3CL.compute(st,{date:Open3CL.dateLocale()});renderResult(result,messages);showPv(result);renderReg(result);renderViz(st,dpe);launchRange()}
-  catch(e){renderError(e.message||String(e));renderReg(null);renderViz(null)}
+  catch(e){renderError(e.message||String(e));cancelRange();renderReg(null);renderViz(null)}
 }
 const schedule=()=>{clearTimeout(timer);timer=setTimeout(recalc,120)};
 

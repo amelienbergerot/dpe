@@ -172,3 +172,47 @@ test('import d’un fichier avec champs incertains valides et hostiles', async (
   assert.deepEqual(inc.annee.valeurs, [1950, 1990]);
   assert.deepEqual(p.erreurs, []);
 });
+
+// Fourchette sur la surface habitable (90 à 110 m²) : une saisie invalide de cette surface est « réparée » par chaque valeur candidate,
+// ce qui permettait d'afficher une fourchette à côté de « Calcul impossible » quand le calcul programmé n'était pas annulé.
+const stockageSh = () => serialize({ ...defaultState(), incertitudes: { sh: { min: 90, max: 110, n: 40 } } });
+async function saisirSh(p, v) {
+  const el = p.d.getElementById('f-sh');
+  el.value = v;
+  el.dispatchEvent(new p.dom.window.Event('input', { bubbles: true }));
+  el.dispatchEvent(new p.dom.window.Event('change', { bubbles: true }));
+}
+const saisirInvalide = (p) => saisirSh(p, '');
+
+test('saisie invalide pendant que la fourchette est programmée : annulée, pas de fourchette périmée à côté de « Calcul impossible » (audit R-10)', async () => {
+  const p = await ouvrir(stockageSh());
+  await saisirSh(p, '120'); // recalcul après 120 ms, qui programme la fourchette (démarre 250 ms plus tard)
+  await attendre(200);
+  await saisirInvalide(p);
+  await attendre(1500);
+  assert.match(p.d.getElementById('res').textContent, /Calcul impossible/);
+  assert.equal(p.rng().hidden, true);
+  assert.equal(p.rng().innerHTML, '');
+  assert.deepEqual(p.erreurs, []);
+});
+
+test('saisie invalide pendant le calcul de la fourchette : annulée aussi', async () => {
+  const p = await ouvrir(stockageSh());
+  await saisirSh(p, '120');
+  await attendre(400); // le calcul par lots a commencé
+  await saisirInvalide(p);
+  await attendre(1500);
+  assert.match(p.d.getElementById('res').textContent, /Calcul impossible/);
+  assert.equal(p.rng().hidden, true);
+});
+
+test('retour à une saisie valide : la fourchette est recalculée', async () => {
+  const p = await ouvrir(stockageSh());
+  await saisirInvalide(p);
+  await attendre(800);
+  assert.equal(p.rng().hidden, true);
+  await saisirSh(p, '100');
+  await attendre(1500);
+  assert.equal(p.rng().hidden, false);
+  assert.match(p.rng().textContent, /Fourchette/);
+});
