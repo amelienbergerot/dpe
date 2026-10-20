@@ -4,15 +4,18 @@
 reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et compare à `baseline.json`.
 
 - Fixtures : `git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine` (dossier ignoré par git, licence MIT) ou variable `OPEN3CL_FIXTURES`.
-- Variante A = ponts thermiques générés depuis la géométrie (expérience utilisateur réelle) ; variante B = ponts repris du DPE (isole les erreurs de conversion hors géométrie).
+- Variante A = ponts thermiques générés depuis la géométrie, avec **toutes** les entrées du DPE d'origine (certaines n'existent pas dans le formulaire : masques, dormant, retour d'isolation, U0, surfaces opaques exactes…) ; variante B = ponts repris du DPE (isole les erreurs de conversion hors géométrie) ; **variante C = comme A, limitée aux entrées que le formulaire peut produire** (`projeterSurFormulaire`, liste des clés dans `roundtrip_lib.mjs`, mesurée par `scratch_debug/cles_roundtrip.mjs`) : c'est la précision que l'interface peut réellement atteindre (audit T-0044).
 - Seuils d'échec (variante A, voir `compare.mjs`) : EP ±10 % ou classes en baisse de plus de 1 maison, biais médian qui dérive de plus de 1,5 pt, une maison dont l'écart dérive de plus de 10 pts, moins de maisons reproductibles, une erreur de calcul de plus.
 - `npm run validate:update` remplace la baseline (à faire dans le commit du ticket qui améliore le résultat).
 
-## Résultat de référence (2026-10-20, moteur 1.7.0)
+## Résultat de référence (2026-10-20, moteur 1.9.0)
 | | EP ±5 % | ±10 % | ±20 % | même classe | à une classe près | biais médian |
 |--|--|--|--|--|--|--|
-| A (utilisateur) | 72/102 | 93/102 | 98/102 | 77/102 | 100/102 | +0,4 % |
-| B (ponts du DPE) | 85/102 | 97/102 | 101/102 | 76/102 | 100/102 | 0,0 % |
+| A (toutes les entrées du DPE) | 72/102 | 92/102 | 98/102 | 76/102 | 100/102 | +0,4 % |
+| B (ponts du DPE) | 85/102 | 97/102 | 101/102 | 74/102 | 100/102 | +0,5 % |
+| **C (entrées du formulaire)** | 49/102 | **80/102** | 98/102 | 74/102 | 100/102 | −3,1 % |
+
+À retenir : la précision que l'interface peut atteindre est celle de C (80/102 à ±10 %), pas de A. Ablation (`scratch_debug/ablation_formulaire.mjs`) : l'écart A → C vient surtout de la surface opaque exacte des murs (92 → 82) puis de l'année de construction approchée par la période ; les masques, dormants et retours d'isolation pèsent peu.
 
 ## Écarts résiduels
 Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait 34/50 à ±5 %, 46/50 à ±10 %, biais +1,8 %. Après T-0017 : 49/50 à ±10 %, le dernier écart (2187E0982013C, +25 %) venait de l'enduit isolant sur mur ancien (T-0020) : corrigé, plus aucune maison au-delà de 10 %. Le drapeau `paroi_ancienne` des XML est résolu par maison (appliqué ou non selon la déperdition des murs du DPE, voir `resoudreEnduit` dans `roundtrip.mjs`).

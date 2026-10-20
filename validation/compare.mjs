@@ -22,6 +22,17 @@ export function compare(baseline, courant, seuils = SEUILS) {
   if (c.uneClasse < b.uneClasse - seuils.tolClasse) echecs.push(`à une classe près : ${c.uneClasse} < ${b.uneClasse} (tolérance ${seuils.tolClasse})`);
   if (Math.abs(c.biaisMedianPct) - Math.abs(b.biaisMedianPct) > seuils.tolBiaisPts) echecs.push(`biais médian : ${c.biaisMedianPct} % contre ${b.biaisMedianPct} % (tolérance ${seuils.tolBiaisPts} pt)`);
 
+  // variante C : entrées limitées à ce que le formulaire peut produire (précision réellement atteignable par l'interface)
+  if (baseline.resume.C && courant.resume.C) {
+    const bc = baseline.resume.C, cc = courant.resume.C;
+    if (cc.erreurs > bc.erreurs) echecs.push(`variante C, erreurs de calcul : ${cc.erreurs} > ${bc.erreurs}`);
+    if (cc.ep10 < bc.ep10 - seuils.tolEp10) echecs.push(`variante C, EP à ±10 % : ${cc.ep10}/${cc.n} < ${bc.ep10}/${bc.n} (tolérance ${seuils.tolEp10})`);
+    if (cc.memeClasse < bc.memeClasse - seuils.tolClasse) echecs.push(`variante C, même classe : ${cc.memeClasse} < ${bc.memeClasse}`);
+    if (cc.uneClasse < bc.uneClasse - seuils.tolClasse) echecs.push(`variante C, à une classe près : ${cc.uneClasse} < ${bc.uneClasse}`);
+    if (Math.abs(cc.biaisMedianPct) - Math.abs(bc.biaisMedianPct) > seuils.tolBiaisPts) echecs.push(`variante C, biais médian : ${cc.biaisMedianPct} % contre ${bc.biaisMedianPct} %`);
+    if (cc.ep10 > bc.ep10 || cc.memeClasse > bc.memeClasse) infos.push('amélioration de la variante C : pensez à mettre à jour la baseline (npm run validate:update)');
+  }
+
   const ref = new Map(baseline.detail.A.map((r) => [r.f, r]));
   for (const r of courant.detail.A) {
     const avant = ref.get(r.f);

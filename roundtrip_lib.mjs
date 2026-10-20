@@ -153,4 +153,29 @@ function resoudreEnduit(st, ref) {
   st.murs.forEach((m) => { m.enduit = m.enduitDpe && avecProche; });
 }
 
-export { dpeToState, run, arr, resoudreEnduit };
+// Entrées que `dpeToState` fournit au builder mais que le formulaire (`toEngine`) ne sait pas produire : mesurées par le script
+// scratch_debug/cles_roundtrip.mjs (clés vues dans les 102 DPE rejoués, absentes de toutes les saisies possibles du formulaire).
+// La variante C de la validation les retire pour mesurer la précision que l'interface peut réellement atteindre.
+const HORS_FORMULAIRE = {
+  baies: ['retourIsolation', 'dormant', 'doubleFenetre', 'masqueProche'],
+  portes: ['adjacence', 'retourIsolation', 'dormant'],
+  murs: ['surfaceOpaque', 'enduitDpe', 'surfaceAiu', 'surfaceAue', 'u0'],
+  planchersBas: ['surfaceAiu', 'surfaceAue'],
+  chauffages: ['carac', 'reseauIsole']
+};
+
+const ANNEE_REPRESENTATIVE = { 1: 1930, 2: 1960, 3: 1976, 4: 1980, 5: 1985, 6: 1995, 7: 2003, 8: 2009, 9: 2017, 10: 2023 };
+
+/** Copie de l'état de validation limitée aux entrées que le formulaire peut produire. */
+function projeterSurFormulaire(st) {
+  const p = structuredClone(st);
+  for (const [liste, cles] of Object.entries(HORS_FORMULAIRE)) for (const x of p[liste] ?? []) for (const k of cles) delete x[k];
+  for (const c of p.chauffages ?? []) for (const x of c.secondaires ?? []) for (const k of ['ventouse', 'horsVolumeChauffe', 'carac', 'intermittence', 'reseauIsole', 'periodeEmetteur', 'puissance']) delete x[k];
+  for (const e of Array.isArray(p.ecs) ? p.ecs : p.ecs ? [p.ecs] : []) for (const k of ['carac', 'mixte', 'ventouse', 'puissance']) delete e[k];
+  // le formulaire demande une année et en déduit la période ; beaucoup de DPE ne donnent que la période : on prend une année représentative
+  if (!(Number(p.anneeConstruction) > 1000)) p.anneeConstruction = ANNEE_REPRESENTATIVE[p.periodeConstruction] ?? 1975;
+  delete p.periodeConstruction; // la zone climatique reste : le formulaire la déduit du code postal, que le DPE d'origine ne donne pas
+  return p;
+}
+
+export { dpeToState, run, arr, resoudreEnduit, projeterSurFormulaire, HORS_FORMULAIRE };

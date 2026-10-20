@@ -51,7 +51,7 @@ async function ouvrir() {
 
 test('pied de page : aucun jeton non résolu, chiffres issus des fichiers de validation', () => {
   assert.doesNotMatch(html, /\{\{[A-Z0-9_]+\}\}/);
-  const b = JSON.parse(readFileSync('validation/baseline.json', 'utf8')).resume.A;
+  const b = JSON.parse(readFileSync('validation/baseline.json', 'utf8')).resume.C;
   assert.match(html, new RegExp(`énergie primaire à ±10 % de la valeur officielle : ${b.ep10} maisons sur ${b.n}`));
   assert.doesNotMatch(html, /46 maisons sur 50/);
 });
