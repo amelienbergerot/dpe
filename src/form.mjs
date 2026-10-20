@@ -64,13 +64,16 @@ export const SAMPLE=()=>({
     {nom:'Fenêtre ouest',mur:3,largeur:0.8,hauteur:1.2,nombre:1,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'}],
   portes:[{nom:'Porte d’entrée',mur:1,surface:2,nombre:1,type:1,pose:2,joints:'oui',u:''}],
   vent:{type:1,traversant:true},
-  ch:[{fam:'gaz',modele:88,surface:'',emIdx:0,haute:false,reg:true,interm:3,per:3,puissance:'',scop:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:true}],
+  ch:[{fam:'gaz',modele:88,surface:'',emIdx:0,haute:false,reg:true,interm:3,per:3,puissance:'',scop:'',ventouse:false,hors:false,appoint:{on:false,gen:34},sdb:{on:false,modele:1,surface:5},releve:{on:false,fam:'gaz',modele:93},ecsMixte:true}],
   ecs:{fam:'ballon',modele:69,volume:200,cop:'',pieces:false,hors:false},
   mode:'avance',simple:DEFAULT_SIMPLE(),incertitudes:{},
   pv:{on:false,modules:10,orientation:3,inclinaison:2},
   ecsExtra:[]
 });
 /** Production d'eau chaude supplémentaire (autre partie de la maison). */
+export const BOIS_PRINCIPAL=['poele','poeleg'];
+export const PAC_EAU=['pacae','pacee','pacgeo'];
+export const FAM_RELEVE=['gaz','fioul','gpl'];
 export const mkEcsExtra=()=>({fam:'ballon',modele:69,volume:200,cop:'',surface:'',pieces:false,hors:false});
 const FAM_ECS_PAC=['cet','pacds'];
 export const MAX_ECS_EXTRA=2;
@@ -112,6 +115,11 @@ export function toEngine(S){
     const ecsId=ecsIdFor(f,+c.modele);
     if(i===0&&f.em!=='joule'&&ecsId!=null&&c.ecsMixte){o.ecsMixte=true;o.generateurEcs=ecsId}
     if(c.appoint.on){const g=+c.appoint.gen;o.appoint={generateur:g,energie:g>=44?5:4,emission:21,regulation:2}}
+    // générateurs complémentaires : chauffage électrique de salle de bain (configurations 4 et 5), chaudière en relève d'une pompe à chaleur (8 et 9)
+    const secondaires=[];let cfg=o.appoint?3:1;
+    if(c.sdb&&c.sdb.on&&(o.appoint||BOIS_PRINCIPAL.includes(f.k))){const j=JOULE[+c.sdb.modele]||JOULE[0];secondaires.push({lien:'new',generateur:j.g,energie:1,emission:j.em,typeChauffage:1,temperature:1,regulation:2,surface:+c.sdb.surface||5});cfg=o.appoint?5:4}
+    if(c.releve&&c.releve.on&&PAC_EAU.includes(f.k)){const r=famCh(c.releve.fam)||FAM[0];secondaires.push({lien:'same',generateur:+c.releve.modele,energie:r.e});cfg=o.appoint?9:8}
+    if(secondaires.length){o.secondaires=secondaires;o.cfg=cfg}
     return o});
   const c0=S.ch[0],f0=famCh(c0.fam);
   const mixte=!!st.chauffages[0].ecsMixte;
@@ -130,6 +138,10 @@ export function validate(S){
   if(!(+S.sh>0))return 'Indiquez la surface habitable.';
   if(!(+S.annee>1000))return 'Indiquez l’année de construction.';
   if(S.mode==='simple'){const e=validateSimple(S);if(e)return e}
+  for(const [i,c] of S.ch.entries()){
+    if(c.sdb&&c.sdb.on&&!(+c.sdb.surface>0&&+c.sdb.surface<+S.sh))return `Chauffage ${i+1} : indiquez la surface de la salle de bain (inférieure à la surface habitable).`;
+    if(c.releve&&c.releve.on){const r=famCh(c.releve.fam);if(!r||!FAM_RELEVE.includes(r.k)||!r.ids.includes(+c.releve.modele))return `Chauffage ${i+1} : choisissez la chaudière en relève.`}
+  }
   for(const [lib,v] of [...S.ch.map((c,i)=>[`Chauffage ${i+1} : SCOP`,c.scop]),[`Eau chaude : COP`,S.ecs&&S.ecs.cop],...(S.ecsExtra||[]).map((x,i)=>[`Eau chaude ${i+2} : COP`,x.cop])])if(v!==''&&v!==undefined&&v!==null&&!(+v>=0.8&&+v<=8))return `${lib} : indiquez une valeur entre 0,8 et 8, ou laissez vide.`;
   if((S.ecsExtra||[]).length){
     let total=0;

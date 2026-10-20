@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0026**
+Prochain identifiant libre : **T-0027**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
@@ -15,6 +15,7 @@ Prochain identifiant libre : **T-0026**
 (rien)
 
 ## Terminé
+- T-0026 — Chauffage à plusieurs générateurs (salle de bain électrique, relève de PAC) : 85/89 maisons à ±10 % sur DPE réels (376 tests) — 2026-10-20
 - T-0007 — Maison mitoyenne (mode simple), adjacences mitoyennes (mode avancé) ; masques écartés (364 tests) — 2026-10-20
 - T-0004 — Caractéristiques de générateurs saisies (puissance, SCOP / COP) : 74/76 maisons à ±10 % sur DPE réels (359 tests) — 2026-10-20
 - T-0006 — U saisis (portes, murs, planchers, toiture) : 66/66 maisons à ±10 % sur DPE réels (350 tests) — 2026-10-20
@@ -39,4 +40,4 @@ Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; ré
 Ordre conseillé : le cœur du pitch est fait ; restent T-0018 (mode simple vs ADEME), T-0020 (DPE à +25 %), T-0001 (mobile / thème sombre) et les cas exclus T-0003..T-0006.
 
 ## Reprise
-État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 74/76, même classe 56/76. Tests : `npm test` (364), `npm run validate`.
+État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 85/89, même classe 66/89. Tests : `npm test` (376), `npm run validate`.

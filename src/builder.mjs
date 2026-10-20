@@ -320,46 +320,50 @@ export function buildDpe(st) {
     };
     const gens = [{ donnee_entree: gen, donnee_intermediaire: { ...(c.puissance ? { pn: Number(c.puissance) * 1000 } : {}), ...(Number(c.scop) > 0 ? { scop: Number(c.scop) } : {}) } }];
     const ems = [{ donnee_entree: emetteur, donnee_intermediaire: {} }];
-    let cfg = '1';
-    if (c.appoint) {
-      // Appoint : poêle / insert / foyer bois (ou autre combustible) alimentant la même surface
-      cfg = '3';
-      const a = c.appoint;
-      const emAp = s(a.emission ?? EMISSION_APPOINT[Number(a.energie)] ?? '21');
+    // Générateurs secondaires : appoint bois (configuration 3), chauffage électrique de salle de bain (4, 5), relève d'une chaudière ou d'une PAC (6, 8)…
+    // lien « same » : le générateur alimente l'émetteur principal (cascade / relève) ; lien « new » : il a son propre émetteur.
+    const secondaires = [...(c.appoint ? [{ ...c.appoint, lien: 'new', _appoint: true }] : []), ...(c.secondaires || [])];
+    let prochainLien = 2;
+    for (const a of secondaires) {
+      const nouveau = a.lien !== 'same';
+      const lien = nouveau ? String(prochainLien++) : '1';
       gens.push({
         donnee_entree: {
-          description: a.description || 'Appoint',
+          description: a.description || (a._appoint ? 'Appoint' : 'Générateur secondaire'),
           ref_produit_generateur_ch: 'Sans Objet',
           enum_type_generateur_ch_id: s(a.generateur),
           enum_usage_generateur_id: '1',
           enum_type_energie_id: s(a.energie),
-          position_volume_chauffe: 1,
+          position_volume_chauffe: a.horsVolumeChauffe ? 0 : 1,
           presence_ventouse: a.ventouse ? 1 : 0,
-          enum_methode_saisie_carac_sys_id: '1',
-          enum_lien_generateur_emetteur_id: '2',
+          enum_methode_saisie_carac_sys_id: s(Number(a.scop) > 0 ? 6 : a.carac ?? 1),
+          enum_lien_generateur_emetteur_id: lien,
           n_radiateurs_gaz: '',
           priorite_generateur_cascade: ''
         },
-        donnee_intermediaire: {}
+        donnee_intermediaire: { ...(a.puissance ? { pn: Number(a.puissance) * 1000 } : {}), ...(Number(a.scop) > 0 ? { scop: Number(a.scop) } : {}) }
       });
-      const rdA = rdId(emAp, false);
+      if (!nouveau) continue;
+      const emAp = s(a.emission ?? (a._appoint ? EMISSION_APPOINT[Number(a.energie)] : undefined) ?? '21');
+      const rdA = rdId(emAp, a.reseauIsole);
       ems.push({
         donnee_entree: {
           ...(rdA ? { tv_rendement_distribution_ch_id: Number(rdA) } : {}),
-          description: 'Emetteur appoint',
-          surface_chauffee: surf,
+          description: a.emetteurDescription || (a._appoint ? 'Emetteur appoint' : ''),
+          surface_chauffee: Number(a.surface) || surf,
           enum_type_emission_distribution_id: emAp,
-          enum_equipement_intermittence_id: '1',
+          enum_equipement_intermittence_id: s(a.intermittence ?? '1'),
           enum_type_regulation_id: s(a.regulation ?? '2'),
-          enum_type_chauffage_id: '1',
-          enum_temp_distribution_ch_id: '1',
-          enum_lien_generateur_emetteur_id: '2',
-          reseau_distribution_isole: 0,
-          enum_periode_installation_emetteur_id: '3'
+          enum_type_chauffage_id: s(a.typeChauffage ?? '1'),
+          enum_temp_distribution_ch_id: s(a.temperature ?? '1'),
+          enum_lien_generateur_emetteur_id: lien,
+          reseau_distribution_isole: a.reseauIsole ? 1 : 0,
+          enum_periode_installation_emetteur_id: s(a.periodeEmetteur ?? '3')
         },
         donnee_intermediaire: {}
       });
     }
+    const cfg = s(c.cfg ?? (c.appoint ? 3 : 1));
     return {
       donnee_entree: {
         description: c.description || 'Installation de chauffage',

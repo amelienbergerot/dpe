@@ -7,7 +7,7 @@ Application web (fichier HTML unique) qui estime le DPE d'une maison individuell
     npm install
     node build_app.mjs            # -> dist/estimateur-dpe.html (bundle esbuild + app/app.html)
     node test_synth.mjs           # maison synthétique, calcul en Node
-    npm test                      # 364 tests (unitaires + UI jsdom, node:test), reconstruit dist/ avant ; npm run test:coverage pour la couverture
+    npm test                      # 376 tests (unitaires + UI jsdom, node:test), reconstruit dist/ avant ; npm run test:coverage pour la couverture
 node package_deploy.mjs       # tests + build + archive de déploiement -> releases/estimateur-dpe-<version>-<date>.zip
 node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'import de playwright)
 
@@ -29,8 +29,8 @@ node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'i
 - `validate_maisons.mjs`, `strip_check.mjs`, `ablate_fields.mjs`, `check_zones.mjs` : validations du moteur.
 - `scratch_debug/` : scripts de mise au point, jetables.
 
-## Résultats de validation (76 maisons reproductibles sur 130)
-EP à ±10 % : 74/76 ; même étiquette énergie 56/76, à une étiquette près 74/76 ; biais médian ≈ −0,4 % (voir validation/README.md).
+## Résultats de validation (89 maisons reproductibles sur 130)
+EP à ±10 % : 85/89 ; même étiquette énergie 66/89, à une étiquette près 87/89 ; biais médian ≈ −0,4 % (voir validation/README.md).
 Exclus : vérandas, climatisation, solaire thermique, U saisis directement, générateurs génériques.
 
 ## Pistes

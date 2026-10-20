@@ -1,6 +1,6 @@
 // Sauvegarde de la saisie : sérialisation JSON (export/import), lecture défensive d'un fichier non fiable, localStorage.
 // Sans DOM : le stockage est passé en paramètre pour pouvoir être testé.
-import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA } from './form.mjs';
+import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA, JOULE, FAM_RELEVE } from './form.mjs';
 import { cheminValide, lire } from './uncertainty.mjs';
 import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS, MITOYENNETES } from './simple.mjs';
 
@@ -106,6 +106,11 @@ function normaliser(etat) {
   for (const p of [...out.pbs, ...out.phs]) if (!MODES_ISO.includes(p.iso.mode)) p.iso.mode = 'construction';
   for (const x of [...out.baies, ...out.portes]) if (!(+x.mur >= 0 && +x.mur < out.murs.length)) x.mur = 0;
   for (const c of out.ch) if (!FAM.some((f) => f.k === c.fam)) Object.assign(c, { fam: def.ch[0].fam, modele: def.ch[0].modele });
+  for (const c of out.ch) {
+    const r = FAM.find((f) => f.k === c.releve.fam);
+    if (!FAM_RELEVE.includes(c.releve.fam) || !r?.ids.includes(Number(c.releve.modele))) Object.assign(c.releve, { fam: def.ch[0].releve.fam, modele: def.ch[0].releve.modele });
+    if (!Number.isInteger(Number(c.sdb.modele)) || Number(c.sdb.modele) < 0 || Number(c.sdb.modele) >= JOULE.length) c.sdb.modele = def.ch[0].sdb.modele;
+  }
   if (!ECS_FAM.some((f) => f.k === out.ecs.fam)) Object.assign(out.ecs, { fam: def.ecs.fam, modele: def.ecs.modele });
   const final = out.mode === 'simple' ? applySimple(out) : out;
   final.incertitudes = nettoyerIncertitudes(etat.incertitudes, final);

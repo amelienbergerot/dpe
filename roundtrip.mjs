@@ -75,17 +75,31 @@ function dpeToState(d) {
     const gens = arr(ic.generateur_chauffage_collection, 'generateur_chauffage'); const ems = arr(ic.emetteur_chauffage_collection, 'emetteur_chauffage');
     const cfg = String(ic.donnee_entree.enum_cfg_installation_ch_id);
     if (String(ic.donnee_entree.enum_type_installation_id) !== '1') { reasons.push('chauffage_collectif'); continue; }
-    if (!(cfg === '1' && gens.length === 1 && ems.length === 1) && !(cfg === '3' && gens.length === 2 && ems.length === 2)) { reasons.push('cfg_chauffage_complexe'); continue; }
-    const g = gens[0].donnee_entree, e = ems[0].donnee_entree;
+    // installations à plusieurs générateurs : chaque générateur est relié à un émetteur par son identifiant de lien ; les émetteurs doivent tous être rattachés
+    const lienDe = (x) => String(x.donnee_entree.enum_lien_generateur_emetteur_id);
+    const liensEm = ems.map(lienDe);
+    const liensValides = new Set(liensEm).size === liensEm.length && gens.every((x) => liensEm.includes(lienDe(x))) && liensEm.every((l) => gens.some((x) => lienDe(x) === l));
+    if (!(gens.length >= 1 && ems.length >= 1 && gens.length <= 3 && liensValides && gens.length >= ems.length && gens.length + ems.length <= 6 && ['1', '3', '4', '5', '6', '8'].includes(cfg))) { reasons.push('cfg_chauffage_complexe'); continue; }
+    const g = gens[0].donnee_entree, e = ems.find((x) => lienDe(x) === lienDe(gens[0])).donnee_entree;
     if (!['1', '2', '6'].includes(String(g.enum_methode_saisie_carac_sys_id))) reasons.push('carac_generateur_saisies');
     if (['113','114','115','116','117','118','119','142'].includes(String(g.enum_type_generateur_ch_id))) reasons.push('generateur_generique');
     const c = { carac: Number(g.enum_methode_saisie_carac_sys_id), scop: String(g.enum_methode_saisie_carac_sys_id) === '6' ? (gens[0].donnee_intermediaire?.scop ?? gens[0].donnee_intermediaire?.cop) : undefined, surface: ic.donnee_entree.surface_chauffee, puissance: gens[0].donnee_intermediaire?.pn ? gens[0].donnee_intermediaire.pn / 1000 : undefined, generateur: g.enum_type_generateur_ch_id, energie: g.enum_type_energie_id,
       ecsMixte: String(g.enum_usage_generateur_id) === '3', ventouse: !!g.presence_ventouse, horsVolumeChauffe: !g.position_volume_chauffe, emission: e.enum_type_emission_distribution_id,
       intermittence: e.enum_equipement_intermittence_id, regulation: e.enum_type_regulation_id, typeChauffage: e.enum_type_chauffage_id, temperature: e.enum_temp_distribution_ch_id,
       reseauIsole: !!e.reseau_distribution_isole, periodeEmetteur: e.enum_periode_installation_emetteur_id };
-    if (cfg === '3') { const g2 = gens[1].donnee_entree, e2 = ems[1].donnee_entree;
-      if (String(g2.enum_lien_generateur_emetteur_id) !== '2') reasons.push('cfg3_inattendue');
-      c.appoint = { generateur: g2.enum_type_generateur_ch_id, energie: g2.enum_type_energie_id, emission: e2.enum_type_emission_distribution_id, regulation: e2.enum_type_regulation_id, ventouse: !!g2.presence_ventouse }; }
+    c.cfg = Number(cfg);
+    // générateurs suivants : sur l'émetteur principal (relève, cascade) ou sur leur propre émetteur (appoint bois, chauffage électrique de salle de bain)
+    c.secondaires = gens.slice(1).map((x) => {
+      const g2 = x.donnee_entree, di2 = x.donnee_intermediaire || {};
+      const same = lienDe(x) === lienDe(gens[0]);
+      if (!['1', '2', '6'].includes(String(g2.enum_methode_saisie_carac_sys_id))) reasons.push('carac_generateur_saisies');
+      if (['113','114','115','116','117','118','119','142'].includes(String(g2.enum_type_generateur_ch_id))) reasons.push('generateur_generique');
+      const e2 = same ? null : ems.find((y) => lienDe(y) === lienDe(x)).donnee_entree;
+      return { lien: same ? 'same' : 'new', generateur: g2.enum_type_generateur_ch_id, energie: g2.enum_type_energie_id, ventouse: !!g2.presence_ventouse, horsVolumeChauffe: !g2.position_volume_chauffe,
+        carac: Number(g2.enum_methode_saisie_carac_sys_id), puissance: di2.pn ? di2.pn / 1000 : undefined, scop: String(g2.enum_methode_saisie_carac_sys_id) === '6' ? (di2.scop ?? di2.cop) : undefined,
+        ...(e2 ? { emission: e2.enum_type_emission_distribution_id, regulation: e2.enum_type_regulation_id, intermittence: e2.enum_equipement_intermittence_id, typeChauffage: e2.enum_type_chauffage_id,
+          temperature: e2.enum_temp_distribution_ch_id, reseauIsole: !!e2.reseau_distribution_isole, periodeEmetteur: e2.enum_periode_installation_emetteur_id, surface: e2.surface_chauffee } : {}) };
+    });
     chauffages.push(c);
   }
   st.chauffages = chauffages;

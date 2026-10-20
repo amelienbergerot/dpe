@@ -244,7 +244,7 @@ const VENT=opts('type_ventilation',[1,2,25,3,4,5,6,7,8,9,13,14,15,19,20,26,27,28
 /* catalogues de générateurs, état par défaut, conversion et validation : voir src/form.mjs (global Open3CL) */
 const {FAM,JOULE,EAU_EM,ECS_FAM,APPOINT_IDS,famCh,famEcs,ecsIdFor,SAMPLE,mkMur,defaultState}=Open3CL;
 const MAX_ECS_EXTRA=2;
-const {mkEcsExtra}=Open3CL;
+const {mkEcsExtra,BOIS_PRINCIPAL,PAC_EAU,FAM_RELEVE}=Open3CL;
 const {calculerFourchette,specsActives,valeursCandidates,nbCombinaisons,MAX_COMBINAISONS}=Open3CL;
 const {ISO_MURS,ISO_TOITURE,ISO_PLANCHER,COMBLES,VITRAGES,VENTILATIONS,MITOYENNETES,FACADES}=Open3CL;
 const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum de température'],[2,'Programmateur central sans minimum de température'],[4,'Programmation par pièce'],[5,'Programmation par pièce avec détection de présence']];
@@ -410,6 +410,10 @@ function chauffageCard(c,i){
     <div class="grid">
     ${chk(`ch.${i}.appoint.on`,'Appoint bois (poêle, insert, foyer)',{r:1})}
     ${c.appoint.on?F('Appareil d’appoint',sel(`ch.${i}.appoint.gen`,APPOINT_IDS.map(id=>[id,lab('type_generateur_ch',id)]),{t:'i'}),null,'wide'):''}
+    ${(c.appoint.on||BOIS_PRINCIPAL.includes(f.k))?chk(`ch.${i}.sdb.on`,'Chauffage électrique dans la salle de bain (en plus)',{r:1}):''}
+    ${(c.appoint.on||BOIS_PRINCIPAL.includes(f.k))&&c.sdb.on?F('Appareil électrique',sel(`ch.${i}.sdb.modele`,JOULE.map((j,k)=>[k,j.l]),{t:'i'}),null,'wide')+F('Surface de la salle de bain (m²)',num(`ch.${i}.sdb.surface`)):''}
+    ${PAC_EAU.includes(f.k)?chk(`ch.${i}.releve.on`,'Chaudière en relève de la pompe à chaleur (hybride)',{r:1}):''}
+    ${PAC_EAU.includes(f.k)&&c.releve.on?F('Chaudière en relève',sel(`ch.${i}.releve.fam`,FAM.filter(x=>FAM_RELEVE.includes(x.k)).map(x=>[x.k,x.nom]),{t:'s',r:1}))+F('Modèle et année',sel(`ch.${i}.releve.modele`,famCh(c.releve.fam).ids.map(id=>[id,lab('type_generateur_ch',id)]),{t:'i'}),null,'wide'):''}
     </div></div>`;
 }
 function secChauffage(){
@@ -734,6 +738,8 @@ function onChange(ev){
   if(m){const c=S.ch[+m[1]],f=famCh(c.fam);c.modele=f.em==='joule'?0:f.ids[Math.min(f.ids.length-1,Math.floor(f.ids.length/2))];c.emIdx=0;c.interm=f.em==='eau'?3:1;c.ecsMixte=!!f.comb||f.k==='celec'}
   const m3=p.match(/^ecsExtra\.(\d+)\.fam$/);
   if(m3){const x=S.ecsExtra[+m3[1]],f=famEcs(x.fam);x.modele=f.ids[0];x.volume=f.vol}
+  const m4=p.match(/^ch\.(\d+)\.releve\.fam$/);
+  if(m4){const r=S.ch[+m4[1]].releve,f=famCh(r.fam);r.modele=f.ids[Math.min(f.ids.length-1,Math.floor(f.ids.length/2))]}
   const m2=p.match(/^ecs\.fam$/);
   if(m2){const f=famEcs(S.ecs.fam);S.ecs.modele=f.ids[0];S.ecs.volume=f.vol}
   if(simple)S=Open3CL.applySimple(S);
@@ -762,7 +768,7 @@ form.addEventListener('click',e=>{
   if(a==='del-porte')S.portes.splice(i,1);
   if(a==='add-ecs'&&(S.ecsExtra||[]).length<MAX_ECS_EXTRA)(S.ecsExtra=S.ecsExtra||[]).push(mkEcsExtra());
   if(a==='del-ecs')S.ecsExtra.splice(i,1);
-  if(a==='add-ch')S.ch.push({fam:'joule',modele:0,surface:'',emIdx:0,haute:false,reg:true,interm:1,per:3,puissance:'',scop:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:false});
+  if(a==='add-ch')S.ch.push({fam:'joule',modele:0,surface:'',emIdx:0,haute:false,reg:true,interm:1,per:3,puissance:'',scop:'',ventouse:false,hors:false,appoint:{on:false,gen:34},sdb:{on:false,modele:1,surface:5},releve:{on:false,fam:'gaz',modele:93},ecsMixte:false});
   if(a==='del-ch')S.ch.splice(i,1);
   if(/^(add|del)-/.test(a)){const pre={mur:'murs.',pb:'pbs.',ph:'phs.',baie:'baies.',porte:'portes.',ch:'ch.',ecs:'ecsExtra.'}[a.replace(/^(add|del)-/,'')];if(pre)elaguerIncertitudes([pre])}
   renderForm();schedule();
