@@ -38,11 +38,13 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `plancher_incoh.mjs` | (sans commentaire) | — |
 | `plancher_incoh2.mjs` | (sans commentaire) | — |
 | `ponts_diag.mjs` | Diagnostic T-0017 : ponts thermiques du DPE d'origine vs ceux générés par le builder, par type de liaison. | T-0017 |
-| `ponts_par_adjacence.mjs` | Les ponts thermiques sont-ils déclarés sur les murs qui donnent sur un local non chauffé (adjacence ≠ extérieur) dans les DPE réels ? | — |
+| `ponts_par_adjacence.mjs` | Les ponts thermiques sont-ils déclarés sur les murs qui donnent sur un local non chauffé (adjacence ≠ extérieur) dans les DPE réels ? | T-0058 |
 | `ponts_rules.mjs` | T-0017 : quelles liaisons plancher/mur le DPE réel déclare-t-il, selon le type de plancher et d'isolation du mur ? | T-0017 |
 | `ponts_rules2.mjs` | T-0017 : probabilité qu'une liaison plancher/mur soit déclarée, selon la lourdeur du plancher et l'adjacence. | T-0017 |
 | `ratio_baies.mjs` | (sans commentaire) | — |
 | `sensibilite.mjs` | T-0008 : sensibilité de l'EP (kWh/m²/an) de la maison d'exemple à chaque champ du formulaire (un champ à la fois). | T-0008 |
+| `surface_opaque_cas.mjs` | Détail d'un DPE : surface totale / opaque de chaque mur et ouvertures qui lui sont rattachées (T-0059). | T-0059 |
+| `surface_opaque_ecart.mjs` | Écart entre la surface opaque d'un mur recalculée par l'outil (surface totale - ouvertures saisies) et celle du DPE d'origine. | T-0059 |
 | `temps_compute.mjs` | (sans commentaire) | — |
 | `test_four.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
 | `xml_adjacences.mjs` | (sans commentaire) | — |

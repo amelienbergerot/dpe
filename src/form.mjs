@@ -91,6 +91,7 @@ export const mkMur = (nom, orientation, longueur, hauteur) => ({
   longueur,
   hauteur,
   faitage: '',
+  opaque: '',
   adjacence: 1,
   materiau: 12,
   epaisseur: 20,
@@ -283,6 +284,8 @@ export function toEngine(S) {
     orientation: m.orientation,
     longueur: +m.longueur,
     hauteur: hauteurMur(m),
+    // surface opaque relevée (facultative) : remplace « surface brute − ouvertures » (murs irréguliers, ouvertures non décrites une à une)
+    surfaceOpaque: +m.opaque > 0 ? +m.opaque : undefined,
     adjacence: String(m.adjacence),
     cfgLnc: +m.adjacence === 10 ? String(cfgVeranda(S.veranda)) : lncCfg(m.iso),
     materiau: String(m.materiau),
@@ -499,6 +502,11 @@ function bornes(S) {
   for (const m of S.murs) {
     if (!dans(m.longueur, BORNES.longueurMur)) return `Le mur « ${m.nom} » : la longueur doit être comprise entre 0 et 200 m.`;
     if (!dans(m.hauteur, BORNES.hauteurMur)) return `Le mur « ${m.nom} » : la hauteur doit être comprise entre 0 et 30 m.`;
+    if (m.opaque !== '' && m.opaque !== undefined && m.opaque !== null) {
+      if (!(+m.opaque > 0)) return `Le mur « ${m.nom} » : la surface opaque doit être positive (ou laissée vide).`;
+      if (+m.opaque > +m.longueur * hauteurMur(m) + 0.01)
+        return `Le mur « ${m.nom} » : la surface opaque ne peut pas dépasser la surface brute (${(+m.longueur * hauteurMur(m)).toFixed(1)} m²).`;
+    }
   }
   for (const b of S.baies) {
     if (!entier(b.nombre, BORNES.nombreBaies)) return `Les fenêtres « ${b.nom} » : le nombre doit être un entier entre 1 et 100.`;

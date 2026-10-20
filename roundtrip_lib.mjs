@@ -387,7 +387,7 @@ function resoudreEnduit(st, ref) {
 const HORS_FORMULAIRE = {
   baies: ['retourIsolation', 'dormant', 'doubleFenetre', 'masqueProche'],
   portes: ['adjacence', 'retourIsolation', 'dormant'],
-  murs: ['surfaceOpaque', 'enduitDpe', 'surfaceAiu', 'surfaceAue', 'u0'],
+  murs: ['enduitDpe', 'surfaceAiu', 'surfaceAue', 'u0'], // `surfaceOpaque` est saisissable depuis T-0059
   planchersBas: ['surfaceAiu', 'surfaceAue'],
   chauffages: ['carac', 'reseauIsole']
 };

@@ -421,6 +421,7 @@ function secMurs(){
       ${F('Longueur (m)',num(`murs.${i}.longueur`))}
       ${F('Hauteur (m)',num(`murs.${i}.hauteur`),'Tous niveaux cumulés, jusqu’à l’égout')}
       ${F('Hauteur au faîtage (m)',num(`murs.${i}.faitage`),'Facultatif : pour un pignon, le triangle au-dessus de l’égout est ajouté. Ne le renseignez pas sous des combles perdus.')}
+      ${F('Surface opaque (m²)',num(`murs.${i}.opaque`),'Facultatif : surface nette du mur relevée (mur irrégulier, ouvertures non décrites une à une). Sinon : surface brute moins fenêtres et portes.')}
       ${F('Donne sur',sel(`murs.${i}.adjacence`,ADJ_MUR,{r:1}))}
       ${F('Matériau de structure',sel(`murs.${i}.materiau`,MAT),null,'wide')}
       ${F('Épaisseur du mur (cm)',num(`murs.${i}.epaisseur`),'Hors isolant et doublage')}
@@ -432,7 +433,7 @@ function secMurs(){
     </div>
     <div class="info" id="wi-${i}"></div></div>`).join('');
   return `<details class="sec" open><summary><h2>Murs</h2><span class="sum">${S.murs.length} mur${S.murs.length>1?'s':''}</span></summary><div class="body">
-    <p class="help">Un mur par façade ou par type de paroi. La surface opaque est la surface brute moins les fenêtres et portes rattachées au mur.</p>
+    <p class="help">Un mur par façade ou par type de paroi. La surface opaque est la surface brute moins les fenêtres et portes rattachées au mur, sauf si vous la saisissez.</p>
     ${cards}<div class="row-actions">${btn('add-mur','Ajouter un mur','primary small')}</div></div></details>`;
 }
 function secPb(){
@@ -971,8 +972,9 @@ const validate=()=>Open3CL.validate(S);
 function updateInfos(){
   const fh=document.getElementById('fen-hint');if(fh)fh.textContent=fenHint();
   S.murs.forEach((m,i)=>{const el=document.getElementById('wi-'+i);if(!el)return;const w=wallInfo(i);
-    el.textContent=`Surface brute ${w.brut.toFixed(1)} m², ouvertures ${w.o.toFixed(1)} m², opaque ${w.opaque.toFixed(1)} m²`;
-    el.classList.toggle('bad',w.opaque<=0);if(w.opaque<=0)el.textContent+=' : les ouvertures dépassent le mur.';});
+    const saisie=+m.opaque>0;
+    el.textContent=`Surface brute ${w.brut.toFixed(1)} m², ouvertures ${w.o.toFixed(1)} m², opaque ${(saisie?+m.opaque:w.opaque).toFixed(1)} m²${saisie?' (saisie)':''}`;
+    el.classList.toggle('bad',!saisie&&w.opaque<=0);if(!saisie&&w.opaque<=0)el.textContent+=' : les ouvertures dépassent le mur.';});
 }
 let timer=null;
 function recalc(){

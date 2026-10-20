@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0059**
+Prochain identifiant libre : **T-0064**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
@@ -11,6 +11,7 @@ Prochain identifiant libre : **T-0059**
 (rien)
 
 ## Terminé
+- T-0059 — Surface opaque saisissable par mur : variante C à ±5 % 47 -> 63 maisons, à ±10 % 84 -> 89 sur 102 — 2026-10-20
 - T-0058 — Ponts thermiques sur les murs donnant sur un local non chauffé (garage, cellier, sous-sol, local non accessible…) comme dans les DPE réels — 2026-10-20
 - T-0057 — CSP : unsafe-eval autorisé quand le moteur utilise eval (calcul impossible pour certains logements, régression de T-0052) ; tests Chrome réels — 2026-10-20
 - T-0001 — Interface mobile (feuille de résultats, cibles tactiles, pincement 3D) et thème sombre contrôlés en émulation Chrome ; bureau identique au pixel — 2026-10-20
