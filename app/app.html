@@ -1,5 +1,9 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Estimateur DPE Maison</title>
-<meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
@@ -157,6 +161,8 @@ footer a{color:var(--accent)}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 @media (prefers-reduced-motion:no-preference){.big,.lad .bar{transition:background .2s,width .25s}}
 </style>
+</head>
+<body>
 
 <div class="wrap">
 <header>
@@ -1002,3 +1008,5 @@ renderForm();recalc();
 try{document.getElementById('engver').textContent='méthode 3CL-DPE 2021 · moteur Open3CL '+Open3CL.getVersion()}catch(e){}
 })();
 </script>
+</body>
+</html>

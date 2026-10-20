@@ -1,6 +1,6 @@
 # T-0040 — En-tête HTML : doctype, langue, charset, viewport
 
-- **Statut :** TODO
+- **Statut :** DONE
 - **Priorité :** P1
 - **Origine :** audit technique du 2026-10-20 (`audit/RAPPORT.md`), recommandation R-04 (F-1 / OBS-001)
 - **Dépendances :** aucune
@@ -17,4 +17,6 @@ La page n'a ni doctype, ni `lang`, ni charset, ni viewport : mode quirks, mise e
 - 2026-10-20 : ticket créé depuis l'audit.
 
 ## Décisions / tests / problèmes
-(à compléter)
+- `app/app.html` devient un vrai document : `<!doctype html>`, `<html lang="fr">`, `<meta charset="utf-8">` (dans les 1024 premiers octets), `<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">`, `<head>` / `<body>` ; la méta `claude:viewport-fit-sides` (propre à un environnement d'artifact) est retirée.
+- Vérifié dans Chrome (capture 390 px) : une colonne et barre de résultat fixe en bas. Attention : Chrome headless impose une largeur de fenêtre minimale, ce n'est pas un test sur un vrai téléphone : T-0001 reste ouvert.
+- Tests : `test/entete_html.test.mjs` (mode standard, langue, charset, viewport unique, fermeture du document).

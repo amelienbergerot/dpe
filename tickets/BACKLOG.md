@@ -4,7 +4,6 @@ Prochain identifiant libre : **T-0057**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
-| [T-0040](T-0040-entete-html.md) | TODO | P1 | En-tête HTML : doctype, langue, charset, viewport |
 | [T-0041](T-0041-suppression-plancher.md) | TODO | P1 | Suppression d'un plancher : décaler les rattachements des murs |
 | [T-0042](T-0042-sauvegarde-illisible.md) | TODO | P1 | Sauvegarde locale illisible : ne pas l'écraser en silence |
 | [T-0043](T-0043-fourchette-annulee.md) | TODO | P2 | Annuler la fourchette en cours sur saisie invalide ou erreur de calcul |
@@ -29,6 +28,7 @@ Prochain identifiant libre : **T-0057**
 (rien)
 
 ## Terminé
+- T-0040 — En-tête HTML complet (doctype, lang=fr, charset, viewport) : mise en page mobile activable — 2026-10-20
 - T-0039 — Bornes de validation et d'import (surfaces, année, niveaux, ouvertures, modèles cohérents avec leur famille), maquette 3D bornée — 2026-10-20
 - T-0038 — Étiquette principale selon le coefficient en vigueur à la date du jour (1,9 puis 1,7 dès le 01/01/2027) — 2026-10-20
 - T-0037 — Horloge unique et injectable (src/horloge.mjs), tests à dates figées, suite indépendante du jour d'exécution (deploy plus bloqué le 01/01/2027) — 2026-10-20
