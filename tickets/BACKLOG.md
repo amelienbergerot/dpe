@@ -1,12 +1,13 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0019**
+Prochain identifiant libre : **T-0021**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
+| [T-0019](T-0019-persistance-export-import.md) | TODO | P1 | Sauvegarde locale, export/import JSON, réinitialisation |
+| [T-0020](T-0020-dpe-2187E0982013C.md) | TODO | P2 | Comprendre l'écart de +25 % du DPE 2187E0982013C |
 | [T-0008](T-0008-mode-simple-avance.md) | TODO | P1 | Mode simple / avancé |
 | [T-0009](T-0009-fourchettes-incertitude.md) | TODO | P1 | Fourchettes / valeurs multiples → fourchette de résultats |
-| [T-0017](T-0017-ecarts-residuels.md) | TODO | P2 | Réduire les écarts résiduels sur DPE réels |
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
 | [T-0010](T-0010-historique-annuel.md) | IDEA | P2 | Résultats par année réglementaire |
 | [T-0003](T-0003-ecs-multiples.md) | IDEA | P2 | ECS multiples |
@@ -22,6 +23,7 @@ Prochain identifiant libre : **T-0019**
 (rien)
 
 ## Terminé
+- T-0017 — Ponts thermiques : EP ±10 % 46 -> 49/50, biais +1,8 % -> −0,4 % — 2026-10-20
 - T-0013 — Validation DPE réels automatisée (`npm run validate`, baseline, analyse des écarts) — 2026-10-20
 - T-0002 — Catalogues FAM/ECS_FAM contrôlés contre enums.js (37 tests) — 2026-10-20
 - T-0015 — Logique du formulaire extraite dans `src/form.mjs` et testée (124 tests) — 2026-10-20
@@ -30,7 +32,7 @@ Prochain identifiant libre : **T-0019**
 
 ## Pitch produit (2026-10-20)
 Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; résultats par année réglementaire (T-0010) et réglementations à venir (T-0011) ; robustesse : fonctions testées (T-0012) et éprouvées sur DPE réels (T-0013).
-Ordre conseillé : T-0017 → T-0008 → T-0009 → T-0010 → T-0011 (T-0012, T-0015, T-0002, T-0013 faits ; les cas exclus T-0003..T-0006 s'intercalent selon les écarts mesurés).
+Ordre conseillé : T-0019 → T-0008 → T-0009 → T-0010 → T-0011 (T-0020 et les cas exclus T-0003..T-0006 s'intercalent selon les écarts mesurés).
 
 ## Reprise
-État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 46/50, même classe 39/50. Tests : `npm test` (169), `npm run validate`.
+État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 49/50, même classe 39/50. Tests : `npm test` (169), `npm run validate`.

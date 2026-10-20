@@ -223,12 +223,37 @@ test('portes : surface × nombre, joints', () => {
 });
 
 // ---------- ponts thermiques
-test('ponts : 2 par mur extérieur (bas, haut) + 1 par baie + 1 par porte', () => {
-  const p = ponts(buildDpe(maisonSynth));
+test('ponts : dalle béton + plafond lourd -> 2 par mur extérieur (bas, haut) + 1 par baie + 1 par porte', () => {
+  const st = clone(maisonSynth);
+  st.planchersHauts[0].type = '8'; // dalle béton
+  const p = ponts(buildDpe(st));
   assert.equal(p.length, 4 * 2 + 2 + 1);
   assert.equal(p.filter((x) => x.enum_type_liaison_id === '1').length, 4);
   assert.equal(p.filter((x) => x.enum_type_liaison_id === '3').length, 4);
   assert.equal(p.filter((x) => x.enum_type_liaison_id === '5').length, 3);
+});
+test('ponts : plafond léger (combles perdus) -> pas de liaison plancher haut / mur', () => {
+  const p = ponts(buildDpe(maisonSynth)); // plafond type 2, léger
+  assert.equal(p.filter((x) => x.enum_type_liaison_id === '3').length, 0);
+  assert.equal(p.filter((x) => x.enum_type_liaison_id === '1').length, 4); // dalle béton sur terre-plein
+});
+test('ponts : plafond lourd entrevous terre-cuite (11) -> liaison plancher haut / mur', () => {
+  const st = clone(maisonSynth);
+  st.planchersHauts[0].type = '11';
+  assert.equal(ponts(buildDpe(st)).filter((x) => x.enum_type_liaison_id === '3').length, 4);
+});
+test('ponts : plancher bas léger sur local non chauffé -> pas de liaison ; léger sur vide sanitaire -> liaison', () => {
+  const st = clone(maisonSynth);
+  st.planchersBas[0].type = '10'; // plancher bois
+  st.planchersBas[0].adjacence = '8'; // garage
+  assert.equal(ponts(buildDpe(st)).filter((x) => x.enum_type_liaison_id === '1').length, 0);
+  st.planchersBas[0].adjacence = '3'; // vide sanitaire
+  assert.equal(ponts(buildDpe(st)).filter((x) => x.enum_type_liaison_id === '1').length, 4);
+});
+test('ponts : plancher bas lourd (béton) sur local non chauffé -> liaison', () => {
+  const st = clone(maisonSynth);
+  st.planchersBas[0].adjacence = '8';
+  assert.equal(ponts(buildDpe(st)).filter((x) => x.enum_type_liaison_id === '1').length, 4);
 });
 test('ponts : longueur plancher = longueur du mur ; baie = périmètre × nombre', () => {
   const p = ponts(buildDpe(maisonSynth));
@@ -244,8 +269,10 @@ test('ponts : un mur non extérieur n’en génère pas', () => {
 });
 test('ponts : sansPtBas / sansPtHaut', () => {
   const st = clone(maisonSynth);
+  st.planchersHauts[0].type = '8';
   st.murs[0].sansPtBas = true;
   st.murs[0].sansPtHaut = true;
+  assert.equal(ponts(buildDpe(st)).length > 0, true);
   assert.equal(ponts(buildDpe(st)).filter((x) => x.reference_1 === 'mur_0' && x.reference_2?.startsWith('plancher')).length, 0);
 });
 test('ponts : plancher intermédiaire lourd (niveaux > 1) et refends', () => {

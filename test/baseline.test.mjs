@@ -25,7 +25,7 @@ test('compare : chaque dégradation hors tolérance est signalée', () => {
     [{ memeClasse: 37 }, /même classe/],
     [{ uneClasse: 46 }, /une classe près/],
     [{ biaisMedianPct: 4 }, /biais médian/],
-    [{ biaisMedianPct: -0.5 }, /biais médian/],
+    [{ biaisMedianPct: -4 }, /biais médian/],
     [{ erreurs: 1 }, /erreurs de calcul/]
   ];
   for (const [over, motif] of cas) {
@@ -59,4 +59,12 @@ test('compare : amélioration -> info invitant à mettre à jour la baseline', (
 });
 test('compare : seuils personnalisables', () => {
   assert.equal(compare(rapport(), rapport({ ep10: 44 }), { ...SEUILS, tolEp10: 5 }).ok, true);
+});
+
+test('compare : une amélioration (biais et écart d’une maison réduits) n’est jamais une régression', () => {
+  const base = rapport({}, [maison('a.xml', 100, 130)]);
+  const cour = rapport({ biaisMedianPct: -0.2 }, [maison('a.xml', 100, 101)]);
+  const r = compare(base, cour);
+  assert.equal(r.ok, true);
+  assert.ok(r.infos.some((i) => i.startsWith('a.xml')));
 });

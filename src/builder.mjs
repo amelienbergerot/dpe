@@ -71,7 +71,10 @@ export function adjFields(e) {
   return out;
 }
 
-const MATERIAUX_ANCIENS = ['2', '3', '4', '8', '9', '21']; // pierre, pisé, briques pleines, ancien
+// planchers « lourds » (dalle béton, entrevous terre-cuite, voûtains, entrevous isolant) : ids enum_type_plancher_bas_id / enum_type_plancher_haut_id
+const PB_LOURDS = ['8', '9', '11', '12'];
+const PH_LOURDS = ['8', '11'];
+const MATERIAUX_ANCIENS =['2', '3', '4', '8', '9', '21']; // pierre, pisé, briques pleines, ancien
 
 export function buildDpe(st) {
   const annee = Number(st.anneeConstruction);
@@ -216,8 +219,13 @@ export function buildDpe(st) {
     const pb = pbItems[m.plancherBas ?? 0];
     const ph = phItems[m.plancherHaut ?? 0];
     // 1 plancher bas / mur ; 3 plancher haut lourd / mur ; 2 plancher intermédiaire / mur
-    if (pb && !m.sansPtBas) addPt(`${m.nom || 'Mur ' + (m._i + 1)} / Plancher bas`, '1', L, `mur_${m._i}`, pb.donnee_entree.reference);
-    if (ph && !m.sansPtHaut) addPt(`${m.nom || 'Mur ' + (m._i + 1)} / Plancher haut`, '3', L, `mur_${m._i}`, ph.donnee_entree.reference);
+    // Sur les DPE réels (fixtures Open3CL, 50 maisons) : liaison plancher haut / mur déclarée seulement pour un plafond lourd (≈ 60 % contre ≈ 2 %) ;
+    // liaison plancher bas / mur déclarée surtout pour un plancher lourd ou sur terre-plein / vide sanitaire (≈ 45-55 % contre 14 %).
+    const pbDe = pb?.donnee_entree;
+    const ptBas = pbDe && (PB_LOURDS.includes(pbDe.enum_type_plancher_bas_id) || ['3', '5'].includes(pbDe.enum_type_adjacence_id));
+    const ptHaut = ph && PH_LOURDS.includes(ph.donnee_entree.enum_type_plancher_haut_id);
+    if (ptBas && !m.sansPtBas) addPt(`${m.nom || 'Mur ' + (m._i + 1)} / Plancher bas`, '1', L, `mur_${m._i}`, pb.donnee_entree.reference);
+    if (ptHaut && !m.sansPtHaut) addPt(`${m.nom || 'Mur ' + (m._i + 1)} / Plancher haut`, '3', L, `mur_${m._i}`, ph.donnee_entree.reference);
     if (niveaux > 1 && st.plancherIntermediaireLourd) {
       addPt(`${m.nom || 'Mur ' + (m._i + 1)} / Plancher intermédiaire`, '2', L * (niveaux - 1), `mur_${m._i}`, undefined);
     }

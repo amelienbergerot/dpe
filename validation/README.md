@@ -11,15 +11,8 @@ reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et 
 ## Résultat de référence (2026-10-20, moteur 1.7.0)
 | | EP ±5 % | ±10 % | ±20 % | même classe | à une classe près | biais médian |
 |--|--|--|--|--|--|--|
-| A (utilisateur) | 34/50 | 46/50 | 49/50 | 39/50 | 48/50 | +1,8 % |
+| A (utilisateur) | 40/50 | 49/50 | 49/50 | 39/50 | 48/50 | −0,4 % |
 | B (ponts du DPE) | 45/50 | 49/50 | 49/50 | 39/50 | 48/50 | −0,4 % |
 
-## Écarts résiduels (variante A, > 10 %)
-| DPE | réf. | calculé A | calculé B | lecture |
-|--|--|--|--|--|
-| 2187E0982013C | 497 (G) | 637 (+28 %) | 619 (+25 %) | **non expliqué par les ponts thermiques** : erreur de conversion ou donnée non exprimable dans le formulaire, à investiguer |
-| 2362E2296676E | 192 (D) | 225 (+17 %) | 206 (+7 %) | ponts thermiques générés trop élevés |
-| 2287E1530029R | 542 (G) | 609 (+12 %) | 563 (+4 %) | idem |
-| 2387E0507343Q | 344 (F) | 381 (+11 %) | 347 (+1 %) | idem |
-
-Trois des quatre écarts viennent de la génération des ponts thermiques depuis la géométrie (surestimation) ; voir T-0017.
+## Écarts résiduels
+Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait 34/50 à ±5 %, 46/50 à ±10 %, biais +1,8 % : quatre maisons dépassaient 10 %, dont trois à cause des ponts thermiques surestimés (corrigés). Reste 2187E0982013C (réf. 497 G, calculé +25 % même avec les ponts du DPE) : voir T-0020.

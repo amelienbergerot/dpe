@@ -178,10 +178,10 @@ test('appoints : chaque identifiant de poêle/insert donne un calcul valide', ()
 });
 
 // ---------- non-régression chiffrée de l'exemple
-test('exemple SAMPLE : étiquette C, 142 kWh EP/m², 30 kg CO₂/m² (référence avant extraction)', () => {
+test('exemple SAMPLE : étiquette C, 141 kWh EP/m², 30 kg CO₂/m² (référence après T-0017)', () => {
   const { result } = compute(toEngine(sample()));
   assert.equal(result.energie.classe, 'C');
-  assert.equal(result.energie.kwhEpM2, 142);
+  assert.equal(result.energie.kwhEpM2, 141);
   assert.equal(result.climat.kgCo2M2, 30);
 });
 
