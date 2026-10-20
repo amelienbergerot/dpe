@@ -1,19 +1,22 @@
 {
-  "name": "dpe-tool",
-  "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "name": "estimateur-dpe-maison",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Estimateur de DPE pour maison individuelle (méthode 3CL-DPE 2021, moteur Open3CL) : application web autonome, estimation indicative sans valeur légale.",
+  "license": "UNLICENSED",
+  "engines": {
+    "node": ">=22.2.0"
+  },
   "scripts": {
+    "build": "node build_app.mjs",
     "test": "node --test test/*.test.mjs",
     "test:coverage": "node --test --experimental-test-coverage test/*.test.mjs",
     "validate": "node validation/run.mjs",
     "validate:update": "node validation/run.mjs --update",
+    "deploy": "node package_deploy.mjs",
     "pretest": "node build_app.mjs",
     "pretest:coverage": "node build_app.mjs"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
   "dependencies": {
     "@open3cl/engine": "^1.7.0"
   },

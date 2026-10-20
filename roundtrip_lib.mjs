@@ -1,15 +1,11 @@
-// Test de bout en bout : vrai DPE ADEME -> état du formulaire -> builder -> moteur, comparé au DPE d'origine.
-// Variante A : ponts thermiques générés depuis la géométrie (expérience utilisateur réelle).
-// Variante B : ponts thermiques repris du DPE (isole les erreurs de conversion hors géométrie).
-import { readdirSync, readFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { xmlParser, set_bug_for_bug_compat } from '@open3cl/engine/utils.js';
+// Bibliothèque du roundtrip : DPE ADEME (XML Open3CL, objet `dpe` analysé) -> état attendu par `buildDpe`, et calcul d'un DPE.
+// Utilisée par roundtrip.mjs (rapport de validation) et par les scripts de diagnostic (scratch_debug/, validation/couverture.mjs).
+import { set_bug_for_bug_compat } from '@open3cl/engine/utils.js';
 import { calcul_3cl } from '@open3cl/engine';
 import { Inertie } from '@open3cl/engine/7_inertie.js';
 import { buildDpe } from './src/builder.mjs';
 
 set_bug_for_bug_compat();
-const dir = process.argv[2];
 const arr = (c, k) => { const v = c?.[k]; return Array.isArray(v) ? v : v ? [v] : []; };
 const INV = { 1: 'sud', 2: 'nord', 3: 'est', 4: 'ouest', 5: 'horizontal' };
 
@@ -142,5 +138,16 @@ function run(dpe) {
   try { dpe.logement.enveloppe.inertie = new Inertie().calculateInertie(dpe.logement.enveloppe); const o = calcul_3cl(dpe); return o?.logement?.sortie; }
   catch (e) { return null; } finally { console.log = log.l; console.error = log.e; console.warn = log.w; }
 }
-export { dpeToState, run, arr };
-const rel = (a, b) => (a ? Math.abs(b - a) / Math.abs(a) : NaN);
+// Enduit isolant sur paroi ancienne : les XML portent le drapeau paroi_ancienne sans dire si le logiciel l'a appliqué. On retient, pour la maison,
+// le choix (tous les murs marqués avec ou sans enduit) dont la déperdition des murs est la plus proche de celle du DPE d'origine.
+function resoudreEnduit(st, ref) {
+  const marques = st.murs.filter((m) => m.enduit);
+  if (!marques.length) return;
+  const mursDe = (avec) => { st.murs.forEach((m) => { if (m.enduitDpe === undefined) m.enduitDpe = m.enduit; m.enduit = m.enduitDpe && avec; }); return run(buildDpe(st))?.deperdition?.deperdition_mur; };
+  const cible = ref.deperdition.deperdition_mur;
+  const [avec, sans] = [mursDe(true), mursDe(false)];
+  const avecProche = Math.abs(avec - cible) < Math.abs(sans - cible);
+  st.murs.forEach((m) => { m.enduit = m.enduitDpe && avecProche; });
+}
+
+export { dpeToState, run, arr, resoudreEnduit };

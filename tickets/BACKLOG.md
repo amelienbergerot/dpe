@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0027**
+Prochain identifiant libre : **T-0028**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
@@ -14,6 +14,7 @@ Prochain identifiant libre : **T-0027**
 (rien)
 
 ## Terminé
+- T-0027 — Relecture finale (doublon roundtrip supprimé, scripts obsolètes retirés, dist/ non versionné, README, CLAUDE.md) — 2026-10-20
 - T-0024 — Climatisation (solaire thermique écarté : 2 %) ; 91/97 maisons à ±10 % sur DPE réels (386 tests) — 2026-10-20
 - T-0026 — Chauffage à plusieurs générateurs (salle de bain électrique, relève de PAC) : 85/89 maisons à ±10 % sur DPE réels (376 tests) — 2026-10-20
 - T-0007 — Maison mitoyenne (mode simple), adjacences mitoyennes (mode avancé) ; masques écartés (364 tests) — 2026-10-20

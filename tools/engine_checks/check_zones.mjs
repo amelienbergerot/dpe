@@ -1,7 +1,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { xmlParser } from '@open3cl/engine/utils.js';
-import { zoneFromCode } from './src/zones.mjs';
+import { zoneFromCode } from '../../src/zones.mjs';
 const dir = process.argv[2];
 let n = 0, ok = 0; const bad = {};
 for (const f of readdirSync(dir).filter((x) => x.endsWith('.xml'))) {
