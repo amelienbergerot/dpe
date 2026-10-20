@@ -4,6 +4,10 @@ Prochain identifiant libre : **T-0064**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
+| [T-0060](T-0060-ponts-editables.md) | TODO | P1 | Ponts thermiques éditables |
+| [T-0061](T-0061-simple-deux-installations.md) | TODO | P1 | Mode simple : deuxième installation de chauffage |
+| [T-0062](T-0062-generateurs-generiques.md) | TODO | P2 | Générateurs « génériques », PAC hybrides et configurations complexes |
+| [T-0063](T-0063-simple-fourchette-auto.md) | TODO | P1 | Mode simple : « je ne sais pas » produit une fourchette automatique |
 | [T-0031](T-0031-arrete-11-juin-2026.md) | IDEA | P3 | Suivre l'arrêté du 11 juin 2026 (A0, renouvelables) |
 | [T-0022](T-0022-suivi-assouplissement-location.md) | IDEA | P3 | Suivre le projet d'assouplissement des interdictions de location |
 
