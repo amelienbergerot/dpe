@@ -1,6 +1,6 @@
 # T-0008 — Mode simple et mode avancé du formulaire
 
-- **Statut :** IN_PROGRESS
+- **Statut :** DONE
 - **Priorité :** P1
 - **Dépendances :** aucune (précède T-0009)
 
@@ -11,11 +11,11 @@ Pitch : un mode « simple » (peu de questions, valeurs par défaut sensées dé
 Classer chaque champ de `app/app.html` en essentiel / avancé ; bascule persistante (localStorage) ; l'état de formulaire reste unique, le mode n'affecte que l'affichage et les défauts. Les champs avancés non renseignés retombent sur les défauts du builder.
 
 ## Critères d'acceptation
-- Bascule simple/avancé sans perte de saisie.
-- Mode simple : estimation complète avec ≤ ~15 champs.
-- Mode avancé : tous les champs que `builder.mjs` sait exploiter sont saisissables.
-- Même résultat entre les deux modes à données identiques (test).
-- `smoke_ui.mjs` couvre les deux modes.
+- Bascule simple/avancé sans perte de saisie. ✔ (simple -> avancé garde le détail ; avancé -> simple demande confirmation car le détail est remplacé)
+- Mode simple : estimation complète avec ≤ ~15 champs. ✔ (13 questions + bloc « Préciser » facultatif)
+- Mode avancé : tous les champs que `builder.mjs` sait exploiter sont saisissables. ✔ (formulaire existant ; plancher intermédiaire lourd et refends restent non exposés)
+- Même résultat entre les deux modes à données identiques (test). ✔
+- `smoke_ui.mjs` couvre les deux modes. ✔ via `test/ui_mode.test.mjs` (jsdom, 10 tests) ; `smoke_ui.mjs` (Playwright) non modifié.
 
 ## Proposition de champs (2026-10-20, à valider par l'utilisateur)
 Base : sensibilité de l'EP de la maison d'exemple (141 kWh/m²/an, classe C) à chaque champ, un seul champ modifié à la fois (`scratch_debug/sensibilite.mjs`). « Écart » = variation d'EP en kWh/m²/an pour les autres valeurs plausibles.
@@ -51,12 +51,16 @@ Option « Préciser » (repliée) : isolation du plancher bas (−11 à +2), sur
 
 ## Décisions utilisateur (2026-10-20) et avancement
 - Liste des 12 questions validée ; **ajouter** : combles perdus / aménagés ; fenêtres = **nombre de fenêtres par façade** (sud, nord, est, ouest) au lieu de 15 % de la surface ; altitude demandée **systématiquement**.
-- Fait (non commité avant ce jour, non testé, non branché) : `src/simple.mjs` (`DEFAULT_SIMPLE`, `applySimple`, `geometrie`, `ventilationId`, `validateSimple`) : dérive murs / planchers / toiture / fenêtres / porte / ventilation depuis `S.simple`.
-- Reste à faire : (1) `src/form.mjs` : `SAMPLE()` gagne `mode:'avance'` et `simple:DEFAULT_SIMPLE()`, `defaultState()` = exemple en mode simple (premier chargement et réinitialisation), `validate` appelle `validateSimple` en mode simple ; (2) `src/persist.mjs` : gabarit `mode`/`simple`, `mode` absent = `avance` (anciens fichiers), ré-application de `applySimple` à l'import en mode simple ; (3) `src/engine-entry.mjs` : exports ; (4) `app/app.html` : bascule Simple/Avancé (retour avancé -> simple avec confirmation), section simple (logement + altitude, isolation murs / combles / toiture / plancher, vitrage + fenêtres par façade, ventilation, chauffage, eau chaude, bloc « Préciser » : émetteurs, appoint bois, pièces d'eau éloignées), `onChange` qui appelle `applySimple` en mode simple ; (5) tests : `test/simple.test.mjs`, persistance, jsdom (bascule, résultat identique simple/avancé à données égales) ; (6) vérifier les valeurs par défaut sur les DPE ADEME (T-0018), notamment le facteur de rampant 1,15 (hypothèse non mesurée).
 - Suggestions d'autres options simples proposées à l'utilisateur : pièces d'eau éloignées (+20 kWh/m²), isolation du plancher bas (−11), type d'émetteurs (+13), poêle bois d'appoint (+4) ; menuiserie et volets (±3) restent en avancé.
 
 ## Journal
 - 2026-10-20 : ticket créé à partir du pitch utilisateur.
 
 ## Décisions / tests / problèmes
-(à compléter)
+- 2026-10-20 : implémenté. `src/simple.mjs` (réponses simples -> murs, plancher bas, toiture, fenêtres, porte, ventilation, âge des émetteurs) ; `S.mode` ('simple' | 'avance') et `S.simple` dans l'état unique du formulaire ; `defaultState()` (maison d'exemple en mode simple) pour le premier chargement et la réinitialisation ; `SAMPLE()` reste la maison détaillée de référence des tests (mode avancé).
+- Mode simple : en modifiant un champ, `applySimple` regénère le détail ; le chauffage et l'eau chaude restent les mêmes champs que le mode avancé (une seule installation en mode simple). Bloc « Préciser » : isolation du plancher bas, émetteurs (chaudières à eau), appoint bois, pièces d'eau éloignées.
+- Persistance (`persist.mjs`) : `mode` et `simple` ajoutés sans changer `FORMAT_VERSION` (champs additifs) ; une sauvegarde sans `mode` est lue en mode avancé ; en mode simple le détail importé est toujours regénéré (un détail falsifié est ignoré).
+- Valeur par défaut du mode simple : 198 kWh/m²/an, classe D (isolation « selon l'année de construction » 1975), contre 141 kWh/m² (C) pour la maison détaillée de `SAMPLE` dont les murs sont isolés à 6 cm : écart attendu.
+- Hypothèses à valider sur DPE réels (T-0018) : maison rectangulaire 1,5:1, facteur de rampant 1,15, fenêtre type 1,2 × 1,2 m, porte au nord, volets roulants, menuiserie bois avant 1990.
+- Observation : sur des murs peu isolés (« selon l'année »), ajouter des fenêtres ne dégrade pas le résultat (U fenêtre ≈ U mur + apports solaires) ; sur murs bien isolés, si. Test de cohérence adapté.
+- Tests : `test/simple.test.mjs` (19), `test/ui_mode.test.mjs` (10), 4 tests de persistance du mode ; `npm test` : 230 tests, couverture lignes 100 %, branches 87 % ; `npm run validate` inchangé (le builder n'a pas bougé).

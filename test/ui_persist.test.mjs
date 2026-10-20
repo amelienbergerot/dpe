@@ -78,7 +78,7 @@ test('réinitialisation : confirmation requise, annulable, puis retour à l’ex
   assert.equal(p.sh(), '100');
   assert.match(p.msg(), /réinitialisé/);
   assert.equal(JSON.parse(p.dom.window.localStorage.getItem(STORAGE_KEY)).etat.sh, 100);
-  assert.match(p.final(), /141 kWh/);
+  assert.match(p.final(), /198 kWh/);
 });
 
 test('export : fichier JSON contenant la saisie courante', async () => {
@@ -158,6 +158,6 @@ test('stockage indisponible : l’application fonctionne et prévient l’utilis
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));
   await attendre(500);
   assert.deepEqual(erreurs, []);
-  assert.match(dom.window.document.querySelector('.final').textContent, /141 kWh/);
+  assert.match(dom.window.document.querySelector('.final').textContent, /198 kWh/);
   assert.match(dom.window.document.getElementById('tb-msg').textContent, /Enregistrement local indisponible/);
 });

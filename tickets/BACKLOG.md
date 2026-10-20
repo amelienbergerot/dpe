@@ -5,7 +5,6 @@ Prochain identifiant libre : **T-0022**
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
 | [T-0020](T-0020-dpe-2187E0982013C.md) | TODO | P2 | Comprendre l'écart de +25 % du DPE 2187E0982013C |
-| [T-0008](T-0008-mode-simple-avance.md) | TODO | P1 | Mode simple / avancé |
 | [T-0009](T-0009-fourchettes-incertitude.md) | TODO | P1 | Fourchettes / valeurs multiples → fourchette de résultats |
 | [T-0021](T-0021-altitude-combinaisons.md) | TODO | P2 | Altitude > 800 m impossible en H1a/H2a/H2b : message et choix filtré |
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
@@ -23,6 +22,7 @@ Prochain identifiant libre : **T-0022**
 (rien)
 
 ## Terminé
+- T-0008 — Mode simple (13 questions) / avancé, bascule, persistance du mode (230 tests) — 2026-10-20
 - T-0019 — Sauvegarde localStorage, export/import JSON, réinitialisation du formulaire (197 tests) — 2026-10-20
 - T-0017 — Ponts thermiques : EP ±10 % 46 -> 49/50, biais +1,8 % -> −0,4 % — 2026-10-20
 - T-0013 — Validation DPE réels automatisée (`npm run validate`, baseline, analyse des écarts) — 2026-10-20
@@ -33,7 +33,7 @@ Prochain identifiant libre : **T-0022**
 
 ## Pitch produit (2026-10-20)
 Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; résultats par année réglementaire (T-0010) et réglementations à venir (T-0011) ; robustesse : fonctions testées (T-0012) et éprouvées sur DPE réels (T-0013).
-Ordre conseillé : T-0008 → T-0009 → T-0010 → T-0011 (T-0020 et les cas exclus T-0003..T-0006 s'intercalent selon les écarts mesurés).
+Ordre conseillé : T-0009 → T-0010 → T-0011 (T-0021, T-0018, T-0020 et les cas exclus T-0003..T-0006 s'intercalent selon les écarts mesurés).
 
 ## Reprise
-État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 49/50, même classe 39/50. Tests : `npm test` (197), `npm run validate`.
+État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 49/50, même classe 39/50. Tests : `npm test` (230), `npm run validate`.

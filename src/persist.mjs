@@ -1,6 +1,7 @@
 // Sauvegarde de la saisie : sérialisation JSON (export/import), lecture défensive d'un fichier non fiable, localStorage.
 // Sans DOM : le stockage est passé en paramètre pour pouvoir être testé.
 import { SAMPLE, FAM, ECS_FAM } from './form.mjs';
+import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS } from './simple.mjs';
 
 export const STORAGE_KEY = 'dpe-maison-v1';
 export const APP_ID = 'estimateur-dpe-maison';
@@ -66,7 +67,8 @@ export function parseState(texte) {
 
 function normaliser(etat) {
   const def = SAMPLE();
-  const out = ajuster({ cp: def.cp, alt: def.alt, annee: def.annee, sh: def.sh, niveaux: def.niveaux, hsp: def.hsp }, etat);
+  const out = ajuster({ cp: def.cp, alt: def.alt, annee: def.annee, sh: def.sh, niveaux: def.niveaux, hsp: def.hsp, mode: def.mode }, etat);
+  if (!['simple', 'avance'].includes(out.mode)) out.mode = 'avance'; // sauvegardes antérieures au mode simple : mode avancé
   const liste = (cle) => etat[cle].map((it) => ajuster(def[cle][0], it));
   out.murs = liste('murs');
   out.pbs = liste('pbs');
@@ -76,6 +78,13 @@ function normaliser(etat) {
   out.ch = liste('ch');
   out.vent = ajuster(def.vent, etat.vent);
   out.ecs = ajuster(def.ecs, etat.ecs);
+  out.simple = ajuster(def.simple, etat.simple);
+  const dans = (liste, v, repli) => (liste.some(([k]) => String(k) === String(v)) ? v : repli);
+  const ds = def.simple;
+  Object.assign(out.simple, {
+    isoMurs: dans(ISO_MURS, out.simple.isoMurs, ds.isoMurs), isoToiture: dans(ISO_TOITURE, out.simple.isoToiture, ds.isoToiture), isoPlancher: dans(ISO_PLANCHER, out.simple.isoPlancher, ds.isoPlancher),
+    comble: dans(COMBLES, out.simple.comble, ds.comble), vitrage: dans(VITRAGES, out.simple.vitrage, ds.vitrage), ventilation: dans(VENTILATIONS, out.simple.ventilation, ds.ventilation)
+  });
   // valeurs énumérées et références entre éléments
   for (const m of out.murs) {
     if (!ORIENTATIONS.includes(m.orientation)) m.orientation = def.murs[0].orientation;
@@ -87,7 +96,7 @@ function normaliser(etat) {
   for (const x of [...out.baies, ...out.portes]) if (!(+x.mur >= 0 && +x.mur < out.murs.length)) x.mur = 0;
   for (const c of out.ch) if (!FAM.some((f) => f.k === c.fam)) Object.assign(c, { fam: def.ch[0].fam, modele: def.ch[0].modele });
   if (!ECS_FAM.some((f) => f.k === out.ecs.fam)) Object.assign(out.ecs, { fam: def.ecs.fam, modele: def.ecs.modele });
-  return out;
+  return out.mode === 'simple' ? applySimple(out) : out; // en mode simple le détail est toujours regénéré : cohérence garantie
 }
 
 /** Enregistre dans un stockage de type localStorage. @returns {boolean} false si le stockage est indisponible. */

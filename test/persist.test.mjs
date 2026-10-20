@@ -1,7 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { serialize, parseState, saveToStorage, loadFromStorage, exportFileName, STORAGE_KEY, APP_ID, FORMAT_VERSION, MAX_TEXTE } from '../src/persist.mjs';
-import { SAMPLE, toEngine, validate } from '../src/form.mjs';
+import { SAMPLE, defaultState, toEngine, validate } from '../src/form.mjs';
+import { applySimple } from '../src/simple.mjs';
 import { compute } from '../src/compute.mjs';
 
 const memoire = () => {
@@ -156,4 +157,44 @@ test('localStorage : relit l’ancien format {v:1,s} écrit par les versions pr�
 test('exportFileName : dpe-maison-AAAA-MM-JJ.json', () => {
   assert.equal(exportFileName(new Date('2026-03-05T23:00:00Z')), 'dpe-maison-2026-03-05.json');
   assert.match(exportFileName(), /^dpe-maison-\d{4}-\d{2}-\d{2}\.json$/);
+});
+
+// ---------- mode simple (T-0008)
+test('import : sauvegarde antérieure au mode simple (sans mode) -> mode avancé, détail intact', () => {
+  const s = SAMPLE();
+  delete s.mode;
+  delete s.simple;
+  const r = parseState(exporte(s));
+  assert.equal(r.mode, 'avance');
+  assert.deepEqual(r.murs, SAMPLE().murs);
+  assert.deepEqual(r.simple, SAMPLE().simple);
+});
+test('aller-retour en mode simple : état identique et détail cohérent', () => {
+  const s = defaultState();
+  s.simple.isoMurs = 'plus10';
+  s.simple.fenetres.sud = 6;
+  const r = parseState(exporte(applySimple(s)));
+  assert.equal(r.mode, 'simple');
+  assert.deepEqual(r, applySimple(s));
+});
+test('import en mode simple : un détail falsifié est regénéré depuis les réponses simples', () => {
+  const s = defaultState();
+  s.murs[0].nom = 'Falsifié';
+  s.murs[0].longueur = 999;
+  s.baies = [];
+  const r = parseState(exporte(s));
+  assert.equal(r.murs[0].nom, 'Façade sud');
+  assert.ok(r.murs[0].longueur < 20);
+  assert.equal(r.baies.length, 4);
+});
+test('import : mode inconnu -> avancé ; codes simples invalides -> valeurs par défaut', () => {
+  const s = SAMPLE();
+  s.mode = 'expert';
+  s.simple.isoMurs = 'magie';
+  s.simple.comble = 'cave';
+  s.simple.vitrage = 9;
+  s.simple.ventilation = 'ventilo';
+  const r = parseState(exporte(s));
+  assert.equal(r.mode, 'avance');
+  assert.deepEqual(r.simple, SAMPLE().simple);
 });

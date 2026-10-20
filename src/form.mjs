@@ -1,6 +1,7 @@
 // Logique du formulaire (sans DOM) : catalogues de générateurs, état par défaut, conversion état formulaire -> état moteur, validation.
 // Extrait de app/app.html (T-0015) pour être testable ; l'interface n'en garde que le rendu et les événements.
 import { zoneFromCode } from './zones.mjs';
+import { DEFAULT_SIMPLE, applySimple, validateSimple } from './simple.mjs';
 
 /* familles de générateurs de chauffage : ids du moteur, énergie, type d'émetteurs, correspondance ECS */
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
@@ -64,8 +65,11 @@ export const SAMPLE=()=>({
   portes:[{nom:'Porte d’entrée',mur:1,surface:2,nombre:1,type:1,pose:2,joints:'oui'}],
   vent:{type:1,traversant:true},
   ch:[{fam:'gaz',modele:88,surface:'',emIdx:0,haute:false,reg:true,interm:3,per:3,puissance:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:true}],
-  ecs:{fam:'ballon',modele:69,volume:200,pieces:false,hors:false}
+  ecs:{fam:'ballon',modele:69,volume:200,pieces:false,hors:false},
+  mode:'avance',simple:DEFAULT_SIMPLE()
 });
+/** État du premier chargement et de la réinitialisation : maison d'exemple en mode simple. */
+export const defaultState=()=>applySimple({...SAMPLE(),mode:'simple'});
 
 /* ---------- conversion vers le moteur ---------- */
 export const lncCfg=iso=>iso&&iso.mode!=='aucune'?'4':'2';
@@ -114,6 +118,7 @@ export function validate(S){
   if(!zoneFromCode(S.cp))return 'Code postal inconnu : vérifiez qu’il comporte 5 chiffres.';
   if(!(+S.sh>0))return 'Indiquez la surface habitable.';
   if(!(+S.annee>1000))return 'Indiquez l’année de construction.';
+  if(S.mode==='simple'){const e=validateSimple(S);if(e)return e}
   if(!S.murs.length||!S.pbs.length||!S.phs.length)return 'Il faut au moins un mur, un plancher bas et une toiture.';
   for(const m of S.murs)if(!(+m.longueur>0)||!(+m.hauteur>0))return `Le mur « ${m.nom} » n’a pas de dimensions.`;
   for(const p of S.pbs)if(!(+p.surface>0))return `Le plancher « ${p.nom} » n’a pas de surface.`;

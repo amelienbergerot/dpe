@@ -1,0 +1,145 @@
+// T-0008 : bascule Simple / Avancé et formulaire simple dans l'interface (jsdom).
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { JSDOM } from 'jsdom';
+import { STORAGE_KEY } from '../src/persist.mjs';
+
+const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
+const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function ouvrir() {
+  const erreurs = [];
+  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; } });
+  dom.window.addEventListener('error', (e) => erreurs.push(e.message));
+  await attendre(500);
+  const d = dom.window.document;
+  const p = {
+    dom, d, erreurs,
+    ep: () => Number(/(\d+) kWh/.exec(d.querySelector('.final').textContent.replace(/\s+/g, ' '))?.[1]),
+    mode: () => (d.querySelector('[data-act="mode-simple"]').getAttribute('aria-pressed') === 'true' ? 'simple' : 'avance'),
+    stocke: () => JSON.parse(dom.window.localStorage.getItem(STORAGE_KEY)),
+    async saisir(id, valeur) {
+      const el = d.getElementById(id);
+      assert.ok(el, `champ ${id} introuvable`);
+      el.value = valeur;
+      el.dispatchEvent(new dom.window.Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+      el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+      await attendre(450);
+    },
+    async clic(sel) { d.querySelector(sel).click(); await attendre(450); }
+  };
+  return p;
+}
+
+test('premier chargement : mode simple avec les questions retenues', async () => {
+  const p = await ouvrir();
+  assert.equal(p.mode(), 'simple');
+  for (const id of ['f-cp', 'f-alt', 'f-annee', 'f-sh', 'f-niveaux', 'f-simple-isoMurs', 'f-simple-comble', 'f-simple-isoToiture', 'f-simple-vitrage', 'f-simple-ventilation',
+    'f-simple-fenetres-sud', 'f-simple-fenetres-nord', 'f-simple-fenetres-est', 'f-simple-fenetres-ouest', 'f-ch-0-fam', 'f-ch-0-modele']) {
+    assert.ok(p.d.getElementById(id), `question absente : ${id}`);
+  }
+  assert.equal(p.d.getElementById('f-murs-0-nom'), null, 'pas de détail des murs en mode simple');
+  assert.equal(p.ep(), 198);
+  assert.deepEqual(p.erreurs, []);
+  assert.equal(p.stocke().etat.mode, 'simple');
+});
+
+test('mode simple : l’isolation des murs fait varier le résultat dans le bon sens', async () => {
+  const p = await ouvrir();
+  const base = p.ep();
+  await p.saisir('f-simple-isoMurs', 'aucune');
+  const nonIsole = p.ep();
+  await p.saisir('f-simple-isoMurs', 'plus10');
+  const isole = p.ep();
+  assert.ok(nonIsole > base && base > isole, `${nonIsole} > ${base} > ${isole}`);
+});
+
+test('mode simple : nombre de fenêtres par façade et combles aménagés recalculent', async () => {
+  const p = await ouvrir();
+  const avant = p.ep();
+  await p.saisir('f-simple-fenetres-sud', '8');
+  assert.notEqual(p.ep(), avant);
+  const apresFen = p.ep();
+  await p.saisir('f-simple-comble', 'amenage');
+  assert.notEqual(p.ep(), apresFen);
+  assert.deepEqual(p.erreurs, []);
+});
+
+test('mode simple : nombre de fenêtres invalide -> message, pas de plantage', async () => {
+  const p = await ouvrir();
+  await p.saisir('f-simple-fenetres-nord', '99');
+  assert.match(p.d.getElementById('res').textContent, /nord/);
+  assert.deepEqual(p.erreurs, []);
+});
+
+test('bascule vers Avancé : détail visible, résultat inchangé, mode enregistré', async () => {
+  const p = await ouvrir();
+  const ep = p.ep();
+  await p.clic('[data-act="mode-avance"]');
+  assert.equal(p.mode(), 'avance');
+  assert.equal(p.d.getElementById('f-murs-0-nom').value, 'Façade sud');
+  assert.equal(p.ep(), ep, 'le détail dérivé donne exactement le même résultat');
+  assert.equal(p.stocke().etat.mode, 'avance');
+});
+
+test('mode avancé : les modifications détaillées sont conservées et recalculées', async () => {
+  const p = await ouvrir();
+  await p.clic('[data-act="mode-avance"]');
+  const ep = p.ep();
+  await p.saisir('f-murs-0-nom', 'Mur personnalisé');
+  await p.saisir('f-murs-0-longueur', '20');
+  assert.notEqual(p.ep(), ep);
+  assert.equal(p.stocke().etat.murs[0].nom, 'Mur personnalisé');
+});
+
+test('retour au mode simple : confirmation, annulable, puis détail remplacé par les réponses simples', async () => {
+  const p = await ouvrir();
+  await p.clic('[data-act="mode-avance"]');
+  await p.saisir('f-murs-0-nom', 'Mur personnalisé');
+  await p.clic('[data-act="mode-simple"]');
+  assert.ok(p.d.getElementById('tb-ask').classList.contains('on'), 'demande de confirmation');
+  assert.equal(p.mode(), 'avance');
+  p.d.getElementById('tb-no').click();
+  assert.equal(p.mode(), 'avance');
+  await p.clic('[data-act="mode-simple"]');
+  p.d.getElementById('tb-yes').click();
+  await attendre(450);
+  assert.equal(p.mode(), 'simple');
+  assert.equal(p.stocke().etat.murs[0].nom, 'Façade sud');
+  assert.equal(p.ep(), 198);
+});
+
+test('réinitialisation : retour au mode simple par défaut', async () => {
+  const p = await ouvrir();
+  await p.clic('[data-act="mode-avance"]');
+  p.d.getElementById('tb-reset').click();
+  p.d.getElementById('tb-yes').click();
+  await attendre(450);
+  assert.equal(p.mode(), 'simple');
+  assert.equal(p.ep(), 198);
+});
+
+test('mode simple : le changement de chauffage met à jour les modèles proposés', async () => {
+  const p = await ouvrir();
+  const ep = p.ep();
+  await p.saisir('f-ch-0-fam', 'joule');
+  assert.notEqual(p.ep(), ep);
+  assert.ok(p.d.querySelector('#f-ch-0-modele option[value="0"]'), 'liste des émetteurs électriques');
+  assert.equal(p.d.getElementById('f-ch-0-modele').options.length, 7);
+  assert.deepEqual(p.erreurs, []);
+});
+
+test('bloc « Préciser » : poêle d’appoint et isolation du plancher bas', async () => {
+  const p = await ouvrir();
+  assert.ok(p.d.getElementById('f-simple-isoPlancher'));
+  const ep = p.ep();
+  await p.saisir('f-simple-isoPlancher', 'aucune');
+  assert.notEqual(p.ep(), ep);
+  const c = p.d.getElementById('f-ch-0-appoint-on');
+  c.checked = true;
+  c.dispatchEvent(new p.dom.window.Event('change', { bubbles: true }));
+  await attendre(450);
+  assert.ok(p.d.getElementById('f-ch-0-appoint-gen'), 'appareil d’appoint proposé');
+  assert.deepEqual(p.erreurs, []);
+});

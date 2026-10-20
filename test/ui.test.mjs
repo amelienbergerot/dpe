@@ -21,7 +21,7 @@ test('ui : chargement sans erreur et résultat affiché pour l’exemple', () =>
   assert.deepEqual(erreurs, []);
   const t = texteFinal();
   assert.ok(t && /[A-G]/.test(t), `résultat final absent : ${t}`);
-  assert.ok(dom.window.document.querySelectorAll('#form input, #form select').length > 30, 'formulaire rendu');
+  assert.ok(dom.window.document.querySelectorAll('#form input, #form select').length > 15, 'formulaire rendu');
 });
 
 test('ui : le passage au tout électrique recalcule le résultat', async () => {
@@ -45,11 +45,11 @@ test('ui : surface habitable vide -> message d’erreur, pas de plantage', async
   assert.match(dom.window.document.getElementById('res').textContent, /surface habitable/i);
 });
 
-test('ui : résultat de l’exemple identique à la référence (141 kWh EP/m², 30 kg CO₂/m², étiquette C)', async () => {
+test('ui : résultat de l’exemple identique à la référence (mode simple par défaut : 198 kWh EP/m², 43 kg CO₂/m², étiquette D)', async () => {
   const d = new JSDOM(readFileSync('dist/estimateur-dpe.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; } });
   await attendre(600);
   const t = d.window.document.querySelector('.final').textContent.replace(/\s+/g, ' ');
-  assert.match(t, /^C /);
-  assert.match(t, /141 kWh/);
-  assert.match(t, /30 kg/);
+  assert.match(t, /^D /);
+  assert.match(t, /198 kWh/);
+  assert.match(t, /43 kg/);
 });

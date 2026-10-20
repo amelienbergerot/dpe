@@ -35,6 +35,11 @@ h3{font-size:1rem;font-weight:700}
 header .row{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
 .notice{background:var(--warn-bg);color:var(--warn-ink);border-radius:6px;padding:10px 14px;font-size:.88rem}
 .notice b{font-weight:600}
+.modebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.modebar .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.modebar .seg button{font:inherit;font-size:.9rem;font-weight:500;border:0;background:var(--surface);color:var(--ink);padding:7px 16px;min-height:36px;cursor:pointer}
+.modebar .seg button[aria-pressed=true]{background:var(--accent);color:var(--accent-ink)}
+.modebar small{color:var(--muted);flex:1 1 240px}
 .toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
 .toolbar .tb-t{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
 .toolbar .tb-msg{font-size:.86rem;color:var(--muted);flex:1 1 220px}
@@ -223,13 +228,14 @@ const PORTE=[[1,'Bois, pleine'],[2,'Bois, vitrage < 30 %'],[3,'Bois, vitrage 30-
 const VENT=opts('type_ventilation',[1,2,25,3,4,5,6,7,8,9,13,14,15,19,20,26,27,28,34]);
 
 /* catalogues de générateurs, état par défaut, conversion et validation : voir src/form.mjs (global Open3CL) */
-const {FAM,JOULE,EAU_EM,ECS_FAM,APPOINT_IDS,famCh,famEcs,ecsIdFor,SAMPLE,mkMur}=Open3CL;
+const {FAM,JOULE,EAU_EM,ECS_FAM,APPOINT_IDS,famCh,famEcs,ecsIdFor,SAMPLE,mkMur,defaultState}=Open3CL;
+const {ISO_MURS,ISO_TOITURE,ISO_PLANCHER,COMBLES,VITRAGES,VENTILATIONS,FACADES}=Open3CL;
 const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum de température'],[2,'Programmateur central sans minimum de température'],[4,'Programmation par pièce'],[5,'Programmation par pièce avec détection de présence']];
 const PER_EM=[[3,'Après 2000'],[2,'1981 à 2000'],[1,'Avant 1981']];
 
 /* ---------- état ---------- */
 let ls=null;try{ls=window.localStorage}catch(e){}
-let S=(ls&&Open3CL.loadFromStorage(ls))||SAMPLE();
+let S=(ls&&Open3CL.loadFromStorage(ls))||defaultState();
 
 /* ---------- helpers de rendu ---------- */
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -402,9 +408,57 @@ function secEcs(){
   </div>`:'';
   return `<details class="sec"><summary><h2>Eau chaude sanitaire</h2><span class="sum">${sep?esc(ef.nom):'avec le chauffage'}</span></summary><div class="body">${body}${sepHtml}</div></details>`;
 }
+function secMode(){
+  const simple=S.mode==='simple';
+  return `<div class="modebar" role="group" aria-label="Niveau de détail"><div class="seg">${btn('mode-simple','Simple','', `aria-pressed="${simple}"`)}${btn('mode-avance','Avancé','', `aria-pressed="${!simple}"`)}</div>
+    <small>${simple?'Quelques questions : la maison est reconstituée avec des hypothèses courantes (4 façades, plancher sur terre-plein).':'Tous les détails : murs, planchers, fenêtres, portes, émetteurs… Partez de la maison reconstituée en mode simple, puis affinez.'}</small></div>`;
+}
+function secSimple(){
+  const z=Open3CL.zoneFromCode(S.cp);const zl=z?Open3CL.ZONE_LABEL[z]:null;
+  const f=famCh(S.ch[0].fam);
+  const modeles=f.em==='joule'?JOULE.map((j,k)=>[k,j.l]):f.ids.map(id=>[id,lab('type_generateur_ch',id)]);
+  const mixOk=ecsIdFor(f,S.ch[0].modele)!=null&&f.em!=='joule';
+  const sep=!(mixOk&&S.ch[0].ecsMixte);
+  const ef=famEcs(S.ecs.fam);
+  const sec=(titre,corps,ouvert)=>`<details class="sec"${ouvert===false?'':' open'}><summary><h2>${titre}</h2></summary><div class="body">${corps}</div></details>`;
+  const fen=FACADES.map(o=>F('Façade '+o,num(`simple.fenetres.${o}`,{step:1}))).join('');
+  return sec('Le logement',`<div class="grid">
+    ${F('Code postal',`<input id="f-cp" type="text" inputmode="numeric" maxlength="5" data-p="cp" data-t="s" data-r="1" value="${esc(S.cp)}">`,zl?`Zone climatique ${esc(zl)}`:'<span class="bad" style="color:var(--bad)">Code postal inconnu</span>')}
+    ${F('Altitude',sel('alt',[[1,'Moins de 400 m'],[2,'400 à 800 m'],[3,'Plus de 800 m']]))}
+    ${F('Année de construction',num('annee',{step:1}))}
+    ${F('Surface habitable (m²)',num('sh'))}
+    ${F('Niveaux chauffés',num('niveaux',{step:1,min:1}))}
+  </div>`)
+  +sec('Isolation',`<div class="grid">
+    ${F('Murs',sel('simple.isoMurs',ISO_MURS),null,'wide')}
+    ${F('Type de combles',sel('simple.comble',COMBLES),null,'wide')}
+    ${F('Isolation de la toiture / des combles',sel('simple.isoToiture',ISO_TOITURE),null,'wide')}
+  </div>`)
+  +sec('Fenêtres et ventilation',`<div class="grid">
+    ${F('Vitrage',sel('simple.vitrage',VITRAGES))}
+    ${F('Ventilation',sel('simple.ventilation',VENTILATIONS),null,'wide')}
+  </div><p class="help">Nombre de fenêtres par façade (fenêtres standard 1,2 m × 1,2 m ; portes-fenêtres comptées pour une fenêtre).</p><div class="grid">${fen}</div>`)
+  +sec('Chauffage et eau chaude',`<div class="grid">
+    ${F('Chauffage principal',sel('ch.0.fam',FAM.map(x=>[x.k,x.nom]),{t:'s',r:1}),null,'wide')}
+    ${F(f.em==='joule'?'Émetteurs':'Modèle et année d’installation',sel('ch.0.modele',modeles,{t:'i',r:1}),null,'wide')}
+  </div>
+  ${mixOk?chk('ch.0.ecsMixte','L’eau chaude est produite par le même appareil que le chauffage',{r:1}):''}
+  ${sep?`<div class="grid">
+    ${F('Production d’eau chaude',sel('ecs.fam',ECS_FAM.map(x=>[x.k,x.nom]),{t:'s',r:1}),null,'wide')}
+    ${F('Modèle ou année',sel('ecs.modele',ef.ids.map(id=>[id,lab('type_generateur_ecs',id)]),{t:'i'}),null,'wide')}
+  </div>`:''}`)
+  +`<details class="sec"><summary><h2>Préciser (facultatif)</h2></summary><div class="body"><div class="grid">
+    ${F('Isolation du plancher bas',sel('simple.isoPlancher',ISO_PLANCHER),null,'wide')}
+    ${f.em==='eau'?F('Émetteurs',sel('ch.0.emIdx',EAU_EM.map((e,k)=>[k,e.l]),{t:'i'}),null,'wide'):''}
+  </div>
+  ${chk('ch.0.appoint.on','Appoint bois (poêle, insert, foyer)',{r:1})}
+  ${S.ch[0].appoint.on?F('Appareil d’appoint',sel('ch.0.appoint.gen',APPOINT_IDS.map(id=>[id,lab('type_generateur_ch',id)]),{t:'i'}),null,'wide'):''}
+  ${sep?chk('ecs.pieces','Pièces d’eau éloignées du chauffe-eau (réseau long)'):''}
+  </div></details>`;
+}
 function renderForm(focusId){
   const open={};document.querySelectorAll('#form details.sec').forEach((d,i)=>open[i]=d.open);
-  document.getElementById('form').innerHTML=[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secVent(),secChauffage(),secEcs()].join('');
+  document.getElementById('form').innerHTML=secMode()+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secVent(),secChauffage(),secEcs()].join(''));
   if(Object.keys(open).length)document.querySelectorAll('#form details.sec').forEach((d,i)=>{if(i in open)d.open=open[i]});
   if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true})}
 }
@@ -509,11 +563,13 @@ function coerce(el){
 function onChange(ev){
   const el=ev.target;if(!el.dataset||!el.dataset.p)return;
   const p=el.dataset.p;set(S,p,coerce(el));
+  const simple=S.mode==='simple';
   /* effets de bord sur les listes dépendantes */
   const m=p.match(/^ch\.(\d+)\.fam$/);
   if(m){const c=S.ch[+m[1]],f=famCh(c.fam);c.modele=f.em==='joule'?0:f.ids[Math.min(f.ids.length-1,Math.floor(f.ids.length/2))];c.emIdx=0;c.interm=f.em==='eau'?3:1;c.ecsMixte=!!f.comb||f.k==='celec'}
   const m2=p.match(/^ecs\.fam$/);
   if(m2){const f=famEcs(S.ecs.fam);S.ecs.modele=f.ids[0];S.ecs.volume=f.vol}
+  if(simple)S=Open3CL.applySimple(S);
   if(p==='cp'||ev.target.dataset.r||m||m2){
     if(ev.type==='change'||el.tagName==='SELECT'||el.type==='checkbox'){renderForm(el.id);}
   }
@@ -524,6 +580,8 @@ form.addEventListener('change',e=>{onChange(e)});
 form.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,i=+b.dataset.i;
+  if(a==='mode-avance'&&S.mode!=='avance'){S.mode='avance';renderForm();schedule();return}
+  if(a==='mode-simple'&&S.mode!=='simple'){ask('Revenir au mode simple ? Les réglages détaillés (murs, planchers, fenêtres, portes, installations de chauffage supplémentaires) seront remplacés par vos réponses simples.',()=>{S=Open3CL.applySimple({...S,mode:'simple'});renderForm();recalc();tbMsg('Mode simple.')});return}
   const iso=()=>({mode:'construction',type:3,epaisseur:10,resistance:2,periode:3});
   if(a==='add-mur')S.murs.push(mkMur('Mur '+(S.murs.length+1),'sud',10,(+S.hsp||2.5)*(+S.niveaux||1)));
   if(a==='del-mur'){S.murs.splice(i,1);S.baies.forEach(x=>{x.mur=+x.mur===i?0:(+x.mur>i?x.mur-1:x.mur)});S.portes.forEach(x=>{x.mur=+x.mur===i?0:(+x.mur>i?x.mur-1:x.mur)})}
@@ -567,7 +625,7 @@ $('tb-file').addEventListener('change',e=>{
   };
   rd.readAsText(file);e.target.value='';
 });
-$('tb-reset').addEventListener('click',()=>ask('Réinitialiser tout le formulaire (retour à la maison d’exemple) ? La saisie actuelle sera perdue ; pensez à l’exporter avant.',()=>{setState(SAMPLE());tbMsg('Formulaire réinitialisé.')}));
+$('tb-reset').addEventListener('click',()=>ask('Réinitialiser tout le formulaire (retour à la maison d’exemple) ? La saisie actuelle sera perdue ; pensez à l’exporter avant.',()=>{setState(defaultState());tbMsg('Formulaire réinitialisé.')}));
 
 renderForm();recalc();
 try{document.getElementById('engver').textContent='méthode 3CL-DPE 2021 · moteur Open3CL '+Open3CL.getVersion()}catch(e){}
