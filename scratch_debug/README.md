@@ -1,0 +1,61 @@
+# scratch_debug
+
+Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs mesures. Ils ne font pas partie de l'application ni de `npm test`.
+
+- Lancer depuis la racine du dépôt : `node scratch_debug/<script>.mjs [arguments]` (les imports sont relatifs à ce dossier : `../src/…`).
+- Beaucoup lisent des fichiers non versionnés : fixtures Open3CL (`refs/open3cl-engine/test/fixtures`), échantillons ADEME (`refs/*.jsonl`, voir `validation/README.md`).
+- Un script qui ne sert plus se supprime : l'historique Git et le ticket qui le cite gardent la trace.
+- Les scripts cassés (imports introuvables) ont été retirés au ticket T-0051 ; `test/scratch_imports.test.mjs` vérifie que les imports relatifs de ce dossier résolvent.
+
+| Script | Rôle (première ligne de commentaire) | Tickets |
+|---|---|---|
+| `ablation_formulaire.mjs` | Quelle entrée « hors formulaire » coûte combien de précision ? (variante A moins une seule clé à la fois) | — |
+| `ademe_biais.mjs` | (sans commentaire) | — |
+| `ademe_comble.mjs` | Biais du mode simple selon le type de combles (perdus / aménagés). | T-0028 |
+| `ademe_ponts.mjs` | (sans commentaire) | T-0023 |
+| `ademe_ponts2.mjs` | (sans commentaire) | T-0023 |
+| `ademe_postes.mjs` | Écart par poste de déperdition entre notre mode simple et l'ADEME (médiane des rapports), global et par groupe. | T-0018 |
+| `altitude_zones.mjs` | Combinaisons zone climatique x classe d'altitude que le moteur sait calculer. | T-0021 |
+| `bisect_keys.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
+| `check_fixture.mjs` | Compare le moteur Open3CL avec la sortie d'un DPE ADEME réel (XML). | — |
+| `checkbox_effets.mjs` | T-0032 : effet de chaque case à cocher sur le calcul (EP kWh/m²/an), de part et d'autre. | T-0032 |
+| `checkbox_effets2.mjs` | (sans commentaire) | — |
+| `checkbox_effets3.mjs` | (sans commentaire) | — |
+| `cles_roundtrip.mjs` | états du formulaire variés | T-0044 |
+| `coherence_etiquettes.mjs` | T-0029 : l'étiquette affichée par l'interface (seuils fixes, comparaison <=) est-elle celle du moteur (seuils par surface et altitude, comparaison <)  | — |
+| `dpe_2187.mjs` | T-0020 : comparaison poste par poste du DPE d'origine et de notre calcul. | T-0020 |
+| `dump_deperd.mjs` | (sans commentaire) | — |
+| `dump_textes.mjs` | Texte visible de l'interface (mode simple puis avancé, avec fourchette et sections ouvertes) pour relecture des déclarations. | — |
+| `enums_ids.mjs` | (sans commentaire) | T-0056 |
+| `err_summary.mjs` | (sans commentaire) | — |
+| `exports_inutilises.mjs` | Exports de src/ référencés nulle part ailleurs (hors engine-entry.mjs, qui ré-exporte tout pour le navigateur) et jamais utilisés en interne. | T-0027 |
+| `fenetres_nord.mjs` | (sans commentaire) | — |
+| `fuzz_viz.mjs` | (sans commentaire) | — |
+| `iso_types.mjs` | (sans commentaire) | — |
+| `periodes.mjs` | (sans commentaire) | — |
+| `plancher_diff.mjs` | (sans commentaire) | — |
+| `plancher_incoh.mjs` | (sans commentaire) | — |
+| `plancher_incoh2.mjs` | (sans commentaire) | — |
+| `ponts_diag.mjs` | Diagnostic T-0017 : ponts thermiques du DPE d'origine vs ceux générés par le builder, par type de liaison. | T-0017 |
+| `ponts_rules.mjs` | T-0017 : quelles liaisons plancher/mur le DPE réel déclare-t-il, selon le type de plancher et d'isolation du mur ? | T-0017 |
+| `ponts_rules2.mjs` | T-0017 : probabilité qu'une liaison plancher/mur soit déclarée, selon la lourdeur du plancher et l'adjacence. | T-0017 |
+| `ratio_baies.mjs` | (sans commentaire) | — |
+| `sensibilite.mjs` | T-0008 : sensibilité de l'EP (kWh/m²/an) de la maison d'exemple à chaque champ du formulaire (un champ à la fois). | T-0008 |
+| `temps_compute.mjs` | (sans commentaire) | — |
+| `test_four.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
+| `xml_adjacences.mjs` | (sans commentaire) | — |
+| `xml_bois.mjs` | écart des maisons au bois vs autres (variante A de la baseline) | — |
+| `xml_bouilleur.mjs` | (sans commentaire) | — |
+| `xml_caracs.mjs` | (sans commentaire) | — |
+| `xml_cfgch.mjs` | (sans commentaire) | T-0026 |
+| `xml_clim.mjs` | (sans commentaire) | — |
+| `xml_ecs.mjs` | (sans commentaire) | — |
+| `xml_ets.mjs` | (sans commentaire) | — |
+| `xml_generiques.mjs` | (sans commentaire) | — |
+| `xml_masques.mjs` | (sans commentaire) | — |
+| `xml_pi.mjs` | T-0023 : liaisons plancher intermédiaire / mur (type 2) et refend / mur (type 4) selon le nombre de niveaux. | — |
+| `xml_pose_iso.mjs` | T-0023 : pose des fenêtres et valeur de k des liaisons menuiserie / mur selon l'isolation des murs, sur les DPE reproductibles. | — |
+| `xml_poses.mjs` | (sans commentaire) | — |
+| `xml_pv.mjs` | (sans commentaire) | T-0005 |
+| `xml_pv2.mjs` | même calcul directement sur la structure d'origine du XML (sans notre builder) | T-0005 |
+| `xml_usaisi.mjs` | (sans commentaire) | — |
