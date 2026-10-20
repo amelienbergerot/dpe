@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { JSDOM, attendre } from './ui_helpers.mjs';
 import { defaultState, toEngine } from '../src/form.mjs';
 import { compute } from '../src/compute.mjs';
 
@@ -20,7 +20,6 @@ test('moteur : hors volume chauffé prime sur réseau long ; réseau long seul d
 });
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 test('interface : définition du réseau long ; case grisée avec explication quand le ballon est hors volume', async () => {
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });

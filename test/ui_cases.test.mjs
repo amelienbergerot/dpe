@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { JSDOM, attendre } from './ui_helpers.mjs';
 import { SAMPLE, toEngine, validate } from '../src/form.mjs';
 import { compute } from '../src/compute.mjs';
 
@@ -32,7 +32,6 @@ test('case véranda : avec un mur rattaché le calcul change ; un mur « vérand
 change('chaudière ventouse (modèle ancien)', (S) => { S.ch[0].modele = 90; }, 'ch.0.ventouse');
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 test('interface : véranda sans mur rattaché -> avertissement ; émetteurs joule -> plus de case sans effet', async () => {
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   await attendre(500);

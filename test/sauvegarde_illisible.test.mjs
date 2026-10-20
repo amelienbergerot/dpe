@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { JSDOM, attendre } from './ui_helpers.mjs';
 import { SAMPLE } from '../src/form.mjs';
 import { serialize, lireStockage, conserverCopie, lireCopie, supprimerCopie, saveToStorage, STORAGE_KEY, STORAGE_KEY_COPIE } from '../src/persist.mjs';
 import { evaluerAvecCause, evaluer } from '../src/uncertainty.mjs';
@@ -59,7 +59,6 @@ test('fourchette : la cause d’un calcul impossible est conservée au lieu d’
 });
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 async function ouvrir(stockage) {
   const telechargements = [];
   const dom = new JSDOM(html, {

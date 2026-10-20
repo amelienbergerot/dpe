@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { JSDOM, attendre } from './ui_helpers.mjs';
 import { altitudesPossibles, ZONES_SANS_ALTITUDE_ELEVEE, ZONE_LABEL, zoneFromCode } from '../src/zones.mjs';
 import { defaultState, toEngine, validate } from '../src/form.mjs';
 import { compute } from '../src/compute.mjs';
@@ -52,7 +52,6 @@ test('import : altitude hors 1..3 ramenée à la valeur par défaut ; combinaiso
 
 // ---------- interface
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 async function ouvrir() {
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   await attendre(500);

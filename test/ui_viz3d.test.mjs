@@ -2,10 +2,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { JSDOM, attendre } from './ui_helpers.mjs';
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function ouvrir() {
   const appels = { fill: 0, stroke: 0, polygones: 0 };

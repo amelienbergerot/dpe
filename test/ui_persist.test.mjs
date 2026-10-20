@@ -2,12 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { JSDOM, attendre } from './ui_helpers.mjs';
 import { serialize, STORAGE_KEY } from '../src/persist.mjs';
 import { SAMPLE } from '../src/form.mjs';
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8'); // reconstruit par ui.test.mjs ou `node build_app.mjs`
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function ouvrir(stockage) {
   const erreurs = [];

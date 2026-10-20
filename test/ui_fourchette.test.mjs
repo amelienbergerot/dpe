@@ -2,12 +2,11 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { JSDOM, attendre, dormir } from './ui_helpers.mjs';
 import { STORAGE_KEY, serialize } from '../src/persist.mjs';
 import { defaultState } from '../src/form.mjs';
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 async function ouvrir(stockage) {
   const erreurs = [];
@@ -187,7 +186,7 @@ const saisirInvalide = (p) => saisirSh(p, '');
 test('saisie invalide pendant que la fourchette est programmée : annulée, pas de fourchette périmée à côté de « Calcul impossible » (audit R-10)', async () => {
   const p = await ouvrir(stockageSh());
   await saisirSh(p, '120'); // recalcul après 120 ms, qui programme la fourchette (démarre 250 ms plus tard)
-  await attendre(200);
+  await dormir(200);
   await saisirInvalide(p);
   await attendre(1500);
   assert.match(p.d.getElementById('res').textContent, /Calcul impossible/);
@@ -199,7 +198,7 @@ test('saisie invalide pendant que la fourchette est programmée : annulée, pas 
 test('saisie invalide pendant le calcul de la fourchette : annulée aussi', async () => {
   const p = await ouvrir(stockageSh());
   await saisirSh(p, '120');
-  await attendre(400); // le calcul par lots a commencé
+  await dormir(400); // le calcul par lots a commencé
   await saisirInvalide(p);
   await attendre(1500);
   assert.match(p.d.getElementById('res').textContent, /Calcul impossible/);

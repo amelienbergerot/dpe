@@ -2,12 +2,11 @@
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM, VirtualConsole } from 'jsdom';
+import { JSDOM, VirtualConsole, attendre } from './ui_helpers.mjs';
 
 const erreurs = [];
 let dom;
 const texteFinal = () => dom.window.document.querySelector('.final')?.textContent.replace(/\s+/g, ' ').trim();
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 before(async () => {
   const vc = new VirtualConsole();

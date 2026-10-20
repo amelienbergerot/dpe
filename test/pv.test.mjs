@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { JSDOM, attendre } from './ui_helpers.mjs';
 import { ProductionENR } from '@open3cl/engine/16.2_production_enr.js';
 import { buildDpe } from '../src/builder.mjs';
 import { defaultState, toEngine, validate, SAMPLE } from '../src/form.mjs';
@@ -113,7 +113,6 @@ test('persistance : aller-retour et valeurs invalides ramenées au défaut', () 
 
 // ---------- interface
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 async function ouvrir() {
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   await attendre(500);

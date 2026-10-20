@@ -1,6 +1,6 @@
 # T-0046 — Tests d'interface : attendre une condition plutôt qu'un délai fixe
 
-- **Statut :** TODO
+- **Statut :** DONE
 - **Priorité :** P2
 - **Origine :** audit technique du 2026-10-20 (`audit/RAPPORT.md`), recommandation R-11 (T-4 / OBS-018)
 - **Dépendances :** aucune
@@ -16,4 +16,6 @@
 - 2026-10-20 : ticket créé depuis l'audit.
 
 ## Décisions / tests / problèmes
-(à compléter)
+- L'interface publie `<html data-occupe="0|1">` (recalcul programmé ou fourchette en cours). `test/ui_helpers.mjs` : `JSDOM` (se déclare), `attendre()` (attend que toutes les pages ouvertes soient au repos, borne de 15 s avec erreur explicite), `dormir(ms)` pour les tests qui visent un instant précis (annulation de la fourchette).
+- 22 fichiers de test migrés (86 appels `attendre(n)`) ; plus aucun délai fixe hors `dormir` explicite.
+- Stabilité sous charge (question Q6) : trois exécutions simultanées des 71 tests d'interface, toutes vertes. Durée de `npm test` : 47 s -> 21 s.

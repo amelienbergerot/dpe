@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { JSDOM, attendre } from './ui_helpers.mjs';
 import { defaultState, toEngine, validate } from '../src/form.mjs';
 import { compute, seuilsClasses } from '../src/compute.mjs';
 import { applySimple } from '../src/simple.mjs';
@@ -42,7 +42,6 @@ test('classes affichées = classes du moteur sur 120 logements (surfaces, altitu
 });
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 async function ouvrir() {
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   await attendre(500);

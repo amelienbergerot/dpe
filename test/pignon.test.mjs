@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { JSDOM } from 'jsdom';
+import { JSDOM, attendre } from './ui_helpers.mjs';
 import { hauteurMur, mkMur, toEngine, validate, SAMPLE, defaultState } from '../src/form.mjs';
 import { buildDpe } from '../src/builder.mjs';
 import { compute } from '../src/compute.mjs';
@@ -60,7 +60,6 @@ test('mode simple : murs générés sans faîtage', () => {
 });
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
-const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 test('interface (mode avancé) : champ de hauteur au faîtage et surface brute affichée', async () => {
   const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
   await attendre(500);

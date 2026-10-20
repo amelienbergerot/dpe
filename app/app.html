@@ -631,6 +631,9 @@ function elaguerIncertitudes(prefixes){
 const rangeLabel=p=>{const el=document.getElementById(idof(p));const sp=el&&el.closest('label.f')&&el.closest('label.f').querySelector(':scope>span');
   return sp?sp.firstChild.textContent.trim():p};
 let rangeRun=0,rangeTimer=null;
+// état d'occupation publié sur <html data-occupe> (1 = recalcul programmé ou fourchette en cours) : sert aux tests, qui attendent le repos plutôt qu'un délai fixe
+const occupe={};
+const busy=(k,v)=>{occupe[k]=v;document.documentElement.dataset.occupe=Object.values(occupe).some(Boolean)?'1':'0'};
 function renderRange(f){
   const box=document.getElementById('rng');
   if(!f||!f.resume){box.hidden=true;box.innerHTML='';return}
@@ -807,18 +810,20 @@ function renderViz(st,dpe){
   box.hidden=false; vzListe(); vzPonts(); vzInfo(); vzDessine();
 }
 // annule la fourchette programmée ou en cours (saisie invalide, erreur de calcul) et efface son affichage
-function cancelRange(){clearTimeout(rangeTimer);rangeRun++;renderRange(null)}
+function cancelRange(){clearTimeout(rangeTimer);rangeRun++;busy('range',false);renderRange(null)}
 function launchRange(){
   clearTimeout(rangeTimer);
   const id=++rangeRun;
   const specs=specsActives(S.incertitudes);
-  if(!specs.length){renderRange(null);return}
+  if(!specs.length){busy('range',false);renderRange(null);return}
+  busy('range',true);
   const box=document.getElementById('rng');
   box.hidden=false;box.innerHTML='<h3>Fourchette</h3><div class="small-print" id="rng-prog">Calcul de '+Math.min(nbCombinaisons(specs),MAX_COMBINAISONS)+' combinaisons…</div>';
   rangeTimer=setTimeout(()=>{
     calculerFourchette(structuredClone(S),S.incertitudes,{date:Open3CL.dateLocale(),annule:()=>id!==rangeRun,onProgress:(fait,total)=>{const e=document.getElementById('rng-prog');if(e&&id===rangeRun)e.textContent='Calcul de la fourchette… '+Math.round(fait/total*100)+' %'}})
       .then(f=>{if(id===rangeRun)renderRange(f)})
-      .catch(e=>{if(id===rangeRun){box.hidden=false;box.innerHTML='<div class="err">Fourchette impossible : '+esc(e.message||String(e))+'</div>'}});
+      .catch(e=>{if(id===rangeRun){box.hidden=false;box.innerHTML='<div class="err">Fourchette impossible : '+esc(e.message||String(e))+'</div>'}})
+      .finally(()=>{if(id===rangeRun)busy('range',false)});
   },250);
 }
 document.getElementById('form').addEventListener('click',e=>{
@@ -917,6 +922,7 @@ function updateInfos(){
 }
 let timer=null;
 function recalc(){
+  busy('recalc',false);
   updateInfos();
   if(!ls||!Open3CL.saveToStorage(ls,S))tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
   const bad=validate();
@@ -924,7 +930,7 @@ function recalc(){
   try{const st=toEngine();const {result,messages,dpe}=Open3CL.compute(st,{date:Open3CL.dateLocale()});renderResult(result,messages);showPv(result);renderReg(result);renderViz(st,dpe);launchRange()}
   catch(e){renderError(e.message||String(e));cancelRange();renderReg(null);renderViz(null)}
 }
-const schedule=()=>{clearTimeout(timer);timer=setTimeout(recalc,120)};
+const schedule=()=>{clearTimeout(timer);busy('recalc',true);timer=setTimeout(recalc,120)};
 
 /* ---------- événements ---------- */
 const form=document.getElementById('form');
