@@ -7,7 +7,9 @@
     "test": "node --test test/*.test.mjs",
     "test:coverage": "node --test --experimental-test-coverage test/*.test.mjs",
     "validate": "node validation/run.mjs",
-    "validate:update": "node validation/run.mjs --update"
+    "validate:update": "node validation/run.mjs --update",
+    "pretest": "node build_app.mjs",
+    "pretest:coverage": "node build_app.mjs"
   },
   "keywords": [],
   "author": "",

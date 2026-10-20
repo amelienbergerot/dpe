@@ -35,6 +35,12 @@ h3{font-size:1rem;font-weight:700}
 header .row{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
 .notice{background:var(--warn-bg);color:var(--warn-ink);border-radius:6px;padding:10px 14px;font-size:.88rem}
 .notice b{font-weight:600}
+.toolbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:8px 12px}
+.toolbar .tb-t{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-right:4px}
+.toolbar .tb-msg{font-size:.86rem;color:var(--muted);flex:1 1 220px}
+.toolbar .tb-msg.bad{color:var(--bad)}
+.toolbar .tb-ask{display:none;flex:1 1 100%;align-items:center;flex-wrap:wrap;gap:8px;background:var(--warn-bg);color:var(--warn-ink);border-radius:5px;padding:8px 10px;font-size:.88rem}
+.toolbar .tb-ask.on{display:flex}
 .layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
 @media (max-width:959px){.layout{grid-template-columns:minmax(0,1fr)}}
 .form{display:flex;flex-direction:column;gap:12px;min-width:0}
@@ -125,6 +131,15 @@ footer a{color:var(--accent)}
   <p class="lead">Décrivez votre maison individuelle comme le ferait un diagnostiqueur. Le calcul réglementaire (arrêtés du 31 mars 2021 et du 13 août 2025) tourne dans votre navigateur et se met à jour à chaque modification.</p>
 </header>
 <div class="notice"><b>Estimation indicative, sans valeur légale.</b> Seul un DPE établi par un diagnostiqueur certifié, sur visite, est opposable pour une vente ou une location. Les valeurs ci-dessous sont un exemple de maison (Rennes, 1975) : remplacez-les par les vôtres.</div>
+<div class="toolbar" id="tb" role="group" aria-label="Sauvegarde de la saisie">
+  <span class="tb-t">Ma saisie</span>
+  <button type="button" class="btn small" id="tb-export">Exporter (.json)</button>
+  <button type="button" class="btn small" id="tb-import">Importer…</button>
+  <input type="file" id="tb-file" accept=".json,application/json" hidden>
+  <button type="button" class="btn small del" id="tb-reset">Réinitialiser le formulaire</button>
+  <span class="tb-msg" id="tb-msg" role="status">Votre saisie est enregistrée automatiquement dans ce navigateur.</span>
+  <div class="tb-ask" id="tb-ask"><span id="tb-ask-t"></span><button type="button" class="btn small primary" id="tb-yes">Confirmer</button><button type="button" class="btn small" id="tb-no">Annuler</button></div>
+</div>
 
 <div class="layout">
   <form class="form" id="form" autocomplete="off" onsubmit="return false"></form>
@@ -179,7 +194,6 @@ footer a{color:var(--accent)}
 (function(){
 'use strict';
 const E=Open3CL.enums;
-const LS_KEY='dpe-maison-v1';
 
 /* ---------- libellés et catalogues ---------- */
 const cap=s=>s? s.charAt(0).toUpperCase()+s.slice(1):s;
@@ -214,8 +228,8 @@ const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum 
 const PER_EM=[[3,'Après 2000'],[2,'1981 à 2000'],[1,'Avant 1981']];
 
 /* ---------- état ---------- */
-let S=SAMPLE();
-try{const raw=localStorage.getItem(LS_KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1&&o.s&&o.s.murs)S=o.s}}catch(e){}
+let ls=null;try{ls=window.localStorage}catch(e){}
+let S=(ls&&Open3CL.loadFromStorage(ls))||SAMPLE();
 
 /* ---------- helpers de rendu ---------- */
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -474,7 +488,7 @@ function updateInfos(){
 let timer=null;
 function recalc(){
   updateInfos();
-  try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,s:S}))}catch(e){}
+  if(!ls||!Open3CL.saveToStorage(ls,S))tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
   const bad=validate();
   if(bad){renderError(bad);return}
   try{const {result,messages}=Open3CL.compute(toEngine());renderResult(result,messages)}
@@ -525,6 +539,35 @@ form.addEventListener('click',e=>{
   if(a==='del-ch')S.ch.splice(i,1);
   renderForm();schedule();
 });
+
+/* ---------- sauvegarde : export / import JSON, réinitialisation ---------- */
+const $=id=>document.getElementById(id);
+function tbMsg(t,bad){const el=$('tb-msg');el.textContent=t;el.classList.toggle('bad',!!bad)}
+let onYes=null;
+function ask(text,yes){$('tb-ask-t').textContent=text;onYes=yes;$('tb-ask').classList.add('on');$('tb-yes').focus()}
+function closeAsk(){onYes=null;$('tb-ask').classList.remove('on')}
+function setState(n){S=n;renderForm();recalc()}
+$('tb-yes').addEventListener('click',()=>{const y=onYes;closeAsk();if(y)y()});
+$('tb-no').addEventListener('click',()=>{closeAsk();tbMsg('Action annulée.')});
+$('tb-export').addEventListener('click',()=>{
+  try{
+    const url=URL.createObjectURL(new Blob([Open3CL.serialize(S)],{type:'application/json'}));
+    const a=document.createElement('a');a.href=url;a.download=Open3CL.exportFileName();document.body.appendChild(a);a.click();a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1000);tbMsg('Saisie exportée : '+a.download+'.');
+  }catch(e){tbMsg('Export impossible : '+(e.message||e),true)}
+});
+$('tb-import').addEventListener('click',()=>$('tb-file').click());
+$('tb-file').addEventListener('change',e=>{
+  const file=e.target.files&&e.target.files[0];if(!file)return;
+  const rd=new FileReader();
+  rd.onerror=()=>tbMsg('Lecture du fichier impossible.',true);
+  rd.onload=()=>{
+    let n;try{n=Open3CL.parseState(String(rd.result))}catch(err){closeAsk();tbMsg('Import refusé : '+err.message,true);return}
+    ask('Remplacer la saisie actuelle par le contenu de « '+file.name+' » ?',()=>{setState(n);tbMsg('Saisie importée depuis '+file.name+'.')});
+  };
+  rd.readAsText(file);e.target.value='';
+});
+$('tb-reset').addEventListener('click',()=>ask('Réinitialiser tout le formulaire (retour à la maison d’exemple) ? La saisie actuelle sera perdue ; pensez à l’exporter avant.',()=>{setState(SAMPLE());tbMsg('Formulaire réinitialisé.')}));
 
 renderForm();recalc();
 try{document.getElementById('engver').textContent='méthode 3CL-DPE 2021 · moteur Open3CL '+Open3CL.getVersion()}catch(e){}

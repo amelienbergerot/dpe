@@ -1,0 +1,159 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { serialize, parseState, saveToStorage, loadFromStorage, exportFileName, STORAGE_KEY, APP_ID, FORMAT_VERSION, MAX_TEXTE } from '../src/persist.mjs';
+import { SAMPLE, toEngine, validate } from '../src/form.mjs';
+import { compute } from '../src/compute.mjs';
+
+const memoire = () => {
+  const m = new Map();
+  return { getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, v), _m: m };
+};
+const exporte = (etat) => serialize(etat, new Date('2026-10-20T10:00:00Z'));
+
+test('serialize : enveloppe versionnée et datée', () => {
+  const o = JSON.parse(exporte(SAMPLE()));
+  assert.equal(o.app, APP_ID);
+  assert.equal(o.version, FORMAT_VERSION);
+  assert.equal(o.date, '2026-10-20T10:00:00.000Z');
+  assert.deepEqual(o.etat, SAMPLE());
+});
+
+test('aller-retour : export puis import redonnent le même état et le même calcul', () => {
+  const s = SAMPLE();
+  s.sh = 123;
+  s.murs[0].iso = { mode: 'resistance', type: 4, resistance: 3.2, epaisseur: 6, periode: 3 };
+  s.ch[0].fam = 'pacae';
+  s.ch[0].modele = 7;
+  const r = parseState(exporte(s));
+  assert.deepEqual(r, s);
+  assert.equal(validate(r), null);
+  assert.deepEqual(compute(toEngine(r)).result, compute(toEngine(s)).result);
+});
+
+test('aller-retour avec plusieurs éléments de chaque liste', () => {
+  const s = SAMPLE();
+  s.murs.push({ ...structuredClone(s.murs[0]), nom: 'Mur 5' });
+  s.pbs.push({ ...structuredClone(s.pbs[0]), nom: 'Garage' });
+  s.ch.push({ ...structuredClone(s.ch[0]), fam: 'joule', modele: 0 });
+  assert.deepEqual(parseState(exporte(s)), s);
+});
+
+test('import : ancien format du localStorage {v:1,s}', () => {
+  const s = SAMPLE();
+  assert.deepEqual(parseState(JSON.stringify({ v: 1, s })), s);
+});
+
+test('import : champs manquants complétés par les valeurs par défaut', () => {
+  const s = SAMPLE();
+  delete s.murs[0].iso;
+  delete s.hsp;
+  delete s.vent;
+  const r = parseState(exporte(s));
+  assert.deepEqual(r.murs[0].iso, SAMPLE().murs[0].iso);
+  assert.equal(r.hsp, SAMPLE().hsp);
+  assert.deepEqual(r.vent, SAMPLE().vent);
+});
+
+test('import : clés inconnues ou dangereuses supprimées', () => {
+  const s = SAMPLE();
+  s.murs[0].extra = '<img src=x onerror=alert(1)>';
+  s.pirate = { a: 1 };
+  const brut = exporte(s).replace('"cp"', '"__proto__": {"polluted": true}, "cp"');
+  const r = parseState(brut);
+  assert.equal('extra' in r.murs[0], false);
+  assert.equal('pirate' in r, false);
+  assert.equal(({}).polluted, undefined);
+  assert.equal(Object.hasOwn(r, 'polluted'), false);
+});
+
+test('import : types incohérents ramenés aux valeurs par défaut, nombres finis, chaînes tronquées', () => {
+  const s = SAMPLE();
+  s.murs[0].longueur = { x: 1 };
+  s.murs[0].nom = 'x'.repeat(5000);
+  s.sh = null;
+  s.annee = [1990];
+  s.baies[0].vir = 'oui';
+  const r = parseState(exporte(s));
+  assert.equal(r.murs[0].longueur, SAMPLE().murs[0].longueur);
+  assert.equal(r.murs[0].nom.length, 200);
+  assert.equal(r.sh, SAMPLE().sh);
+  assert.equal(r.annee, SAMPLE().annee);
+  assert.equal(r.baies[0].vir, SAMPLE().baies[0].vir);
+});
+
+test('import : valeurs énumérées et références invalides corrigées', () => {
+  const s = SAMPLE();
+  s.murs[0].orientation = 'zenith';
+  s.murs[0].iso.mode = 'magie';
+  s.murs[1].pb = 99;
+  s.baies[0].mur = 42;
+  s.portes[0].mur = -3;
+  s.ch[0].fam = 'fusion';
+  s.ecs.fam = 'reacteur';
+  const r = parseState(exporte(s));
+  assert.equal(r.murs[0].orientation, 'sud');
+  assert.equal(r.murs[0].iso.mode, SAMPLE().murs[0].iso.mode);
+  assert.equal(r.murs[1].pb, 0);
+  assert.equal(r.baies[0].mur, 0);
+  assert.equal(r.portes[0].mur, 0);
+  assert.equal(r.ch[0].fam, SAMPLE().ch[0].fam);
+  assert.equal(r.ecs.fam, SAMPLE().ecs.fam);
+  assert.equal(validate(r), null);
+  assert.ok(Number.isFinite(compute(toEngine(r)).result.energie.kwhEpM2));
+});
+
+test('import : erreurs explicites sur fichier invalide', () => {
+  const cas = [
+    ['', /vide/],
+    ['   ', /vide/],
+    ['{pas du json', /JSON valide/],
+    ['[1,2,3]', /pas une sauvegarde/],
+    ['"texte"', /pas une sauvegarde/],
+    ['{"app":"autre","version":1}', /pas une sauvegarde/],
+    [JSON.stringify({ app: APP_ID, version: 99, etat: SAMPLE() }), /plus récente/],
+    [JSON.stringify({ app: APP_ID, version: 'x', etat: SAMPLE() }), /Version/],
+    [JSON.stringify({ app: APP_ID, version: 1, etat: 5 }), /pas de saisie/],
+    [JSON.stringify({ app: APP_ID, version: 1, etat: { ...SAMPLE(), murs: [] } }), /entre 1 et 50/],
+    [JSON.stringify({ app: APP_ID, version: 1, etat: { ...SAMPLE(), ch: undefined } }), /« ch » manquant/],
+    [JSON.stringify({ app: APP_ID, version: 1, etat: { ...SAMPLE(), baies: new Array(101).fill({}) } }), /entre 0 et 100/]
+  ];
+  for (const [texte, motif] of cas) assert.throws(() => parseState(texte), motif, texte.slice(0, 40));
+});
+
+test('import : texte non chaîne ou trop volumineux refusé', () => {
+  assert.throws(() => parseState(undefined), /vide/);
+  assert.throws(() => parseState(null), /vide/);
+  assert.throws(() => parseState('x'.repeat(MAX_TEXTE + 1)), /volumineux/);
+});
+
+test('localStorage : enregistrement puis relecture', () => {
+  const st = memoire();
+  const s = SAMPLE();
+  s.sh = 77;
+  assert.equal(saveToStorage(st, s), true);
+  assert.ok(st._m.has(STORAGE_KEY));
+  assert.deepEqual(loadFromStorage(st), s);
+});
+
+test('localStorage : absent, corrompu ou indisponible -> null / false, jamais d’exception', () => {
+  assert.equal(loadFromStorage(memoire()), null);
+  const casse = memoire();
+  casse.setItem(STORAGE_KEY, '{oups');
+  assert.equal(loadFromStorage(casse), null);
+  const interdit = { getItem() { throw new Error('SecurityError'); }, setItem() { throw new Error('QuotaExceededError'); } };
+  assert.equal(loadFromStorage(interdit), null);
+  assert.equal(saveToStorage(interdit, SAMPLE()), false);
+});
+
+test('localStorage : relit l’ancien format {v:1,s} écrit par les versions précédentes', () => {
+  const st = memoire();
+  const s = SAMPLE();
+  s.annee = 1960;
+  st.setItem(STORAGE_KEY, JSON.stringify({ v: 1, s }));
+  assert.equal(loadFromStorage(st).annee, 1960);
+});
+
+test('exportFileName : dpe-maison-AAAA-MM-JJ.json', () => {
+  assert.equal(exportFileName(new Date('2026-03-05T23:00:00Z')), 'dpe-maison-2026-03-05.json');
+  assert.match(exportFileName(), /^dpe-maison-\d{4}-\d{2}-\d{2}\.json$/);
+});

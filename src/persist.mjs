@@ -1,0 +1,116 @@
+// Sauvegarde de la saisie : sérialisation JSON (export/import), lecture défensive d'un fichier non fiable, localStorage.
+// Sans DOM : le stockage est passé en paramètre pour pouvoir être testé.
+import { SAMPLE, FAM, ECS_FAM } from './form.mjs';
+
+export const STORAGE_KEY = 'dpe-maison-v1';
+export const APP_ID = 'estimateur-dpe-maison';
+export const FORMAT_VERSION = 1;
+export const MAX_TEXTE = 1_000_000;
+const MAX_CHAINE = 200;
+const LIMITES = { murs: [1, 50], pbs: [1, 20], phs: [1, 20], baies: [0, 100], portes: [0, 50], ch: [1, 10] };
+const ORIENTATIONS = ['sud', 'nord', 'est', 'ouest'];
+const MODES_ISO = ['aucune', 'epaisseur', 'resistance', 'periode', 'inconnue', 'construction'];
+
+const estObjet = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
+
+/** État du formulaire -> texte JSON (format d'export, versionné). */
+export function serialize(etat, date = new Date()) {
+  return JSON.stringify({ app: APP_ID, version: FORMAT_VERSION, date: date.toISOString(), etat }, null, 2);
+}
+
+/**
+ * Ajuste une valeur importée à la forme du modèle : seules les clés du modèle sont conservées,
+ * les types incompatibles retombent sur la valeur du modèle (un champ de formulaire peut être nombre ou chaîne).
+ */
+function ajuster(modele, valeur) {
+  if (estObjet(modele)) {
+    const src = estObjet(valeur) ? valeur : {};
+    return Object.fromEntries(Object.keys(modele).map((k) => [k, ajuster(modele[k], Object.hasOwn(src, k) ? src[k] : undefined)]));
+  }
+  if (typeof modele === 'boolean') return typeof valeur === 'boolean' ? valeur : modele;
+  if (typeof valeur === 'number' && Number.isFinite(valeur)) return valeur;
+  if (typeof valeur === 'string') return valeur.slice(0, MAX_CHAINE);
+  return modele;
+}
+
+/**
+ * Texte JSON (export ou ancien format localStorage `{v:1,s}`) -> état du formulaire normalisé.
+ * @throws {Error} message en français destiné à l'utilisateur ; l'état courant n'est jamais modifié.
+ */
+export function parseState(texte) {
+  if (typeof texte !== 'string' || !texte.trim()) throw new Error('Le fichier est vide.');
+  if (texte.length > MAX_TEXTE) throw new Error('Le fichier est trop volumineux pour être une sauvegarde de l’estimateur.');
+  let obj;
+  try {
+    obj = JSON.parse(texte);
+  } catch {
+    throw new Error('Le fichier n’est pas un JSON valide.');
+  }
+  let etat;
+  if (estObjet(obj) && obj.app === APP_ID) {
+    if (!Number.isInteger(obj.version) || obj.version < 1) throw new Error('Version de sauvegarde illisible.');
+    if (obj.version > FORMAT_VERSION) throw new Error(`Sauvegarde créée par une version plus récente de l’estimateur (format ${obj.version}).`);
+    etat = obj.etat;
+  } else if (estObjet(obj) && obj.v === 1 && estObjet(obj.s)) {
+    etat = obj.s; // ancien format du localStorage
+  } else {
+    throw new Error('Ce fichier n’est pas une sauvegarde de l’estimateur DPE.');
+  }
+  if (!estObjet(etat)) throw new Error('La sauvegarde ne contient pas de saisie.');
+  for (const [cle, [min, max]] of Object.entries(LIMITES)) {
+    if (!Array.isArray(etat[cle])) throw new Error(`Sauvegarde incomplète : « ${cle} » manquant.`);
+    if (etat[cle].length < min || etat[cle].length > max) throw new Error(`Sauvegarde invalide : « ${cle} » doit contenir entre ${min} et ${max} éléments.`);
+  }
+  return normaliser(etat);
+}
+
+function normaliser(etat) {
+  const def = SAMPLE();
+  const out = ajuster({ cp: def.cp, alt: def.alt, annee: def.annee, sh: def.sh, niveaux: def.niveaux, hsp: def.hsp }, etat);
+  const liste = (cle) => etat[cle].map((it) => ajuster(def[cle][0], it));
+  out.murs = liste('murs');
+  out.pbs = liste('pbs');
+  out.phs = liste('phs');
+  out.baies = liste('baies');
+  out.portes = liste('portes');
+  out.ch = liste('ch');
+  out.vent = ajuster(def.vent, etat.vent);
+  out.ecs = ajuster(def.ecs, etat.ecs);
+  // valeurs énumérées et références entre éléments
+  for (const m of out.murs) {
+    if (!ORIENTATIONS.includes(m.orientation)) m.orientation = def.murs[0].orientation;
+    if (!MODES_ISO.includes(m.iso.mode)) m.iso.mode = def.murs[0].iso.mode;
+    if (!(+m.pb >= 0 && +m.pb < out.pbs.length)) m.pb = 0;
+    if (!(+m.ph >= 0 && +m.ph < out.phs.length)) m.ph = 0;
+  }
+  for (const p of [...out.pbs, ...out.phs]) if (!MODES_ISO.includes(p.iso.mode)) p.iso.mode = 'construction';
+  for (const x of [...out.baies, ...out.portes]) if (!(+x.mur >= 0 && +x.mur < out.murs.length)) x.mur = 0;
+  for (const c of out.ch) if (!FAM.some((f) => f.k === c.fam)) Object.assign(c, { fam: def.ch[0].fam, modele: def.ch[0].modele });
+  if (!ECS_FAM.some((f) => f.k === out.ecs.fam)) Object.assign(out.ecs, { fam: def.ecs.fam, modele: def.ecs.modele });
+  return out;
+}
+
+/** Enregistre dans un stockage de type localStorage. @returns {boolean} false si le stockage est indisponible. */
+export function saveToStorage(storage, etat) {
+  try {
+    storage.setItem(STORAGE_KEY, serialize(etat));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+/** Relit la saisie enregistrée ; null si absente, illisible ou stockage indisponible. */
+export function loadFromStorage(storage) {
+  try {
+    const brut = storage.getItem(STORAGE_KEY);
+    return brut ? parseState(brut) : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Nom de fichier d'export : dpe-maison-AAAA-MM-JJ.json */
+export function exportFileName(date = new Date()) {
+  return `dpe-maison-${date.toISOString().slice(0, 10)}.json`;
+}

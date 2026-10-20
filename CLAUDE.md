@@ -7,7 +7,7 @@ Application web (fichier HTML unique) qui estime le DPE d'une maison individuell
     npm install
     node build_app.mjs            # -> dist/estimateur-dpe.html (bundle esbuild + app/app.html)
     node test_synth.mjs           # maison synthétique, calcul en Node
-    npm test                      # 174 tests (unitaires + UI jsdom) (node:test) sur src/ ; npm run test:coverage pour la couverture
+    npm test                      # 197 tests (unitaires + UI jsdom, node:test), reconstruit dist/ avant ; npm run test:coverage pour la couverture
 node package_deploy.mjs       # tests + build + archive de déploiement -> releases/estimateur-dpe-<version>-<date>.zip
 node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'import de playwright)
 
@@ -18,6 +18,7 @@ node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'i
 - `src/compute.mjs` : `compute(state)` (mode `set_bug_for_bug_compat`, inertie, appel `calcul_3cl`) et `summarize()`.
 - `src/engine-entry.mjs` : point d'entrée du bundle navigateur (global `Open3CL`).
 - `src/form.mjs` : logique du formulaire sans DOM (catalogues de générateurs `FAM`/`ECS_FAM`, état par défaut `SAMPLE`, conversion `toEngine(S)`, `validate(S)`), exposée à l'UI via le global `Open3CL`.
+- `src/persist.mjs` : sauvegarde de la saisie (localStorage, export/import JSON validé, version de format).
 - `app/app.html` : interface (rendu du formulaire, listes d'options, événements, panneau de résultats). Marqueur `/*__BUNDLE__*/` remplacé au build.
 - `roundtrip.mjs` (+ `roundtrip_lib.mjs`) : rejoue de vrais DPE ADEME (299 XML de test d'Open3CL) en les convertissant en état de formulaire.
   Fixtures : `git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine` ; `npm run validate` compare à `validation/baseline.json` (voir `validation/README.md`).

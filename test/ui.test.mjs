@@ -1,7 +1,6 @@
-// Test de fumée de l'interface dans jsdom : charge dist/estimateur-dpe.html reconstruit, vérifie le calcul de l'exemple et la réactivité.
+// Test de fumée de l'interface dans jsdom : charge dist/estimateur-dpe.html (reconstruit par `pretest`), vérifie le calcul de l'exemple et la réactivité.
 import { test, before } from 'node:test';
 import assert from 'node:assert/strict';
-import { execSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { JSDOM, VirtualConsole } from 'jsdom';
 
@@ -11,7 +10,6 @@ const texteFinal = () => dom.window.document.querySelector('.final')?.textConten
 const attendre = (ms) => new Promise((r) => setTimeout(r, ms));
 
 before(async () => {
-  execSync('node build_app.mjs', { stdio: 'ignore' });
   const vc = new VirtualConsole();
   vc.on('jsdomError', (e) => erreurs.push(e.message));
   vc.on('error', (e) => erreurs.push(String(e)));
