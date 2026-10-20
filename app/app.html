@@ -208,70 +208,12 @@ const GAZ=[[1,'Air'],[2,'Argon ou krypton'],[3,'Inconnu']];
 const PORTE=[[1,'Bois, pleine'],[2,'Bois, vitrage < 30 %'],[3,'Bois, vitrage 30-60 %'],[4,'Bois, double vitrage'],[5,'PVC, pleine'],[8,'PVC, double vitrage'],[9,'Métal, pleine'],[13,'Pleine isolée (toute menuiserie)'],[15,'Isolée avec double vitrage'],[14,'Précédée d’un sas'],[16,'Autre']];
 const VENT=opts('type_ventilation',[1,2,25,3,4,5,6,7,8,9,13,14,15,19,20,26,27,28,34]);
 
-/* familles de générateurs de chauffage : ids du moteur, énergie, type d'émetteurs, correspondance ECS */
-const gen=(a,b)=>range(a,b);
-const FAM=[
- {k:'gaz',nom:'Chaudière gaz naturel',e:2,em:'eau',ids:gen(85,97),off:-40,comb:true},
- {k:'fioul',nom:'Chaudière fioul',e:3,em:'eau',ids:gen(75,84),off:-40,comb:true},
- {k:'gpl',nom:'Chaudière propane / butane',e:9,em:'eau',ids:gen(127,139),off:-35,comb:true},
- {k:'buche',nom:'Chaudière bois bûches',e:4,em:'eau',ids:gen(55,61),off:-40,comb:true},
- {k:'granule',nom:'Chaudière bois granulés',e:5,em:'eau',ids:gen(69,74),off:-40,comb:true},
- {k:'plaq',nom:'Chaudière bois plaquettes',e:6,em:'eau',ids:gen(62,68),off:-40,comb:true},
- {k:'charbon',nom:'Chaudière charbon',e:11,em:'eau',ids:gen(120,126),off:-35,comb:true},
- {k:'celec',nom:'Chaudière électrique',e:1,em:'eau',ids:[106],ecs:{106:118}},
- {k:'pacae',nom:'Pompe à chaleur air/eau',e:1,em:'eau',ids:gen(4,7)},
- {k:'pacee',nom:'Pompe à chaleur eau/eau',e:1,em:'eau',ids:gen(8,11)},
- {k:'pacgeo',nom:'Pompe à chaleur géothermique',e:1,em:'eau',ids:gen(16,19)},
- {k:'pacaa',nom:'Pompe à chaleur air/air (split)',e:1,em:'aa',ids:gen(1,3)},
- {k:'joule',nom:'Chauffage électrique direct (effet Joule)',e:1,em:'joule'},
- {k:'poele',nom:'Poêle, insert ou foyer bois (chauffage principal)',e:4,em:'poele',ids:[...gen(20,43)]},
- {k:'poeleg',nom:'Poêle à granulés (chauffage principal)',e:5,em:'poele',ids:gen(44,46)},
- {k:'reseau',nom:'Réseau de chaleur',e:8,em:'eau',ids:[107,108],ecs:{107:72,108:73}}
-];
-const JOULE=[
- {l:'Convecteurs électriques',g:98,em:1},{l:'Panneaux rayonnants',g:99,em:2},{l:'Radiateurs électriques (NF, à inertie)',g:100,em:3},
- {l:'Autres émetteurs à effet Joule (anciens)',g:101,em:4},{l:'Plafond rayonnant électrique',g:102,em:6},{l:'Plancher rayonnant électrique',g:102,em:8},
- {l:'Radiateurs à accumulation',g:104,em:10}
-];
-const EAU_EM=[
- {l:'Radiateurs bitube avec robinets thermostatiques',b:39,h:38,reg:2},{l:'Radiateurs bitube sans robinets thermostatiques',b:35,h:34,reg:1},
- {l:'Radiateurs monotube avec robinets thermostatiques',b:31,h:30,reg:2},{l:'Radiateurs monotube sans robinets thermostatiques',b:27,h:26,reg:1},
- {l:'Plancher chauffant à eau',b:14,h:13,reg:2},{l:'Ventilo-convecteurs',b:49,h:48,reg:2}
-];
+/* catalogues de générateurs, état par défaut, conversion et validation : voir src/form.mjs (global Open3CL) */
+const {FAM,JOULE,EAU_EM,ECS_FAM,APPOINT_IDS,famCh,famEcs,ecsIdFor,SAMPLE,mkMur}=Open3CL;
 const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum de température'],[2,'Programmateur central sans minimum de température'],[4,'Programmation par pièce'],[5,'Programmation par pièce avec détection de présence']];
 const PER_EM=[[3,'Après 2000'],[2,'1981 à 2000'],[1,'Avant 1981']];
-const APPOINT_IDS=[22,26,30,34,38,42,21,25,29,33,37,41,23,27,31,35,39,43,20,24,28,32,36,40,44,45,46];
-const ECS_FAM=[
- {k:'ballon',nom:'Ballon électrique',e:1,ids:[69,70,71,68],stock:3,vol:200},
- {k:'instant',nom:'Chauffe-eau électrique instantané',e:1,ids:[117],stock:1,vol:0},
- {k:'cet',nom:'Chauffe-eau thermodynamique',e:1,ids:[6,5,4,9,8,7,3,2,1],stock:3,vol:200},
- {k:'pacds',nom:'PAC double service (chauffage + eau chaude)',e:1,ids:[12,11,10],stock:3,vol:200},
- {k:'gazi',nom:'Chauffe-eau gaz instantané',e:2,ids:gen(63,67),stock:1,vol:0},
- {k:'gaza',nom:'Chauffe-eau gaz à accumulation',e:2,ids:gen(58,62),stock:3,vol:150},
- {k:'gpli',nom:'Chauffe-eau propane / butane instantané',e:9,ids:gen(110,114),stock:1,vol:0},
- {k:'gpla',nom:'Chauffe-eau propane / butane à accumulation',e:9,ids:gen(105,109),stock:3,vol:150}
-];
-const famCh=k=>FAM.find(f=>f.k===k);
-const famEcs=k=>ECS_FAM.find(f=>f.k===k);
-const ecsIdFor=(f,id)=> f.ecs? f.ecs[id] : (f.off!=null? id+f.off : null);
 
 /* ---------- état ---------- */
-const mkMur=(nom,orientation,longueur,hauteur)=>({nom,orientation,longueur,hauteur,adjacence:1,materiau:12,epaisseur:20,doublage:3,iso:{mode:'epaisseur',type:3,epaisseur:6,resistance:2,periode:3},pb:0,ph:0});
-const SAMPLE=()=>({
-  cp:'35000',alt:1,annee:1975,sh:100,niveaux:2,hsp:2.5,
-  murs:[mkMur('Façade sud','sud',10,5),mkMur('Façade nord','nord',10,5),mkMur('Pignon est','est',5,5),mkMur('Pignon ouest','ouest',5,5)],
-  pbs:[{nom:'Dalle sur terre-plein',adj:5,surface:50,perimetre:30,type:9,iso:{mode:'construction',type:3,epaisseur:5,resistance:1.5,periode:3}}],
-  phs:[{nom:'Combles perdus',adj:11,surface:50,type:4,iso:{mode:'epaisseur',type:3,epaisseur:20,resistance:5,periode:3}}],
-  baies:[
-    {nom:'Fenêtres sud',mur:0,largeur:1.2,hauteur:1.2,nombre:4,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'},
-    {nom:'Fenêtres nord',mur:1,largeur:1,hauteur:1.2,nombre:2,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'},
-    {nom:'Fenêtre est',mur:2,largeur:0.8,hauteur:1.2,nombre:1,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'},
-    {nom:'Fenêtre ouest',mur:3,largeur:0.8,hauteur:1.2,nombre:1,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'}],
-  portes:[{nom:'Porte d’entrée',mur:1,surface:2,nombre:1,type:1,pose:2,joints:'oui'}],
-  vent:{type:1,traversant:true},
-  ch:[{fam:'gaz',modele:88,surface:'',emIdx:0,haute:false,reg:true,interm:3,per:3,puissance:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:true}],
-  ecs:{fam:'ballon',modele:69,volume:200,pieces:false,hors:false}
-});
 let S=SAMPLE();
 try{const raw=localStorage.getItem(LS_KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1&&o.s&&o.s.murs)S=o.s}}catch(e){}
 
@@ -454,46 +396,7 @@ function renderForm(focusId){
 }
 
 /* ---------- conversion vers le moteur ---------- */
-const lncCfg=iso=>iso&&iso.mode!=='aucune'?'4':'2';
-function isoOut(i){
-  switch(i.mode){
-    case 'aucune':return {methode:'aucune'};
-    case 'epaisseur':return {type:String(i.type),methode:'epaisseur',epaisseur:+i.epaisseur||0};
-    case 'resistance':return {type:String(i.type),methode:'resistance',resistance:+i.resistance||0};
-    case 'periode':return {type:String(i.type),methode:'periode',periode:String(i.periode)};
-    case 'inconnue':return {type:'9',methode:'inconnue'};
-    default:return {type:'1',methode:'construction'};
-  }
-}
-const jn=j=>j==='oui'?true:false;
-function toEngine(){
-  const st={codePostal:S.cp,altitude:String(S.alt),anneeConstruction:+S.annee,surfaceHabitable:+S.sh,niveaux:+S.niveaux||1,hsp:+S.hsp||2.5};
-  st.murs=S.murs.map(m=>({nom:m.nom,orientation:m.orientation,longueur:+m.longueur,hauteur:+m.hauteur,adjacence:String(m.adjacence),
-    cfgLnc:lncCfg(m.iso),materiau:String(m.materiau),epaisseur:+m.epaisseur||undefined,doublage:String(m.doublage),isolation:isoOut(m.iso),
-    plancherBas:Math.min(+m.pb||0,S.pbs.length-1),plancherHaut:Math.min(+m.ph||0,S.phs.length-1)}));
-  st.planchersBas=S.pbs.map(p=>({nom:p.nom,adjacence:String(p.adj),surface:+p.surface,perimetre:+p.perimetre||0,type:String(p.type),cfgLnc:lncCfg(p.iso),isolation:isoOut(p.iso)}));
-  st.planchersHauts=S.phs.map(p=>{const comble=[11,12,13].includes(+p.adj);
-    return {nom:p.nom,adjacence:String(p.adj),surface:+p.surface,surfaceAiu:+p.surface,surfaceAue:comble?+p.surface*1.15:+p.surface,type:String(p.type),cfgLnc:lncCfg(p.iso),isolation:isoOut(p.iso)}});
-  st.baies=S.baies.map(b=>({nom:b.nom,mur:+b.mur,orientation:S.murs[+b.mur]?.orientation||'sud',largeur:+b.largeur,hauteur:+b.hauteur,nombre:+b.nombre||1,
-    vitrage:String(b.vitrage),menuiserie:String(b.menuiserie),type:String(b.type),fermeture:String(b.fermeture),pose:String(b.pose),gaz:String(b.gaz),lame:+b.lame||16,vir:!!b.vir,joints:jn(b.joints)}));
-  st.portes=S.portes.map(p=>({nom:p.nom,mur:+p.mur,surface:+p.surface,nombre:+p.nombre||1,type:String(p.type),pose:String(p.pose),joints:jn(p.joints)}));
-  st.ventilation={type:String(S.vent.type),plusieursFacades:!!S.vent.traversant};
-  st.chauffages=S.ch.map((c,i)=>{const f=famCh(c.fam);
-    const o={surface:+c.surface||undefined,energie:f.e,intermittence:+c.interm||1,periodeEmetteur:+c.per||3,puissance:+c.puissance||undefined,ventouse:!!c.ventouse,horsVolumeChauffe:!!c.hors};
-    if(f.em==='joule'){const j=JOULE[+c.modele]||JOULE[0];o.generateur=j.g;o.emission=j.em;o.typeChauffage=1;o.temperature=1;o.regulation=c.reg===false?1:2}
-    else if(f.em==='eau'){const e=EAU_EM[+c.emIdx]||EAU_EM[0];o.generateur=+c.modele;o.emission=c.haute?e.h:e.b;o.typeChauffage=2;o.temperature=c.haute?4:3;o.regulation=e.reg}
-    else if(f.em==='aa'){o.generateur=+c.modele;o.emission=42;o.typeChauffage=1;o.temperature=1;o.regulation=2}
-    else {o.generateur=+c.modele;o.emission=21;o.typeChauffage=1;o.temperature=1;o.regulation=2}
-    const ecsId=ecsIdFor(f,+c.modele);
-    if(i===0&&f.em!=='joule'&&ecsId!=null&&c.ecsMixte){o.ecsMixte=true;o.generateurEcs=ecsId}
-    if(c.appoint.on){const g=+c.appoint.gen;o.appoint={generateur:g,energie:g>=44?5:4,emission:21,regulation:2}}
-    return o});
-  const c0=S.ch[0],f0=famCh(c0.fam);
-  const mixte=!!st.chauffages[0].ecsMixte;
-  const e=S.ecs, ef=famEcs(e.fam);
-  st.ecs=mixte?{}:{generateur:+e.modele,energie:ef.e,stockage:ef.stock,volume:ef.stock===3?(+e.volume||ef.vol):0,piecesNonContigues:!!e.pieces,horsVolumeChauffe:!!e.hors};
-  return st;
-}
+const toEngine=()=>Open3CL.toEngine(S);
 
 /* ---------- résultats ---------- */
 const LET='ABCDEFG';
@@ -562,17 +465,7 @@ function renderError(msg){
   document.getElementById('res').innerHTML=`<div class="err"><b>Calcul impossible.</b> ${esc(msg)}</div>`;
   document.getElementById('bar').innerHTML=`<span class="info bad">Calcul impossible : ${esc(msg)}</span>`;
 }
-function validate(){
-  if(!Open3CL.zoneFromCode(S.cp))return 'Code postal inconnu : vérifiez qu’il comporte 5 chiffres.';
-  if(!(+S.sh>0))return 'Indiquez la surface habitable.';
-  if(!(+S.annee>1000))return 'Indiquez l’année de construction.';
-  if(!S.murs.length||!S.pbs.length||!S.phs.length)return 'Il faut au moins un mur, un plancher bas et une toiture.';
-  for(const m of S.murs)if(!(+m.longueur>0)||!(+m.hauteur>0))return `Le mur « ${m.nom} » n’a pas de dimensions.`;
-  for(const p of S.pbs)if(!(+p.surface>0))return `Le plancher « ${p.nom} » n’a pas de surface.`;
-  for(const p of S.phs)if(!(+p.surface>0))return `La toiture « ${p.nom} » n’a pas de surface.`;
-  for(const b of S.baies)if(!(+b.largeur>0)||!(+b.hauteur>0))return `Les fenêtres « ${b.nom} » n’ont pas de dimensions.`;
-  return null;
-}
+const validate=()=>Open3CL.validate(S);
 function updateInfos(){
   S.murs.forEach((m,i)=>{const el=document.getElementById('wi-'+i);if(!el)return;const w=wallInfo(i);
     el.textContent=`Surface brute ${w.brut.toFixed(1)} m², ouvertures ${w.o.toFixed(1)} m², opaque ${w.opaque.toFixed(1)} m²`;

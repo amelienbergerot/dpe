@@ -4,7 +4,6 @@ Prochain identifiant libre : **T-0016**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
-| [T-0015](T-0015-logique-formulaire-testable.md) | TODO | P1 | Extraire la logique du formulaire dans src/ (testable) |
 | [T-0013](T-0013-validation-dpe-reels.md) | TODO | P1 | Validation sur DPE réels automatisée (baseline) |
 | [T-0002](T-0002-verif-familles-generateurs.md) | TODO | P1 | Vérifier FAM/ECS_FAM contre enums.js |
 | [T-0008](T-0008-mode-simple-avance.md) | TODO | P1 | Mode simple / avancé |
@@ -22,6 +21,7 @@ Prochain identifiant libre : **T-0016**
 (rien)
 
 ## Terminé
+- T-0015 — Logique du formulaire extraite dans `src/form.mjs` et testée (124 tests) — 2026-10-20
 - T-0014 — Script d'archive de déploiement (`node package_deploy.mjs`) — 2026-10-20
 - T-0012 — Tests unitaires de `src/` (68 tests, `npm test`) — 2026-10-20
 
