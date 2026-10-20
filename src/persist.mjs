@@ -1,6 +1,6 @@
 // Sauvegarde de la saisie : sérialisation JSON (export/import), lecture défensive d'un fichier non fiable, localStorage.
 // Sans DOM : le stockage est passé en paramètre pour pouvoir être testé.
-import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA, JOULE, FAM_RELEVE, CLIM_TYPES, VERANDA_ORIENTATIONS } from './form.mjs';
+import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA, JOULE, EAU_EM, APPOINT_IDS, FAM_RELEVE, CLIM_TYPES, VERANDA_ORIENTATIONS } from './form.mjs';
 import { dateLocale } from './horloge.mjs';
 import { cheminValide, lire } from './uncertainty.mjs';
 import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS, MITOYENNETES } from './simple.mjs';
@@ -14,6 +14,8 @@ const LIMITES = { murs: [1, 50], pbs: [1, 20], phs: [1, 20], baies: [0, 100], po
 const ORIENTATIONS = ['sud', 'nord', 'est', 'ouest'];
 const MODES_ISO = ['aucune', 'epaisseur', 'resistance', 'periode', 'inconnue', 'construction', 'u'];
 
+// un nombre importé plus grand que cela n'a aucun sens pour une saisie (surface, longueur, nombre…) : il est ramené à la valeur du modèle
+const MAX_NOMBRE = 1e6;
 const estObjet = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
 /** État du formulaire -> texte JSON (format d'export, versionné). */
@@ -31,7 +33,7 @@ function ajuster(modele, valeur) {
     return Object.fromEntries(Object.keys(modele).map((k) => [k, ajuster(modele[k], Object.hasOwn(src, k) ? src[k] : undefined)]));
   }
   if (typeof modele === 'boolean') return typeof valeur === 'boolean' ? valeur : modele;
-  if (typeof valeur === 'number' && Number.isFinite(valeur)) return valeur;
+  if (typeof valeur === 'number' && Number.isFinite(valeur) && Math.abs(valeur) <= MAX_NOMBRE) return valeur;
   if (typeof valeur === 'string') return valeur.slice(0, MAX_CHAINE);
   return modele;
 }
@@ -119,7 +121,18 @@ function normaliser(etat) {
     if (!FAM_RELEVE.includes(c.releve.fam) || !r?.ids.includes(Number(c.releve.modele))) Object.assign(c.releve, { fam: def.ch[0].releve.fam, modele: def.ch[0].releve.modele });
     if (!Number.isInteger(Number(c.sdb.modele)) || Number(c.sdb.modele) < 0 || Number(c.sdb.modele) >= JOULE.length) c.sdb.modele = def.ch[0].sdb.modele;
   }
+  const milieu = (f) => f.ids[Math.min(f.ids.length - 1, Math.floor(f.ids.length / 2))];
+  for (const c of out.ch) {
+    const f = FAM.find((x) => x.k === c.fam);
+    if (f.em === 'joule' ? !(Number.isInteger(Number(c.modele)) && c.modele >= 0 && c.modele < JOULE.length) : !f.ids.includes(Number(c.modele))) c.modele = f.em === 'joule' ? 0 : milieu(f);
+    if (f.em === 'eau' && !(Number.isInteger(Number(c.emIdx)) && c.emIdx >= 0 && c.emIdx < EAU_EM.length)) c.emIdx = 0;
+    if (!APPOINT_IDS.includes(Number(c.appoint.gen))) c.appoint.gen = def.ch[0].appoint.gen;
+  }
   if (!ECS_FAM.some((f) => f.k === out.ecs.fam)) Object.assign(out.ecs, { fam: def.ecs.fam, modele: def.ecs.modele });
+  for (const e of [out.ecs, ...out.ecsExtra]) {
+    const f = ECS_FAM.find((x) => x.k === e.fam);
+    if (!f.ids.includes(Number(e.modele))) e.modele = f.ids[0];
+  }
   const final = out.mode === 'simple' ? applySimple(out) : out;
   final.incertitudes = nettoyerIncertitudes(etat.incertitudes, final);
   return final; // en mode simple le détail est toujours regénéré : cohérence garantie

@@ -158,11 +158,47 @@ export function toEngine(S){
 }
 
 /* ---------- validation ---------- */
+/** Bornes de plausibilité des saisies : une valeur hors bornes est refusée avec un message, jamais calculée. */
+export const BORNES={surface:[5,5000],annee:[1000,2100],niveaux:[1,10],hsp:[1.5,6],longueurMur:[0,200],hauteurMur:[0,30],ouverture:[0,10],nombreBaies:[1,100],nombrePortes:[1,20],surfacePorte:[0.5,10],surfaceParoi:[0,5000]};
+function bornes(S){
+  const dans=(v,[min,max],strict)=>Number.isFinite(+v)&&(strict?+v>min:+v>=min)&&+v<=max;
+  const entier=(v,[min,max])=>Number.isInteger(+v)&&+v>=min&&+v<=max;
+  if(!dans(S.sh,BORNES.surface))return `La surface habitable doit être comprise entre ${BORNES.surface[0]} et 5 000 m².`;
+  if(!dans(S.annee,BORNES.annee))return `L’année de construction doit être comprise entre ${BORNES.annee[0]} et ${BORNES.annee[1]}.`;
+  if(!entier(S.niveaux,BORNES.niveaux))return 'Le nombre de niveaux chauffés doit être un entier entre 1 et 10.';
+  if(S.hsp!==''&&S.hsp!==undefined&&S.hsp!==null&&!dans(S.hsp,BORNES.hsp))return 'La hauteur sous plafond doit être comprise entre 1,5 et 6 m.';
+  for(const m of S.murs){
+    if(!dans(m.longueur,BORNES.longueurMur))return `Le mur « ${m.nom} » : la longueur doit être comprise entre 0 et 200 m.`;
+    if(!dans(m.hauteur,BORNES.hauteurMur))return `Le mur « ${m.nom} » : la hauteur doit être comprise entre 0 et 30 m.`;
+  }
+  for(const b of S.baies){
+    if(!entier(b.nombre,BORNES.nombreBaies))return `Les fenêtres « ${b.nom} » : le nombre doit être un entier entre 1 et 100.`;
+    if(!dans(b.largeur,BORNES.ouverture)||!dans(b.hauteur,BORNES.ouverture))return `Les fenêtres « ${b.nom} » : largeur et hauteur doivent être comprises entre 0 et 10 m.`;
+  }
+  for(const p of S.portes){
+    if(!entier(p.nombre,BORNES.nombrePortes))return `La porte « ${p.nom} » : le nombre doit être un entier entre 1 et 20.`;
+    if(!dans(p.surface,BORNES.surfacePorte))return `La porte « ${p.nom} » : la surface doit être comprise entre 0,5 et 10 m².`;
+  }
+  for(const [nom,liste] of [['plancher',S.pbs],['toiture',S.phs]])for(const x of liste)if(!dans(x.surface,BORNES.surfaceParoi))return `La ${nom} « ${x.nom} » : la surface doit être comprise entre 0 et 5 000 m².`;
+  for(const [i,c] of S.ch.entries()){
+    const f=famCh(c.fam);
+    if(!f)return `Chauffage ${i+1} : type de chauffage inconnu.`;
+    if(f.em==='joule'?!entier(c.modele,[0,JOULE.length-1]):!f.ids.includes(+c.modele))return `Chauffage ${i+1} : le modèle ne correspond pas au type de chauffage choisi.`;
+    if(f.em==='eau'&&!entier(c.emIdx,[0,EAU_EM.length-1]))return `Chauffage ${i+1} : type d’émetteurs inconnu.`;
+    if(c.appoint&&c.appoint.on&&!APPOINT_IDS.includes(+c.appoint.gen))return `Chauffage ${i+1} : appareil d’appoint inconnu.`;
+  }
+  for(const [lib,e] of [['Eau chaude',S.ecs],...(S.ecsExtra||[]).map((x,i)=>[`Eau chaude ${i+2}`,x])]){
+    const f=e&&famEcs(e.fam);
+    if(!f||!f.ids.includes(+e.modele))return `${lib} : le modèle ne correspond pas au type de production choisi.`;
+  }
+  return null;
+}
 export function validate(S){
   if(!zoneFromCode(S.cp))return 'Code postal inconnu : vérifiez qu’il comporte 5 chiffres.';
   if(!altitudesPossibles(zoneFromCode(S.cp)).includes(+S.alt))return `Au-dessus de 800 m, la méthode 3CL ne prévoit pas la zone climatique ${ZONE_LABEL[zoneFromCode(S.cp)]} (code postal ${S.cp}) : vérifiez l’altitude ou le code postal.`;
   if(!(+S.sh>0))return 'Indiquez la surface habitable.';
-  if(!(+S.annee>1000))return 'Indiquez l’année de construction.';
+  if(!(+S.annee>=1000))return 'Indiquez l’année de construction.';
+  const b=bornes(S);if(b)return b;
   if(S.mode==='simple'){const e=validateSimple(S);if(e)return e}
   if(S.refends!==''&&S.refends!==undefined&&S.refends!==null&&!(+S.refends>=0&&+S.refends<=500))return 'La longueur de refends doit être comprise entre 0 et 500 m.';
   if(S.ch.length>1){

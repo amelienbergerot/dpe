@@ -4,6 +4,7 @@
 
 const NORMALE = { sud: [0, -1, 0], nord: [0, 1, 0], est: [1, 0, 0], ouest: [-1, 0, 0] };
 const DIST_MUR = 3, DIST_OUVERTURE = 1.6, DIST_BAS = 3, DIST_HAUT = 2.5, DIST_TOIT = 5;
+const MAX_OUVERTURES = 60; // plafond de dessin par groupe : une saisie démesurée ne doit pas bloquer l'onglet
 const ALLEGE = 0.9, HAUTEUR_PORTE_MAX = 2.2, LARGEUR_PORTE = 0.9;
 
 const mul = (v, k) => v.map((x) => x * k);
@@ -71,7 +72,7 @@ export function construireMaison(st, dep) {
     const larg = b - a, hEtage = H / niveaux;
     const parRang = Math.max(1, Math.floor((larg - 0.2) / (lIt + 0.3)));
     const n = NORMALE[m.orientation];
-    for (let k = 0; k < nb; k++) {
+    for (let k = 0; k < Math.min(nb, MAX_OUVERTURES); k++) {
       const rang = Math.floor(k / parRang), col = k % parRang;
       const nbCol = Math.min(parRang, nb - rang * parRang);
       const x0 = a + (larg - nbCol * lIt - (nbCol - 1) * 0.3) / 2 + col * (lIt + 0.3);
