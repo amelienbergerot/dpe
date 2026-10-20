@@ -22,6 +22,7 @@ Prochain identifiant libre : **T-0016**
 (rien)
 
 ## Terminé
+- T-0014 — Script d'archive de déploiement (`node package_deploy.mjs`) — 2026-10-20
 - T-0012 — Tests unitaires de `src/` (68 tests, `npm test`) — 2026-10-20
 
 ## Pitch produit (2026-10-20)
