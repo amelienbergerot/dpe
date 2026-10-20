@@ -10,3 +10,4 @@ export { defaultState } from './form.mjs';
 export { applySimple, geometrie, ventilationId, validateSimple, DEFAULT_SIMPLE, FACADES, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS, MAX_FENETRES } from './simple.mjs';
 export { calculerFourchette, specsActives, valeursCandidates, nbCombinaisons, cheminValide, lire, MAX_COMBINAISONS } from './uncertainty.mjs';
 export { nettoyerIncertitudes } from './persist.mjs';
+export { JALONS, INTERDICTIONS_LOCATION, frise, echeancesLocation, locationInterdite, jalonA, statutJalon } from './reglementation.mjs';

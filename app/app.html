@@ -163,6 +163,7 @@ footer a{color:var(--accent)}
 
   <aside id="resultats" aria-live="polite">
     <div class="res" id="res"></div>
+    <div class="rng" id="reg" hidden></div>
     <div class="rng" id="rng" hidden></div>
     <p class="small-print">Chaque champ correspond à une donnée du formulaire officiel : le moteur retrouve lui-même les valeurs forfaitaires (U des parois, rendements, ponts thermiques) à partir de vos choix.</p>
   </aside>
@@ -526,6 +527,22 @@ function renderRange(f){
    +(infl?'<div><b>Ce qui pèse le plus</b></div><ul>'+infl+'</ul>':'')
    +'<div class="small-print">'+r.n+' combinaison'+(r.n>1?'s':'')+' calculée'+(r.n>1?'s':'')+(f.echantillonne?' (échantillon de '+f.combinaisons+')':'')+(r.ignores?' · '+r.ignores+' ignorée'+(r.ignores>1?'s':'')+' (non calculables)':'')+'. Le calcul a lui-même une marge d’environ ±5 à 10 % par rapport aux DPE réels.</div>';
 }
+function renderReg(r){
+  const box=document.getElementById('reg');
+  if(!r){box.hidden=true;box.innerHTML='';return}
+  const jour=new Date().toISOString().slice(0,10);
+  const fr=Open3CL.frise(r,jour), ech=Open3CL.echeancesLocation(r,jour);
+  const idx=l=>LET.indexOf(l);
+  const dateFr=d=>new Date(d+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  const lignes=fr.lignes.map(l=>'<tr><td>'+esc(l.libelle)+(l.statut==='en vigueur'?' <b>(en vigueur)</b>':l.statut==='à venir'?' <i>(à venir)</i>':'')+'</td><td>'+String(l.coefficient).replace('.',',')+'</td><td>'+fmt(l.ep)+'</td><td>'+chipHtml(idx(l.finale))+'</td></tr>').join('');
+  const loc=ech.map(e=>'<li>'+(e.passee?'Depuis le ':'À partir du ')+dateFr(e.debut)+' : classe '+e.classeInterdite+(e.classeInterdite==='G'?'':' ou pire')+' interdite à la location — votre logement serait '+chipHtml(idx(e.finale))+' (coefficient '+String(e.coefficient).replace('.',',')+') : <b>'+(e.interdite?'non louable':'louable')+'</b></li>').join('');
+  box.hidden=false;
+  box.innerHTML='<h3>Évolutions réglementaires</h3>'
+   +'<table><thead><tr><th>Période</th><th>Coef. électricité</th><th>kWh ep/m²/an</th><th>Étiquette</th></tr></thead><tbody>'+lignes+'</tbody></table>'
+   +(fr.inchange?'<div class="small-print">Votre logement consomme peu d’électricité : le changement de coefficient ne modifie pas son étiquette.</div>':'<div class="small-print">Le coefficient de conversion de l’électricité baisse : un logement chauffé à l’électricité gagne en énergie primaire. Étiquette = la moins bonne de l’énergie et du climat (les seuils des classes ne changent pas).</div>')
+   +'<div><b>Location (loi Climat et Résilience)</b></div><ul>'+loc+'</ul>'
+   +'<div class="small-print">Coefficient 1,9 : arrêté du 13 août 2025 ; 1,7 : arrêté du 19 août 2026 (JO du 26 août 2026). Un DPE déjà établi garde son étiquette jusqu’à sa fin de validité (10 ans). Un projet d’assouplissement des interdictions de location annoncé en 2026 n’est pas voté et n’est pas pris en compte. Estimation indicative, sans valeur légale.</div>';
+}
 function launchRange(){
   clearTimeout(rangeTimer);
   const id=++rangeRun;
@@ -646,9 +663,9 @@ function recalc(){
   updateInfos();
   if(!ls||!Open3CL.saveToStorage(ls,S))tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
   const bad=validate();
-  if(bad){renderError(bad);renderRange(null);return}
-  try{const {result,messages}=Open3CL.compute(toEngine());renderResult(result,messages);launchRange()}
-  catch(e){renderError(e.message||String(e))}
+  if(bad){renderError(bad);renderRange(null);renderReg(null);return}
+  try{const {result,messages}=Open3CL.compute(toEngine());renderResult(result,messages);renderReg(result);launchRange()}
+  catch(e){renderError(e.message||String(e));renderReg(null)}
 }
 const schedule=()=>{clearTimeout(timer);timer=setTimeout(recalc,120)};
 
