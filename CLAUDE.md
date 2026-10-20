@@ -7,7 +7,7 @@ Présentation et usage : `README.md`. Règles de travail (tickets, commits, test
 ## Démarrage (Node ≥ 22.2)
     npm install
     npm run build                 # -> dist/estimateur-dpe.html (bundle esbuild + app/app.html), dist/ n'est pas versionné
-    npm test                      # 398 tests (unitaires + UI jsdom, node:test) ; reconstruit dist/ avant ; npm run test:coverage pour la couverture
+    npm test                      # 412 tests (unitaires + UI jsdom, node:test) ; reconstruit dist/ avant ; npm run test:coverage pour la couverture
     npm run validate              # DPE réels : XML Open3CL (fixtures dans refs/) + mode simple sur l'open data ADEME ; npm run validate:update pour changer les baselines
     npm run deploy                # tests + build + archive releases/estimateur-dpe-<version>-<date>.zip
     git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine   # fixtures de validation (non versionnées)
@@ -31,10 +31,10 @@ Présentation et usage : `README.md`. Règles de travail (tickets, commits, test
 - `scratch_debug/` : scripts de diagnostic jetables (analyses citées dans les tickets).
 - `tickets/` : `BACKLOG.md` (index), un fichier par ticket (décisions, mesures, tests).
 
-## Résultats de validation (97 maisons reproductibles sur 130, XML Open3CL)
-EP à ±10 % : 91/97 ; même étiquette énergie 73/97, à une étiquette près 95/97 ; biais médian ≈ +0,4 %.
+## Résultats de validation (102 maisons reproductibles sur 130, XML Open3CL)
+EP à ±10 % : 93/102 ; même étiquette énergie 77/102, à une étiquette près 100/102 ; biais médian ≈ +0,4 %.
 Mode simple sur l'open data ADEME (641 maisons hors échantillon) : même étiquette 47 %, à une étiquette près 88 %, EP à ±20 % 57 %. Détails : `validation/README.md`.
-Exclus de la validation XML : générateurs génériques (20), vérandas (6), ECS en configuration complexe (6), chauffage complexe restant (7). Solaire thermique non géré (2 % des maisons).
+Exclus de la validation XML : générateurs génériques (20), ECS en configuration complexe (6), chauffage complexe restant (7). Solaire thermique non géré (2 % des maisons).
 
 ## Pièges connus
 - Moteur : `presence_joint` non défini = « sans joints » ; `tv_rendement_distribution_ch_id` requis pour émetteurs « sans réseau » ; `pn` par défaut = 1,2·GV·(19−tbase)/0,95³ ; la méthode de saisie 2 (puissance) ne change rien si `pn` est déjà fourni.
@@ -44,6 +44,6 @@ Exclus de la validation XML : générateurs génériques (20), vérandas (6), EC
 - Les tests d'interface lisent `dist/estimateur-dpe.html` : `npm test` le reconstruit (`pretest`) ; pour lancer un seul fichier, faire `npm run build` avant.
 
 ## Pistes (voir `tickets/BACKLOG.md`)
-- Vérandas et loggias (T-0025) ; générateurs génériques, PAC hybrides, PAC eau glycolée, air chaud (T-0016) ; ponts thermiques du mode simple (T-0023).
+- Générateurs génériques, PAC hybrides, PAC eau glycolée, air chaud (T-0016) ; ponts thermiques du mode simple (T-0023).
 - Interface mobile (barre de résultat fixe en bas sous 960 px) et thème sombre (T-0001) : jamais testés sur de vrais écrans.
 - Suivi du projet d'assouplissement des interdictions de location (T-0022) ; vérifier le texte de l'arrêté du 19 août 2026 (coefficient 1,7) sur Légifrance.

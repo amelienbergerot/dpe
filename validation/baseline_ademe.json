@@ -1,22 +1,22 @@
 {
  "lignes": 200,
- "convertibles": 129,
+ "convertibles": 130,
  "exclusions": {
   "deux installations de chauffage": 62,
   "générateur d’eau chaude non proposé": 1,
   "second générateur non bois": 6,
-  "générateur de chauffage non proposé": 2
+  "générateur de chauffage non proposé": 1
  },
  "ep10": 43,
- "ep20": 67,
+ "ep20": 68,
  "memeClasse": 60,
- "uneClasse": 109,
+ "uneClasse": 110,
  "memeGes": 84,
  "biaisMedianPct": -7.17,
  "couverture": [
-  75,
-  98,
-  115
+  76,
+  99,
+  116
  ],
- "largeurMedianeFourchette": 121
+ "largeurMedianeFourchette": 123
 }

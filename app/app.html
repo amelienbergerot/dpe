@@ -244,7 +244,7 @@ const VENT=opts('type_ventilation',[1,2,25,3,4,5,6,7,8,9,13,14,15,19,20,26,27,28
 /* catalogues de générateurs, état par défaut, conversion et validation : voir src/form.mjs (global Open3CL) */
 const {FAM,JOULE,EAU_EM,ECS_FAM,APPOINT_IDS,famCh,famEcs,ecsIdFor,SAMPLE,mkMur,defaultState}=Open3CL;
 const MAX_ECS_EXTRA=2;
-const {mkEcsExtra,BOIS_PRINCIPAL,PAC_EAU,FAM_RELEVE,CLIM_TYPES}=Open3CL;
+const {mkEcsExtra,BOIS_PRINCIPAL,PAC_EAU,FAM_RELEVE,CLIM_TYPES,VERANDA_ORIENTATIONS}=Open3CL;
 const {calculerFourchette,specsActives,valeursCandidates,nbCombinaisons,MAX_COMBINAISONS}=Open3CL;
 const {ISO_MURS,ISO_TOITURE,ISO_PLANCHER,COMBLES,VITRAGES,VENTILATIONS,MITOYENNETES,FACADES}=Open3CL;
 const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum de température'],[2,'Programmateur central sans minimum de température'],[4,'Programmation par pièce'],[5,'Programmation par pièce avec détection de présence']];
@@ -433,6 +433,12 @@ function climChamps(){
   const per=S.clim.type==='aireau'?[[1,'Avant 2008'],[2,'2008 à 2014'],[3,'2015 à 2016'],[4,'2017 et après']]:[[1,'Avant 2008'],[2,'2008 à 2014'],[3,'2015 et après']];
   return chk('clim.on','Climatisation (pompe à chaleur réversible)',{r:1})
     +(S.clim.on?`<div class="grid">${F('Type de système',sel('clim.type',CLIM_TYPES,{t:'s',r:1}),null,'wide')}${F('Installée',sel('clim.periode',per))}${F('Surface refroidie (m²)',num('clim.surface'),'Laisser vide pour tout le logement')}</div>`:'');
+}
+function secVeranda(){
+  const v=S.veranda;
+  const corps=chk('veranda.on','Le logement a une véranda ou une loggia fermée',{r:1})
+    +(v.on?`<div class="grid">${F('Orientation de la véranda',sel('veranda.orientation',VERANDA_ORIENTATIONS,{t:'s'}))}${F('Surface vitrée totale (m²)',num('veranda.surface'),'Toiture et parois vitrées de la véranda')}${F('Menuiserie',sel('veranda.menuiserie',[[5,'PVC'],[3,'Bois'],[6,'Métal avec rupture de pont thermique'],[7,'Métal sans rupture de pont thermique']]))}${F('Vitrage',sel('veranda.vitrage',[[2,'Double vitrage'],[1,'Simple vitrage'],[3,'Triple vitrage']]))}</div>${chk('veranda.vir','Vitrage à isolation renforcée (peu émissif)')}${chk('veranda.isole','Le mur entre le logement et la véranda est isolé')}<p class="help">Indiquez ensuite « Véranda ou loggia fermée » dans « Donne sur » des murs qui la bordent ; leurs fenêtres communiquent avec la véranda.</p>`:'');
+  return `<details class="sec"><summary><h2>Véranda ou loggia fermée</h2><span class="sum">${v.on?'oui':'aucune'}</span></summary><div class="body">${corps}</div></details>`;
 }
 function secClim(){
   return `<details class="sec"><summary><h2>Climatisation</h2><span class="sum">${S.clim.on?esc(CLIM_TYPES.find(x=>x[0]===S.clim.type)[1]):'aucune'}</span></summary><div class="body">${climChamps()}<p class="help">Le besoin de refroidissement de la méthode 3CL est faible en France métropolitaine : l’effet est souvent de quelques kWh/m²/an.</p></div></details>`;
@@ -634,7 +640,7 @@ document.getElementById('form').addEventListener('change',e=>{
 });
 function renderForm(focusId){
   const open={};document.querySelectorAll('#form details.sec').forEach((d,i)=>open[i]=d.open);
-  document.getElementById('form').innerHTML=secMode()+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secVent(),secChauffage(),secEcs(),secClim(),secPv()].join(''));
+  document.getElementById('form').innerHTML=secMode()+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secVent(),secChauffage(),secEcs(),secVeranda(),secClim(),secPv()].join(''));
   decorerIncertains();
   if(Object.keys(open).length)document.querySelectorAll('#form details.sec').forEach((d,i)=>{if(i in open)d.open=open[i]});
   if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true})}

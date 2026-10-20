@@ -1,32 +1,31 @@
 {
  "total": 130,
- "reproductibles": 97,
+ "reproductibles": 102,
  "exclues": {
-  "veranda": 6,
   "generateur_generique": 20,
   "cfg_chauffage_complexe": 7,
   "cfg_ecs_complexe": 6
  },
  "resume": {
   "A": {
-   "n": 97,
+   "n": 102,
    "erreurs": 0,
-   "ep5": 70,
-   "ep10": 91,
-   "ep20": 95,
-   "memeClasse": 73,
-   "uneClasse": 95,
-   "biaisMedianPct": 0.4
+   "ep5": 72,
+   "ep10": 93,
+   "ep20": 98,
+   "memeClasse": 77,
+   "uneClasse": 100,
+   "biaisMedianPct": 0.44
   },
   "B": {
-   "n": 97,
+   "n": 102,
    "erreurs": 0,
-   "ep5": 83,
-   "ep10": 93,
-   "ep20": 96,
-   "memeClasse": 73,
-   "uneClasse": 95,
-   "biaisMedianPct": -0.22
+   "ep5": 85,
+   "ep10": 97,
+   "ep20": 101,
+   "memeClasse": 76,
+   "uneClasse": 100,
+   "biaisMedianPct": 0
   }
  },
  "detail": {
@@ -81,9 +80,16 @@
     "newCl": "E"
    },
    {
+    "f": "2213E0033125P.xml",
+    "ref": 224,
+    "new": 240,
+    "refCl": "D",
+    "newCl": "D"
+   },
+   {
     "f": "2264E0573852T.xml",
     "ref": 111.113,
-    "new": 93,
+    "new": 96,
     "refCl": "C",
     "newCl": "B"
    },
@@ -438,6 +444,13 @@
     "newCl": "D"
    },
    {
+    "f": "2362E0595026C.xml",
+    "ref": 181,
+    "new": 200,
+    "refCl": "D",
+    "newCl": "D"
+   },
+   {
     "f": "2362E2296676E.xml",
     "ref": 192,
     "new": 205,
@@ -447,9 +460,16 @@
    {
     "f": "2362E3036179P.xml",
     "ref": 451,
-    "new": 421,
+    "new": 431,
     "refCl": "G",
     "newCl": "G"
+   },
+   {
+    "f": "2364E0984413P.xml",
+    "ref": 329,
+    "new": 258,
+    "refCl": "E",
+    "newCl": "E"
    },
    {
     "f": "2369E2791083C.xml",
@@ -457,6 +477,13 @@
     "new": 474,
     "refCl": "G",
     "newCl": "G"
+   },
+   {
+    "f": "2376E3241961V.xml",
+    "ref": 189,
+    "new": 192,
+    "refCl": "D",
+    "newCl": "D"
    },
    {
     "f": "2378E2995004O.xml",
@@ -545,7 +572,7 @@
    {
     "f": "2387E0695337E.xml",
     "ref": 352,
-    "new": 353,
+    "new": 357,
     "refCl": "F",
     "newCl": "F"
    },
@@ -690,6 +717,13 @@
     "newCl": "F"
    },
    {
+    "f": "2464E1550878T.xml",
+    "ref": 206.516040568181,
+    "new": 163,
+    "refCl": "D",
+    "newCl": "C"
+   },
+   {
     "f": "2464E1799476F.xml",
     "ref": 322.016179299519,
     "new": 326,
@@ -762,9 +796,16 @@
     "newCl": "E"
    },
    {
+    "f": "2213E0033125P.xml",
+    "ref": 224,
+    "new": 236,
+    "refCl": "D",
+    "newCl": "D"
+   },
+   {
     "f": "2264E0573852T.xml",
     "ref": 111.113,
-    "new": 90,
+    "new": 93,
     "refCl": "C",
     "newCl": "B"
    },
@@ -1119,6 +1160,13 @@
     "newCl": "D"
    },
    {
+    "f": "2362E0595026C.xml",
+    "ref": 181,
+    "new": 197,
+    "refCl": "D",
+    "newCl": "D"
+   },
+   {
     "f": "2362E2296676E.xml",
     "ref": 192,
     "new": 206,
@@ -1128,9 +1176,16 @@
    {
     "f": "2362E3036179P.xml",
     "ref": 451,
-    "new": 428,
+    "new": 438,
     "refCl": "G",
     "newCl": "G"
+   },
+   {
+    "f": "2364E0984413P.xml",
+    "ref": 329,
+    "new": 349,
+    "refCl": "E",
+    "newCl": "F"
    },
    {
     "f": "2369E2791083C.xml",
@@ -1138,6 +1193,13 @@
     "new": 469,
     "refCl": "G",
     "newCl": "G"
+   },
+   {
+    "f": "2376E3241961V.xml",
+    "ref": 189,
+    "new": 198,
+    "refCl": "D",
+    "newCl": "D"
    },
    {
     "f": "2378E2995004O.xml",
@@ -1226,7 +1288,7 @@
    {
     "f": "2387E0695337E.xml",
     "ref": 352,
-    "new": 357,
+    "new": 360,
     "refCl": "F",
     "newCl": "F"
    },
@@ -1369,6 +1431,13 @@
     "new": 335,
     "refCl": "E",
     "newCl": "F"
+   },
+   {
+    "f": "2464E1550878T.xml",
+    "ref": 206.516040568181,
+    "new": 175,
+    "refCl": "D",
+    "newCl": "C"
    },
    {
     "f": "2464E1799476F.xml",

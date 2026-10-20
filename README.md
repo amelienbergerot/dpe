@@ -7,7 +7,7 @@ Application web **autonome** (un seul fichier HTML, aucun serveur) qui estime le
 
 ## Ce que fait l'outil
 - **Mode simple** (13 questions) : la maison est reconstituée avec des hypothèses courantes. Précision attendue : étiquette exacte une fois sur deux, à une étiquette près 9 fois sur 10 (EP à ±20 % environ), mesurée sur 641 DPE réels de l'ADEME.
-- **Mode avancé** : murs, planchers, toitures, fenêtres, portes, ponts thermiques, chauffage (plusieurs installations, appoint bois, salle de bain électrique, relève de PAC), eau chaude (plusieurs productions), photovoltaïque, climatisation, U saisis. Précision : EP à ±10 % pour 91 des 97 DPE détaillés rejoués.
+- **Mode avancé** : murs, planchers, toitures, fenêtres, portes, ponts thermiques, chauffage (plusieurs installations, appoint bois, salle de bain électrique, relève de PAC), eau chaude (plusieurs productions), photovoltaïque, climatisation, véranda, U saisis. Précision : EP à ±10 % pour 93 des 102 DPE détaillés rejoués.
 - **Champs incertains (≈)** : cocher plusieurs valeurs possibles ou un intervalle donne une fourchette de résultats, la probabilité de chaque étiquette et les champs qui pèsent le plus.
 - **Évolutions réglementaires** : le même logement avec les coefficients de conversion de l'électricité 2,3 (avant 2026), 1,9 (2026) et 1,7 (2027), et son sort face aux interdictions de location (G 2025, F 2028, E 2034).
 - **Sauvegarde** : enregistrement automatique dans le navigateur, export / import JSON, réinitialisation.
@@ -17,7 +17,7 @@ Prérequis : Node.js ≥ 22.2.
 
     npm install
     npm run build        # -> dist/estimateur-dpe.html (à ouvrir dans un navigateur)
-    npm test             # 398 tests (node:test + jsdom)
+    npm test             # 412 tests (node:test + jsdom)
     npm run validate     # validation sur DPE réels (voir validation/README.md)
     npm run deploy       # tests + build + archive releases/estimateur-dpe-<version>-<date>.zip
 

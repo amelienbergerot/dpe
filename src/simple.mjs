@@ -102,7 +102,8 @@ export function applySimple(S) {
   const per = annee < 1981 ? 1 : annee <= 2000 ? 2 : 3;
   const ch = S.ch.slice(0, 1).map((c) => ({ ...c, per, sdb: { ...c.sdb, on: false }, releve: { ...c.releve, on: false } }));
   const ecsExtra = [];
-  return { ...S, simple: sm, murs, pbs, phs, baies, portes, ch, ecsExtra, vent: { type: ventilationId(sm.ventilation, annee), traversant: true } };
+  const veranda = { ...S.veranda, on: false };
+  return { ...S, simple: sm, murs, pbs, phs, baies, portes, ch, ecsExtra, veranda, vent: { type: ventilationId(sm.ventilation, annee), traversant: true } };
 }
 
 /** Message d'erreur sur les réponses simples, ou null. */

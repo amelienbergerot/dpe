@@ -6,7 +6,6 @@ Prochain identifiant libre : **T-0028**
 |----|--------|------|-------|
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
 | [T-0023](T-0023-ponts-mode-simple.md) | IDEA | P3 | Ponts thermiques et isolation « très bonne » du mode simple |
-| [T-0025](T-0025-verandas.md) | IDEA | P3 | Vérandas, loggias et espaces tampons solarisés |
 | [T-0016](T-0016-completer-catalogue-generateurs.md) | IDEA | P3 | Compléter le catalogue de générateurs (reste : PAC hybrides, eau glycolée, air chaud, radiateurs gaz, génériques) |
 | [T-0022](T-0022-suivi-assouplissement-location.md) | IDEA | P3 | Suivre le projet d'assouplissement des interdictions de location |
 
@@ -14,6 +13,7 @@ Prochain identifiant libre : **T-0028**
 (rien)
 
 ## Terminé
+- T-0025 — Véranda / loggia fermée : 93/102 maisons à ±10 % sur DPE réels (412 tests) — 2026-10-20
 - T-0027 — Relecture finale (doublon roundtrip supprimé, scripts obsolètes retirés, dist/ non versionné, README, CLAUDE.md) — 2026-10-20
 - T-0024 — Climatisation (solaire thermique écarté : 2 %) ; 91/97 maisons à ±10 % sur DPE réels (386 tests) — 2026-10-20
 - T-0026 — Chauffage à plusieurs générateurs (salle de bain électrique, relève de PAC) : 85/89 maisons à ±10 % sur DPE réels (376 tests) — 2026-10-20
@@ -41,4 +41,4 @@ Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; ré
 Ordre conseillé : le cœur du pitch est fait ; restent T-0018 (mode simple vs ADEME), T-0020 (DPE à +25 %), T-0001 (mobile / thème sombre) et les cas exclus T-0003..T-0006.
 
 ## Reprise
-État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 91/97, même classe 73/97. Tests : `npm test` (398), `npm run validate`.
+État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 93/102, même classe 77/102. Tests : `npm test` (412), `npm run validate`.

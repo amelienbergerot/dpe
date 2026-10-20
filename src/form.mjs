@@ -74,7 +74,8 @@ export const SAMPLE=()=>({
   mode:'avance',simple:DEFAULT_SIMPLE(),incertitudes:{},
   pv:{on:false,modules:10,orientation:3,inclinaison:2},
   ecsExtra:[],
-  clim:{on:false,type:'airair',periode:3,surface:''}
+  clim:{on:false,type:'airair',periode:3,surface:''},
+  veranda:{on:false,isole:true,orientation:'sud',surface:12,menuiserie:5,vitrage:2,vir:false}
 });
 /** Production d'eau chaude supplémentaire (autre partie de la maison). */
 /** Climatisation : identifiants moteur selon le type (PAC air/air 1-3, air/eau 4-7) et la période d'installation (1 avant 2008, 2 de 2008 à 2014, 3 depuis 2015). */
@@ -82,6 +83,9 @@ export const CLIM_TYPES=[['airair','Pompe à chaleur air/air réversible (split,
 export const climGenerateur=(type,periode)=>type==='aireau'?[4,5,6,7][Math.min(3,Math.max(0,+periode-1))]:[1,2,3][Math.min(2,Math.max(0,+periode-1))];
 // type d'émission d'un poêle selon son combustible (bois 21, charbon 20, fioul 22, GPL 23)
 const EMISSION_POELE={11:20,3:22,13:23,9:23,10:23};
+/** Configuration d'isolation d'une véranda ou loggia fermée (enum_cfg_isolation_lnc_id 6 à 11) : logement isolé ou non × orientation de la véranda. */
+export const VERANDA_ORIENTATIONS=[['sud','Sud'],['nord','Nord'],['estouest','Est ou ouest']];
+export const cfgVeranda=(v)=>(v.isole?6:9)+({nord:0,sud:1,estouest:2}[v.orientation]??1);
 export const BOIS_PRINCIPAL=['poele','poeleg'];
 export const PAC_EAU=['pacae','pacee','pacgeo'];
 export const FAM_RELEVE=['gaz','fioul','gpl'];
@@ -108,13 +112,13 @@ export const jn=j=>j==='oui'?true:false;
 export function toEngine(S){
   const st={codePostal:S.cp,altitude:String(S.alt),anneeConstruction:+S.annee,surfaceHabitable:+S.sh,niveaux:+S.niveaux||1,hsp:+S.hsp||2.5};
   st.murs=S.murs.map(m=>({nom:m.nom,orientation:m.orientation,longueur:+m.longueur,hauteur:+m.hauteur,adjacence:String(m.adjacence),
-    cfgLnc:lncCfg(m.iso),materiau:String(m.materiau),epaisseur:+m.epaisseur||undefined,doublage:String(m.doublage),enduit:!!m.enduit,isolation:isoOut(m.iso),
+    cfgLnc:+m.adjacence===10?String(cfgVeranda(S.veranda)):lncCfg(m.iso),materiau:String(m.materiau),epaisseur:+m.epaisseur||undefined,doublage:String(m.doublage),enduit:!!m.enduit,isolation:isoOut(m.iso),
     plancherBas:Math.min(+m.pb||0,S.pbs.length-1),plancherHaut:Math.min(+m.ph||0,S.phs.length-1)}));
   st.planchersBas=S.pbs.map(p=>({nom:p.nom,adjacence:String(p.adj),surface:+p.surface,perimetre:+p.perimetre||0,type:String(p.type),cfgLnc:lncCfg(p.iso),isolation:isoOut(p.iso)}));
   st.planchersHauts=S.phs.map(p=>{const comble=[11,12,13].includes(+p.adj);
     return {nom:p.nom,adjacence:String(p.adj),surface:+p.surface,surfaceAiu:+p.surface,surfaceAue:comble?+p.surface*1.15:+p.surface,type:String(p.type),cfgLnc:lncCfg(p.iso),isolation:isoOut(p.iso)}});
   st.baies=S.baies.map(b=>({nom:b.nom,mur:+b.mur,orientation:S.murs[+b.mur]?.orientation||'sud',largeur:+b.largeur,hauteur:+b.hauteur,nombre:+b.nombre||1,
-    vitrage:String(b.vitrage),menuiserie:String(b.menuiserie),type:String(b.type),fermeture:String(b.fermeture),pose:String(b.pose),gaz:String(b.gaz),lame:+b.lame||16,vir:!!b.vir,joints:jn(b.joints)}));
+    vitrage:String(b.vitrage),menuiserie:String(b.menuiserie),type:String(b.type),fermeture:String(b.fermeture),pose:String(b.pose),gaz:String(b.gaz),lame:+b.lame||16,vir:!!b.vir,joints:jn(b.joints),...(+S.murs[+b.mur]?.adjacence===10?{adjacence:'10',cfgLnc:String(cfgVeranda(S.veranda))}:{})}));
   st.portes=S.portes.map(p=>({nom:p.nom,mur:+p.mur,surface:+p.surface,nombre:+p.nombre||1,type:String(p.type),pose:String(p.pose),joints:jn(p.joints),u:+p.u||undefined}));
   st.ventilation={type:String(S.vent.type),plusieursFacades:!!S.vent.traversant};
   st.chauffages=S.ch.map((c,i)=>{const f=famCh(c.fam);
@@ -139,6 +143,7 @@ export function toEngine(S){
   const extras=(S.ecsExtra||[]).map(x=>{const f=famEcs(x.fam)||ECS_FAM[0];return {surface:+x.surface||undefined,generateur:+x.modele,energie:f.e,stockage:f.stock,volume:f.stock===3?(+x.volume||f.vol):0,cop:FAM_ECS_PAC.includes(f.k)&&+x.cop>0?+x.cop:undefined,piecesNonContigues:!!x.pieces,horsVolumeChauffe:!!x.hors}});
   if(extras.length)st.ecs=[st.ecs,...extras];
   if(S.clim&&S.clim.on)st.clim=[{generateur:climGenerateur(S.clim.type,S.clim.periode),periode:Math.min(3,Math.max(1,+S.clim.periode||3)),surface:+S.clim.surface||+S.sh,energie:1}];
+  if(S.veranda&&S.veranda.on)st.ets=[{cfgLnc:cfgVeranda(S.veranda),menuiserie:+S.veranda.menuiserie,vitrage:+S.veranda.vitrage,vir:!!S.veranda.vir,baies:[{orientation:{nord:'nord',sud:'sud',estouest:'est'}[S.veranda.orientation]??'sud',inclinaison:3,surface:+S.veranda.surface,nombre:1}]}];
   if(S.pv&&S.pv.on)st.pv=[{modules:+S.pv.modules,orientation:+S.pv.orientation,inclinaison:+S.pv.inclinaison}];
   return st;
 }
@@ -161,6 +166,8 @@ export function validate(S){
     if(total>=+S.sh)return 'Eau chaude supplémentaire : les surfaces desservies doivent laisser une partie du logement à la première production d’eau chaude.';
   }
   if(S.clim&&S.clim.on&&S.clim.surface!==''&&!(+S.clim.surface>0&&+S.clim.surface<=+S.sh))return 'Climatisation : la surface refroidie doit être inférieure ou égale à la surface habitable (laissez vide pour tout le logement).';
+  if(S.murs.some(m=>+m.adjacence===10)&&!(S.veranda&&S.veranda.on))return 'Un mur donne sur une véranda : décrivez-la dans la section « Véranda ou loggia fermée ».';
+  if(S.veranda&&S.veranda.on&&!(+S.veranda.surface>0&&+S.veranda.surface<=200))return 'Véranda : indiquez la surface vitrée (entre 0 et 200 m²).';
   if(S.pv&&S.pv.on&&!(Number.isInteger(+S.pv.modules)&&+S.pv.modules>0&&+S.pv.modules<=200))return 'Photovoltaïque : indiquez un nombre de panneaux entier entre 1 et 200.';
   if(!S.murs.length||!S.pbs.length||!S.phs.length)return 'Il faut au moins un mur, un plancher bas et une toiture.';
   for(const [nom,liste] of [['mur',S.murs],['plancher',S.pbs],['toiture',S.phs]])for(const x of liste)if(x.iso&&x.iso.mode==='u'&&!(+x.iso.u>0&&+x.iso.u<=6))return `U de « ${x.nom} » : indiquez une valeur entre 0 et 6 W/m²·K.`;

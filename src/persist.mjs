@@ -1,6 +1,6 @@
 // Sauvegarde de la saisie : sérialisation JSON (export/import), lecture défensive d'un fichier non fiable, localStorage.
 // Sans DOM : le stockage est passé en paramètre pour pouvoir être testé.
-import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA, JOULE, FAM_RELEVE, CLIM_TYPES } from './form.mjs';
+import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA, JOULE, FAM_RELEVE, CLIM_TYPES, VERANDA_ORIENTATIONS } from './form.mjs';
 import { cheminValide, lire } from './uncertainty.mjs';
 import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS, MITOYENNETES } from './simple.mjs';
 
@@ -82,6 +82,10 @@ function normaliser(etat) {
   out.ecs = ajuster(def.ecs, etat.ecs);
   out.pv = ajuster(def.pv, etat.pv);
   out.clim = ajuster(def.clim, etat.clim);
+  out.veranda = ajuster(def.veranda, etat.veranda);
+  if (!VERANDA_ORIENTATIONS.some(([k]) => k === out.veranda.orientation)) out.veranda.orientation = def.veranda.orientation;
+  if (![3, 4, 5, 6, 7].includes(Number(out.veranda.menuiserie))) out.veranda.menuiserie = def.veranda.menuiserie;
+  if (![1, 2, 3].includes(Number(out.veranda.vitrage))) out.veranda.vitrage = def.veranda.vitrage;
   if (!CLIM_TYPES.some(([k]) => k === out.clim.type)) out.clim.type = def.clim.type;
   if (![1, 2, 3, 4].includes(Number(out.clim.periode))) out.clim.periode = def.clim.periode;
   out.ecsExtra = (Array.isArray(etat.ecsExtra) ? etat.ecsExtra : []).slice(0, MAX_ECS_EXTRA).map((x) => {

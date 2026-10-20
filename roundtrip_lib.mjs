@@ -55,7 +55,7 @@ function dpeToState(d) {
     const nb = de.nb_baie || 1;
     st.baies.push({ nom: de.description, mur: mi, orientation: INV[de.enum_orientation_id], hauteur: 1.2, largeur: de.surface_totale_baie / nb / 1.2, nombre: nb,
       vitrage: de.enum_type_vitrage_id, menuiserie: de.enum_type_materiaux_menuiserie_id, type: de.enum_type_baie_id, fermeture: de.enum_type_fermeture_id,
-      pose: de.enum_type_pose_id, inclinaison: de.enum_inclinaison_vitrage_id, gaz: de.enum_type_gaz_lame_id, vir: !!de.vitrage_vir, lame: de.epaisseur_lame,
+      pose: de.enum_type_pose_id, adjacence: de.enum_type_adjacence_id, cfgLnc: de.enum_cfg_isolation_lnc_id, inclinaison: de.enum_inclinaison_vitrage_id, gaz: de.enum_type_gaz_lame_id, vir: !!de.vitrage_vir, lame: de.epaisseur_lame,
       retourIsolation: !!de.presence_retour_isolation, dormant: de.largeur_dormant, joints: de.presence_joint === undefined ? undefined : !!de.presence_joint, doubleFenetre: !!de.double_fenetre, masqueProche: de.tv_coef_masque_proche_id }); });
   arr(env.porte_collection, 'porte').forEach((p) => { const de = p.donnee_entree;
     let mi = refToIdx[de.reference_paroi]; if (mi == null) mi = Math.max(0, murs.findIndex((m) => m.enum_type_adjacence_id === '1'));
@@ -128,7 +128,10 @@ function dpeToState(d) {
       if (arr(e, 'production_elec_enr').length > 1) reasons.push('enr_multiple');
       else st.pv = arr(e.panneaux_pv_collection, 'panneaux_pv').filter((p) => p.nombre_module || p.surface_totale_capteurs)
         .map((p) => ({ modules: p.nombre_module, surface: p.surface_totale_capteurs, orientation: p.enum_orientation_pv_id, inclinaison: p.enum_inclinaison_pv_id })); } }
-  if (arr(env.ets_collection, 'ets').length) reasons.push('veranda');
+  // espaces tampons solarisés : le moteur n'utilise que le premier ; les valeurs de transparence et de réduction du DPE sont reprises telles quelles
+  { const liste = arr(env.ets_collection, 'ets');
+    if (liste.length) st.ets = liste.map((e) => ({ description: e.donnee_entree?.description, cfgLnc: e.donnee_entree?.enum_cfg_isolation_lnc_id, coefTransparence: e.donnee_intermediaire?.coef_transparence_ets, bver: e.donnee_intermediaire?.bver,
+      baies: arr(e.baie_ets_collection, 'baie_ets').map((v) => ({ orientation: v.donnee_entree.enum_orientation_id, inclinaison: v.donnee_entree.enum_inclinaison_vitrage_id, surface: v.donnee_entree.surface_totale_baie, nombre: v.donnee_entree.nb_baie })) })); }
   return { st, reasons };
 }
 

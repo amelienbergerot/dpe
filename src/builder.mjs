@@ -2,6 +2,7 @@
 // Chaque champ est un id d'énumération du moteur (voir enums.js) : le moteur retrouve lui-même
 // les valeurs des tables forfaitaires (U, Sw, k, rendements…) à partir de ces ids.
 import tvs from '@open3cl/engine/tv.js';
+import coefB from '@open3cl/engine/3.1_b.js';
 import { zoneFromCode } from './zones.mjs';
 
 const s = (v) => String(v);
@@ -157,7 +158,8 @@ export function buildDpe(st) {
     const de = {
       description: b.nom || `Fenêtre ${b._i + 1}`,
       reference: `baie_vitree_${b._i}`,
-      enum_type_adjacence_id: '1',
+      enum_type_adjacence_id: s(b.adjacence ?? '1'),
+      ...(s(b.adjacence ?? '1') === '10' ? { enum_cfg_isolation_lnc_id: s(b.cfgLnc ?? 7) } : {}),
       surface_totale_baie: round(surf),
       nb_baie: Number(b.nombre ?? 1),
       enum_type_vitrage_id: vitrage,
@@ -416,6 +418,31 @@ export function buildDpe(st) {
     };
   });
 
+  // ---- espace tampon solarisé (véranda, loggia fermée) : { cfgLnc (6 à 11), baies: [{ orientation, inclinaison, surface, nombre }], menuiserie, vitrage, vir | coefTransparence, bver }
+  // Le moteur attend le coefficient de transparence T et le coefficient de réduction des déperditions bver en données intermédiaires : on les lit dans les tables.
+  const etsItems = (st.ets || []).map((e, i) => {
+    const di = {};
+    coefB(di, { enum_type_adjacence_id: '10', enum_cfg_isolation_lnc_id: s(e.cfgLnc ?? 7) }, {}, s(zone));
+    const ligneT = tvs.coef_transparence_ets.find(
+      (r) => r.enum_type_materiaux_menuiserie_id.split('|').includes(s(e.menuiserie ?? 5)) && (r.enum_type_vitrage_id ?? '').split('|').includes(s(e.vitrage ?? 2)) && Number(r.vitrage_vir) === (e.vir ? 1 : 0)
+    );
+    return {
+      donnee_entree: { description: e.description || `Véranda ${i + 1}`, enum_cfg_isolation_lnc_id: s(e.cfgLnc ?? 7) },
+      donnee_intermediaire: { coef_transparence_ets: Number(e.coefTransparence ?? ligneT?.coef_transparence_ets ?? 0.5), bver: Number(e.bver ?? di.b) },
+      baie_ets_collection: {
+        baie_ets: (e.baies || []).map((v, k) => ({
+          donnee_entree: {
+            description: v.description || `Baie ${k + 1}`,
+            enum_orientation_id: ORIENT[v.orientation] ?? s(v.orientation ?? 1),
+            enum_inclinaison_vitrage_id: s(v.inclinaison ?? 3),
+            surface_totale_baie: Number(v.surface),
+            nb_baie: Number(v.nombre ?? 1)
+          }
+        }))
+      }
+    };
+  });
+
   // ---- production d'électricité photovoltaïque : pans { modules | surface, orientation (1 est … 5 ouest), inclinaison (1 ≤ 15° … 4 > 75°) }
   const pans = (st.pv || []).filter((p) => Number(p.modules) > 0 || Number(p.surface) > 0);
   const productionEnr = pans.length
@@ -478,7 +505,7 @@ export function buildDpe(st) {
         baie_vitree_collection: { baie_vitree: bvItems },
         porte_collection: { porte: porteItems },
         pont_thermique_collection: { pont_thermique: pts },
-        ets_collection: { ets: [] }
+        ets_collection: { ets: etsItems }
       },
       ventilation_collection: { ventilation },
       climatisation_collection: climatisations.length ? { climatisation: climatisations } : '',
