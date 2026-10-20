@@ -33,7 +33,7 @@ Présentation et usage : `README.md`. Règles de travail (tickets, commits, test
 - `app/app.html` : interface (rendu, événements, panneaux de résultats). Marqueurs remplacés au build : `/*__BUNDLE__*/` (moteur), `/*__POLICES__*/` (`app/fonts/`), `{{JETONS}}` (chiffres du pied de page lus dans `validation/`), `__CSP__` (politique de sécurité avec empreintes des scripts).
 - `roundtrip.mjs` + `roundtrip_lib.mjs` : rejouent de vrais DPE (XML) en les convertissant en état builder (`dpeToState`) ; variantes A (toutes les entrées du DPE), B (ponts du DPE), **C (entrées que le formulaire peut produire : `projeterSurFormulaire`)** ; `validation/` compare à des baselines.
 - `validation/` : `run.mjs`, `compare.mjs` (seuils), `ademe.mjs` / `ademe_lib.mjs` / `ademe_run.mjs` (mode simple vs open data ADEME), `hors_echantillon.mjs` (rejeu par identifiants), `couverture.mjs` (fourchettes), README = résultats et analyse.
-- `tools/` : `zip.mjs` (écriture ZIP sans dépendance), `engine_checks/` (contrôles du moteur seul), `minimiser_ademe.mjs` et `fetch_ademe_ids.mjs` (données ADEME), `fetch_fonts.mjs` (polices).
+- `tools/` : `zip.mjs` (écriture ZIP sans dépendance), `engine_checks/` (contrôles du moteur seul), `minimiser_ademe.mjs` et `fetch_ademe_ids.mjs` (données ADEME), `fetch_fonts.mjs` (polices), `capture_ecran.mjs` (capture Chrome par DevTools : `--mobile`, `--sombre`, `--largeur`, `--mesure` = débordement horizontal, `--clic=`, `--vers=` ; sert au contrôle visuel mobile / bureau).
 - `dpe_reels/` : corpus (README = sources, licences, limites, minimisation). `node fetch_ademe_opendata.mjs [n] [depuis]` récupère des maisons de l'open data ADEME.
 - `scratch_debug/` : scripts de diagnostic jetables (README = index ; analyses citées dans les tickets).
 - `audit/` : rapport d'audit technique du 2026-10-20 ; chaque recommandation a un ticket (T-0036 à T-0056).
@@ -56,6 +56,6 @@ Exclus de la validation XML : générateurs génériques, ECS et chauffage en co
 
 ## Pistes (voir `tickets/BACKLOG.md`)
 - Générateurs « génériques » et PAC hybrides non proposés dans l'interface (décision T-0016). Les ponts thermiques du mode simple ont été analysés (T-0023) : rien à corriger par défaut.
-- Interface mobile (barre de résultat fixe en bas sous 960 px) et thème sombre (T-0001) : jamais testés sur de vrais écrans.
+- Interface mobile (T-0001) : testée en émulation Chrome (390 px, 320 px, tablette, thème sombre), pas sur un vrai téléphone. Tout le CSS mobile est sous `@media (max-width:959px)` : la mise en page de bureau doit rester identique au pixel (comparer des captures `tools/capture_ecran.mjs` avant / après).
 - Suivi du projet d'assouplissement des interdictions de location (T-0022) et de l'arrêté du 11 juin 2026 (T-0031).
 - Historique Git : le premier commit contient des coordonnées GPS du corpus ADEME (retirées depuis, T-0045) ; la réécriture de l'historique est une décision du porteur du projet.

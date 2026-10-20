@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="__CSP__">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#edf0f2" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0e161c" media="(prefers-color-scheme: dark)">
 <title>Estimateur DPE Maison</title>
 <style>
 /* polices intégrées au build (app/fonts, licence SIL OFL 1.1) : aucune requête externe */
@@ -162,6 +164,55 @@ footer a{color:var(--accent)}
 .cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
 .panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
 @media (prefers-reduced-motion:no-preference){.big,.lad .bar{transition:background .2s,width .25s}}
+
+/* ---------- mobile et tablette portrait (≤ 959 px) : une colonne ; les résultats montent comme une feuille depuis la barre du bas ----------
+   Tout ce bloc est sous media query : la mise en page de bureau (≥ 960 px) n'est pas modifiée. */
+.feuille-fermer{display:none}
+.bottombar .barre-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:12px;width:100%;min-height:48px;cursor:pointer;color:var(--ink)}
+.bottombar .barre-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.bottombar .barre-btn .big{display:grid}
+.bottombar .barre-plus{margin-left:auto;color:var(--accent);font-size:.9rem;font-weight:600;white-space:nowrap}
+@media (max-width:959px){
+  body{padding-block:12px calc(92px + env(safe-area-inset-bottom,0px))}
+  body.feuille{overflow:hidden}
+  .wrap{gap:12px}
+  h1{font-size:1.45rem}
+  header .lead{display:none}
+  header .row{gap:2px 12px}
+  .notice{font-size:.8rem;padding:8px 10px}
+  .toolbar{padding:6px 8px;gap:6px}
+  .toolbar .tb-t{display:none}
+  .toolbar .tb-msg{flex-basis:100%;font-size:.78rem}
+  .toolbar .btn{font-size:.82rem;padding:8px 10px;min-height:42px}
+  input[type=number],input[type=text],select{font-size:16px;min-height:44px}
+  .btn{min-height:44px;padding:8px 14px}
+  .unc{min-height:30px;padding:4px 11px}
+  details.sec>summary{min-height:56px;padding:12px 14px;align-items:center}
+  .chk{min-height:48px;gap:12px;font-size:.95rem}
+  .chk input{width:24px;height:24px;flex:none}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+  .card{padding:12px}
+  .res{padding:12px}
+  .big{width:72px;height:72px;font-size:3rem}
+  .bottombar{display:flex;padding-top:6px}
+  aside#resultats{position:fixed;inset:0 0 calc(64px + env(safe-area-inset-bottom,0px)) 0;z-index:15;overflow-y:auto;overscroll-behavior:contain;background:var(--bg);
+    padding:12px max(16px,env(safe-area-inset-left,0px)) 24px;transform:translateY(100%);visibility:hidden}
+  body.feuille aside#resultats{transform:none;visibility:visible}
+  .feuille-fermer{display:block;width:100%}
+  #viz .vz-ctl{gap:8px 12px}
+  #viz .vz-ctl .btn{min-height:40px}
+  #viz .vz-list li{padding:8px 6px;font-size:.9rem}
+  #viz details.vz-ponts summary{min-height:44px;display:flex;align-items:center}
+  #viz table,#reg table{display:block;max-width:100%;overflow-x:auto}
+  footer .panel{padding:12px}
+}
+@media (max-width:520px){.grid{grid-template-columns:1fr}}
+@media (max-width:959px) and (prefers-reduced-motion:no-preference){
+  aside#resultats{transition:transform .25s ease,visibility 0s linear .25s}
+  body.feuille aside#resultats{transition:transform .25s ease,visibility 0s}
+}
+/* écran tactile : la maquette 3D ne doit pas piéger le défilement vertical de la page */
+@media (pointer:coarse){#viz canvas{touch-action:pan-y;height:320px}}
 </style>
 </head>
 <body>
@@ -189,7 +240,8 @@ footer a{color:var(--accent)}
 <div class="layout">
   <form class="form" id="form" autocomplete="off"></form>
 
-  <aside id="resultats" aria-live="polite">
+  <aside id="resultats" aria-live="polite" tabindex="-1">
+    <button type="button" class="btn feuille-fermer" id="feuille-fermer">Fermer les résultats ✕</button>
     <div class="res" id="res"></div>
     <div class="rng" id="viz" hidden></div>
     <div class="rng" id="reg" hidden></div>
@@ -703,7 +755,7 @@ function vzPonts(){
 }
 function vzInfo(){
   const a=vzActif();
-  document.getElementById('vz-info').innerHTML=a==null||a===''?'Survolez ou cliquez un élément pour voir sa déperdition. Glisser : tourner · molette : zoom.':vzDecrit(vzEl(a));
+  document.getElementById('vz-info').innerHTML=a==null||a===''?(window.matchMedia&&matchMedia('(pointer:coarse)').matches?'Touchez un élément pour voir sa déperdition. Glisser : tourner · pincer : zoom.':'Survolez ou cliquez un élément pour voir sa déperdition. Glisser : tourner · molette : zoom.'):vzDecrit(vzEl(a));
 }
 function vzDessine(){
   const cv=document.getElementById('vz-cv'); if(!cv||!VZ.model)return;
@@ -781,13 +833,16 @@ function vzInit(box){
     const pas=0.08, t={ArrowLeft:()=>VZ.yaw-=pas,ArrowRight:()=>VZ.yaw+=pas,ArrowUp:()=>VZ.pitch=Math.max(-0.2,VZ.pitch-pas),ArrowDown:()=>VZ.pitch=Math.min(1.45,VZ.pitch+pas),'+':()=>VZ.zoom=Math.min(3,VZ.zoom*1.1),'-':()=>VZ.zoom=Math.max(.4,VZ.zoom/1.1)}[e.key];
     if(t){e.preventDefault();t();vzDessine()}
   });
-  cv.addEventListener('pointerdown',e=>{VZ.drag={x:e.clientX,y:e.clientY,bouge:false};cv.setPointerCapture?.(e.pointerId);cv.classList.add('drag')});
+  const doigts=new Map();let ecart0=0,zoom0=1;
+  cv.addEventListener('pointerdown',e=>{doigts.set(e.pointerId,[e.clientX,e.clientY]);if(doigts.size===2){const [a,b]=[...doigts.values()];ecart0=Math.hypot(a[0]-b[0],a[1]-b[1])||1;zoom0=VZ.zoom;VZ.drag=null;return}VZ.drag={x:e.clientX,y:e.clientY,bouge:false};cv.setPointerCapture?.(e.pointerId);cv.classList.add('drag')});
   cv.addEventListener('pointermove',e=>{
+    if(doigts.has(e.pointerId))doigts.set(e.pointerId,[e.clientX,e.clientY]);
+    if(doigts.size===2){const [a,b]=[...doigts.values()];VZ.zoom=Math.max(.4,Math.min(3,zoom0*(Math.hypot(a[0]-b[0],a[1]-b[1])/ecart0)));vzDessine();return}
     if(VZ.drag){const dx=e.clientX-VZ.drag.x, dy=e.clientY-VZ.drag.y; if(Math.abs(dx)+Math.abs(dy)>2)VZ.drag.bouge=true; VZ.yaw+=dx*0.01; VZ.pitch=Math.max(-0.2,Math.min(1.45,VZ.pitch+dy*0.01)); VZ.drag.x=e.clientX; VZ.drag.y=e.clientY; vzDessine(); return}
     const id=vzTouche(e), nv=id===undefined?null:id;
     if(nv!==VZ.surv){VZ.surv=nv;rafraichit()}
   });
-  const fin=e=>{const bouge=VZ.drag&&VZ.drag.bouge; VZ.drag=null; cv.classList.remove('drag');
+  const fin=e=>{doigts.delete(e.pointerId);const bouge=VZ.drag&&VZ.drag.bouge; VZ.drag=null; cv.classList.remove('drag');
     if(e.type==='pointerup'&&!bouge){const id=vzTouche(e); VZ.sel=(id===undefined||id===VZ.sel)?null:id; vzListe(); rafraichit()}};
   cv.addEventListener('pointerup',fin); cv.addEventListener('pointercancel',fin);
   cv.addEventListener('pointerleave',()=>{if(!VZ.drag&&VZ.surv!==null){VZ.surv=null;rafraichit()}});
@@ -904,8 +959,8 @@ function renderResult(r,msgs){
    ${bars(dep,dtot,(v,t)=>fmt(v/t*100)+' %')}
    ${top&&dtot>0?`<p class="small-print" style="margin-top:8px">Premier poste : ${top[0].toLowerCase()} (${fmt(top[1]/dtot*100)} % des déperditions, ${fmt(dtot,0)} W/K au total).</p>`:''}</div>
    ${msgs.length?`<details><summary class="small-print" style="cursor:pointer">Messages du moteur (${msgs.length})</summary><p class="small-print mono" style="white-space:pre-wrap">${esc(msgs.slice(0,8).join('\n'))}</p></details>`:''}`;
-  document.getElementById('bar').innerHTML=`<div class="big" style="background:${COL[fin][0]};color:${COL[fin][1]}">${LET[fin]}</div>
-    <div><strong class="mono">${fmt(ep)}</strong> kWh ep/m²/an<br><span class="info">${fmt(ges)} kg CO₂/m²/an</span></div><a href="#resultats">Détail</a>`;
+  document.getElementById('bar').innerHTML=`<button type="button" class="barre-btn" id="barre-btn" aria-controls="resultats" aria-expanded="${document.body.classList.contains('feuille')}"><span class="big" style="background:${COL[fin][0]};color:${COL[fin][1]}">${LET[fin]}</span>
+    <span><strong class="mono">${fmt(ep)}</strong> kWh ep/m²/an<br><span class="info">${fmt(ges)} kg CO₂/m²/an</span></span><span class="barre-plus">${document.body.classList.contains('feuille')?'Fermer ▾':'Détail ▴'}</span></button>`;
   const s=document.getElementById('sum-log');if(s)s.textContent=`${S.sh} m², ${S.annee}`;
 }
 function renderError(msg){
@@ -965,6 +1020,21 @@ form.addEventListener('click',e=>{
   if(pre)elaguerIncertitudes([pre]);
   renderForm();schedule();
 });
+
+/* ---------- mobile : feuille de résultats (barre du bas) ---------- */
+function feuille(ouvert){
+  document.body.classList.toggle('feuille',ouvert);
+  const b=document.getElementById('barre-btn');
+  if(b){b.setAttribute('aria-expanded',String(ouvert));b.querySelector('.barre-plus').textContent=ouvert?'Fermer ▾':'Détail ▴'}
+  const a=document.getElementById('resultats');
+  if(ouvert)(document.getElementById('feuille-fermer')||a).focus({preventScroll:true});
+  else if(b)b.focus({preventScroll:true});
+}
+document.getElementById('bar').addEventListener('click',e=>{if(e.target.closest('#barre-btn'))feuille(!document.body.classList.contains('feuille'))});
+document.getElementById('feuille-fermer').addEventListener('click',()=>feuille(false));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('feuille'))feuille(false)});
+// retour au bureau (rotation, redimensionnement) : la feuille n'a plus de sens, on la referme
+window.matchMedia?.('(max-width:959px)')?.addEventListener?.('change',e=>{if(!e.matches)feuille(false)});
 
 /* ---------- sauvegarde : export / import JSON, réinitialisation ---------- */
 const $=id=>document.getElementById(id);
