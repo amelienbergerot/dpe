@@ -86,7 +86,7 @@ export function applySimple(S) {
   // pignons mitoyens (est, puis ouest) : contre un logement chauffé, sans déperdition (adjacence 22) ni fenêtre
   const mitoyens = { non: [], un: ['ouest'], deux: ['ouest', 'est'] }[sm.mitoyen] ?? [];
   const murs = FACADES.map((o) => ({
-    nom: `Façade ${o}`, orientation: o, longueur: r2(cotes[o]), hauteur: r2(g.hauteur), adjacence: mitoyens.includes(o) ? 22 : 1, materiau: 1, epaisseur: 20, doublage: 1, enduit: false, iso: isoMur(sm.isoMurs), pb: 0, ph: 0
+    nom: `Façade ${o}`, orientation: o, longueur: r2(cotes[o]), hauteur: r2(g.hauteur), faitage: '', adjacence: mitoyens.includes(o) ? 22 : 1, materiau: 1, epaisseur: 20, doublage: 1, enduit: false, iso: isoMur(sm.isoMurs), pb: 0, ph: 0
   }));
   const pbs = [{ nom: 'Plancher bas', adj: 5, surface: r2(g.emprise), perimetre: r2(2 * (g.long + g.court)), type: 9, iso: isoPlancher(sm.isoPlancher) }];
   const amenage = sm.comble === 'amenage';

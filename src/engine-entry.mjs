@@ -17,3 +17,4 @@ export { mkEcsExtra, MAX_ECS_EXTRA } from './form.mjs';
 export { BOIS_PRINCIPAL, PAC_EAU, FAM_RELEVE } from './form.mjs';
 export { CLIM_TYPES, climGenerateur } from './form.mjs';
 export { VERANDA_ORIENTATIONS, cfgVeranda } from './form.mjs';
+export { hauteurMur } from './form.mjs';

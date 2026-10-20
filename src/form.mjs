@@ -60,7 +60,7 @@ export const APPOINT_IDS=[22,26,30,34,38,42,21,25,29,33,37,41,23,27,31,35,39,43,
 export { FAM, JOULE, EAU_EM, ECS_FAM, famCh, famEcs, ecsIdFor };
 
 /* ---------- état par défaut ---------- */
-export const mkMur=(nom,orientation,longueur,hauteur)=>({nom,orientation,longueur,hauteur,adjacence:1,materiau:12,epaisseur:20,doublage:3,enduit:false,iso:{mode:'epaisseur',type:3,epaisseur:6,resistance:2,periode:3,u:0.5},pb:0,ph:0});
+export const mkMur=(nom,orientation,longueur,hauteur)=>({nom,orientation,longueur,hauteur,faitage:'',adjacence:1,materiau:12,epaisseur:20,doublage:3,enduit:false,iso:{mode:'epaisseur',type:3,epaisseur:6,resistance:2,periode:3,u:0.5},pb:0,ph:0});
 export const SAMPLE=()=>({
   cp:'35000',alt:1,annee:1975,sh:100,niveaux:2,hsp:2.5,
   murs:[mkMur('Façade sud','sud',10,5),mkMur('Façade nord','nord',10,5),mkMur('Pignon est','est',5,5),mkMur('Pignon ouest','ouest',5,5)],
@@ -100,6 +100,8 @@ export const MAX_ECS_EXTRA=2;
 export const defaultState=()=>applySimple({...SAMPLE(),mode:'simple'});
 
 /* ---------- conversion vers le moteur ---------- */
+/** Hauteur effective d'un mur : pour un pignon (hauteur au faîtage supérieure à la hauteur du mur), hauteur + moitié du triangle, ce qui donne la bonne surface. */
+export const hauteurMur=(m)=>{const h=+m.hauteur||0,f=+m.faitage;return f>h&&h>0?h+(f-h)/2:h};
 export const lncCfg=iso=>iso&&iso.mode!=='aucune'?'4':'2';
 export function isoOut(i){
   switch(i.mode){
@@ -115,7 +117,7 @@ export function isoOut(i){
 export const jn=j=>j==='oui'?true:false;
 export function toEngine(S){
   const st={codePostal:S.cp,altitude:String(S.alt),anneeConstruction:+S.annee,surfaceHabitable:+S.sh,niveaux:+S.niveaux||1,hsp:+S.hsp||2.5};
-  st.murs=S.murs.map(m=>({nom:m.nom,orientation:m.orientation,longueur:+m.longueur,hauteur:+m.hauteur,adjacence:String(m.adjacence),
+  st.murs=S.murs.map(m=>({nom:m.nom,orientation:m.orientation,longueur:+m.longueur,hauteur:hauteurMur(m),adjacence:String(m.adjacence),
     cfgLnc:+m.adjacence===10?String(cfgVeranda(S.veranda)):lncCfg(m.iso),materiau:String(m.materiau),epaisseur:+m.epaisseur||undefined,doublage:String(m.doublage),enduit:!!m.enduit,isolation:isoOut(m.iso),
     plancherBas:Math.min(+m.pb||0,S.pbs.length-1),plancherHaut:Math.min(+m.ph||0,S.phs.length-1)}));
   st.planchersBas=S.pbs.map(p=>({nom:p.nom,adjacence:String(p.adj),surface:+p.surface,perimetre:+p.perimetre||0,type:String(p.type),cfgLnc:lncCfg(p.iso),isolation:isoOut(p.iso)}));
@@ -177,6 +179,7 @@ export function validate(S){
   for(const [nom,liste] of [['mur',S.murs],['plancher',S.pbs],['toiture',S.phs]])for(const x of liste)if(x.iso&&x.iso.mode==='u'&&!(+x.iso.u>0&&+x.iso.u<=6))return `U de « ${x.nom} » : indiquez une valeur entre 0 et 6 W/m²·K.`;
   for(const p of S.portes)if(p.u!==''&&p.u!==undefined&&p.u!==null&&!(+p.u>0&&+p.u<=6))return `U de la porte « ${p.nom} » : indiquez une valeur entre 0 et 6 W/m²·K, ou laissez vide.`;
   for(const m of S.murs)if(!(+m.longueur>0)||!(+m.hauteur>0))return `Le mur « ${m.nom} » n’a pas de dimensions.`;
+  for(const m of S.murs)if(m.faitage!==''&&m.faitage!==undefined&&m.faitage!==null&&!(+m.faitage>+m.hauteur&&+m.faitage<=+m.hauteur*3))return `Le mur « ${m.nom} » : la hauteur au faîtage doit dépasser la hauteur du mur (et rester raisonnable), ou être laissée vide.`;
   for(const p of S.pbs)if(!(+p.surface>0))return `Le plancher « ${p.nom} » n’a pas de surface.`;
   for(const p of S.phs)if(!(+p.surface>0))return `La toiture « ${p.nom} » n’a pas de surface.`;
   for(const b of S.baies)if(!(+b.largeur>0)||!(+b.hauteur>0))return `Les fenêtres « ${b.nom} » n’ont pas de dimensions.`;

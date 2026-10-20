@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0028**
+Prochain identifiant libre : **T-0029**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
@@ -11,6 +11,7 @@ Prochain identifiant libre : **T-0028**
 (rien)
 
 ## Terminé
+- T-0028 — Pignons : hauteur au faîtage (mode avancé), mesure en mode simple (427 tests) — 2026-10-20
 - T-0016 — Catalogue de chauffage complété (poêles bouilleurs et fioul/GPL/charbon, PAC eau glycolée, air chaud, radiateurs gaz, émetteurs électriques) ; PAC hybrides et génériques écartés (418 tests) — 2026-10-20
 - T-0023 — Ponts thermiques du mode simple : analysée puis clôturée sans changement (CANCELLED : l'écart restant est de la dispersion, pas un biais) — 2026-10-20
 - T-0025 — Véranda / loggia fermée : 93/102 maisons à ±10 % sur DPE réels (412 tests) — 2026-10-20

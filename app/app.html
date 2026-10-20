@@ -303,7 +303,7 @@ function altHint(){
   return z&&!Open3CL.altitudesPossibles(z).includes(3)?'Zone '+Open3CL.ZONE_LABEL[z]+' : pas de classe « plus de 800 m » dans la méthode 3CL.':null;
 }
 function wallInfo(i){
-  const m=S.murs[i];const brut=(+m.longueur||0)*(+m.hauteur||0);
+  const m=S.murs[i];const brut=(+m.longueur||0)*Open3CL.hauteurMur(m);
   let o=0;S.baies.forEach(b=>{if(+b.mur===i)o+=(+b.largeur||0)*(+b.hauteur||0)*(+b.nombre||1)});
   S.portes.forEach(b=>{if(+b.mur===i)o+=(+b.surface||0)*(+b.nombre||1)});
   return {brut,o,opaque:brut-o};
@@ -313,7 +313,8 @@ function secMurs(){
     <div class="grid">
       ${F('Orientation',sel(`murs.${i}.orientation`,ORIENT))}
       ${F('Longueur (m)',num(`murs.${i}.longueur`))}
-      ${F('Hauteur (m)',num(`murs.${i}.hauteur`),'Tous niveaux cumulés')}
+      ${F('Hauteur (m)',num(`murs.${i}.hauteur`),'Tous niveaux cumulés, jusqu’à l’égout')}
+      ${F('Hauteur au faîtage (m)',num(`murs.${i}.faitage`),'Facultatif : pour un pignon, le triangle au-dessus de l’égout est ajouté. Ne le renseignez pas sous des combles perdus.')}
       ${F('Donne sur',sel(`murs.${i}.adjacence`,ADJ_MUR,{r:1}))}
       ${F('Matériau de structure',sel(`murs.${i}.materiau`,MAT),null,'wide')}
       ${F('Épaisseur du mur (cm)',num(`murs.${i}.epaisseur`),'Hors isolant et doublage')}
