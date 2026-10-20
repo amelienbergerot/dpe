@@ -1,0 +1,639 @@
+<title>Estimateur DPE Maison</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Plan de page : un formulaire en sections repliables à gauche, un panneau de résultats fixe à droite (sous 960 px : barre de résultat collée en bas). */
+:root{
+  --bg:#edf0f2; --surface:#fafbfc; --sunken:#e3e8eb; --ink:#12202a; --muted:#566771; --line:#cbd5db;
+  --accent:#0d5b7c; --accent-ink:#ffffff; --accent-soft:#d6e8f0; --warn-bg:#fdf0d5; --warn-ink:#6b4300; --bad:#a3262a;
+  --bar:#2a7a9b; --bar2:#8fb9cb;
+  --f-display:'Bricolage Grotesque','Segoe UI',system-ui,sans-serif;
+  --f-body:'IBM Plex Sans','Segoe UI',system-ui,sans-serif;
+  --f-mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e161c; --surface:#16212a; --sunken:#0b1217; --ink:#e5edf1; --muted:#93a5b0; --line:#2b3a45;
+  --accent:#62bbdc; --accent-ink:#06222e; --accent-soft:#16384a; --warn-bg:#3a2d10; --warn-ink:#f2d89b; --bad:#ff8d8f;
+  --bar:#62bbdc; --bar2:#2e5a70; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e161c; --surface:#16212a; --sunken:#0b1217; --ink:#e5edf1; --muted:#93a5b0; --line:#2b3a45;
+  --accent:#62bbdc; --accent-ink:#06222e; --accent-soft:#16384a; --warn-bg:#3a2d10; --warn-ink:#f2d89b; --bad:#ff8d8f;
+  --bar:#62bbdc; --bar2:#2e5a70; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:20px 96px}
+.wrap{max-width:1180px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;line-height:1.15}
+h1{font-size:clamp(1.7rem,4vw,2.4rem);font-weight:700;letter-spacing:-.01em}
+h2{font-size:1.2rem;font-weight:700}
+h3{font-size:1rem;font-weight:700}
+.lead{color:var(--muted);max-width:68ch;margin:6px 0 0}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+.tag{font-family:var(--f-mono);font-size:.74rem;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+header .row{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
+.notice{background:var(--warn-bg);color:var(--warn-ink);border-radius:6px;padding:10px 14px;font-size:.88rem}
+.notice b{font-weight:600}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 400px;gap:24px;align-items:start}
+@media (max-width:959px){.layout{grid-template-columns:minmax(0,1fr)}}
+.form{display:flex;flex-direction:column;gap:12px;min-width:0}
+details.sec{background:var(--surface);border:1px solid var(--line);border-radius:8px}
+details.sec>summary{cursor:pointer;list-style:none;padding:14px 16px;display:flex;gap:10px;align-items:baseline;justify-content:space-between}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary h2::after{content:"";}
+summary .sum{font-family:var(--f-mono);font-size:.78rem;color:var(--muted);text-align:right}
+details.sec[open]>summary{border-bottom:1px solid var(--line)}
+.body{padding:16px;display:flex;flex-direction:column;gap:16px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:12px 14px}
+.grid .wide{grid-column:1/-1}
+.f{display:flex;flex-direction:column;gap:4px;min-width:0}
+.f>span{font-size:.8rem;font-weight:500;color:var(--muted)}
+.f small{font-size:.76rem;color:var(--muted)}
+input[type=number],input[type=text],select{width:100%;font:inherit;font-size:.95rem;color:var(--ink);background:var(--bg);
+  border:1px solid var(--line);border-radius:5px;padding:7px 9px;min-height:38px}
+input[type=number],.mono-in{font-family:var(--f-mono);font-size:.92rem}
+input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.chk{display:flex;gap:8px;align-items:center;font-size:.9rem;min-height:38px}
+.chk input{width:18px;height:18px;accent-color:var(--accent)}
+.card{border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--bg)}
+.card>header{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.card>header .f{flex:1;min-width:150px}
+.info{font-family:var(--f-mono);font-size:.78rem;color:var(--muted)}
+.info.bad{color:var(--bad)}
+.btn{font:inherit;font-size:.9rem;font-weight:500;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:5px;padding:7px 12px;cursor:pointer;min-height:36px}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.del{color:var(--bad)}
+.btn.small{padding:4px 10px;min-height:30px;font-size:.82rem}
+.row-actions{display:flex;gap:8px;flex-wrap:wrap}
+.help{font-size:.84rem;color:var(--muted);margin:0;max-width:72ch}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+/* résultats */
+aside{position:sticky;top:max(12px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:14px;min-width:0}
+@media (max-width:959px){aside{position:static}}
+.res{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:16px}
+.final{display:flex;gap:16px;align-items:center}
+.big{width:84px;height:84px;border-radius:8px;display:grid;place-items:center;font-family:var(--f-display);font-weight:700;font-size:3.4rem;flex:none}
+.final p{margin:0}
+.final .k{font-family:var(--f-mono);font-size:.82rem;color:var(--muted)}
+.final strong{font-family:var(--f-display);font-size:1.15rem}
+.ladders{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.ladder{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ladder h3{font-size:.82rem;font-family:var(--f-mono);font-weight:500;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin-bottom:3px}
+.lad{display:flex;align-items:center;gap:6px;height:25px}
+.lad .bar{height:100%;border-radius:3px;display:flex;align-items:center;padding-left:7px;font-family:var(--f-display);font-weight:700;font-size:.86rem}
+.lad .rng{font-family:var(--f-mono);font-size:.68rem;color:var(--muted);white-space:nowrap}
+.lad.on .bar{outline:2px solid var(--ink);outline-offset:1px}
+.lad .val{font-family:var(--f-mono);font-size:.78rem;font-weight:500;white-space:nowrap}
+.kv{display:grid;grid-template-columns:1fr auto;gap:4px 12px;font-size:.9rem;margin:0}
+.kv dt{color:var(--muted)} .kv dd{margin:0;font-family:var(--f-mono);text-align:right;font-variant-numeric:tabular-nums}
+.bars{display:flex;flex-direction:column;gap:7px}
+.bars .b{display:grid;grid-template-columns:104px 1fr 68px;gap:8px;align-items:center;font-size:.82rem}
+.bars .b .t{height:12px;background:var(--sunken);border-radius:2px;overflow:hidden}
+.bars .b .t i{display:block;height:100%;background:var(--bar)}
+.bars .b span:last-child{font-family:var(--f-mono);text-align:right;font-size:.76rem}
+table{border-collapse:collapse;width:100%;font-size:.86rem}
+th,td{padding:5px 6px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{font-weight:500;color:var(--muted);font-size:.76rem}
+td{font-family:var(--f-mono)}
+td:first-child{font-family:var(--f-body)}
+.chip{display:inline-block;min-width:22px;text-align:center;border-radius:3px;font-family:var(--f-display);font-weight:700;padding:0 6px}
+.err{background:var(--warn-bg);color:var(--bad);padding:10px 12px;border-radius:6px;font-size:.9rem}
+.small-print{font-size:.8rem;color:var(--muted);margin:0}
+.bottombar{position:fixed;left:0;right:0;bottom:0;z-index:20;background:var(--surface);border-top:1px solid var(--line);
+  padding:8px max(16px,env(safe-area-inset-left,0px)) calc(8px + env(safe-area-inset-bottom,0px));display:none;align-items:center;gap:12px}
+.bottombar .big{width:44px;height:44px;font-size:1.8rem;border-radius:6px}
+.bottombar a{margin-left:auto;color:var(--accent);font-size:.88rem;font-weight:500}
+@media (max-width:959px){.bottombar{display:flex}}
+@media (max-width:480px){.ladders{grid-template-columns:1fr}.bars .b{grid-template-columns:90px 1fr 60px}}
+footer{display:flex;flex-direction:column;gap:14px}
+footer ul{margin:0;padding-left:18px;font-size:.88rem;display:flex;flex-direction:column;gap:3px}
+footer a{color:var(--accent)}
+.cols2{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+@media (prefers-reduced-motion:no-preference){.big,.lad .bar{transition:background .2s,width .25s}}
+</style>
+
+<div class="wrap">
+<header>
+  <div class="row">
+    <h1>Estimateur DPE Maison</h1>
+    <span class="tag" id="engver">méthode 3CL-DPE 2021 · moteur Open3CL</span>
+  </div>
+  <p class="lead">Décrivez votre maison individuelle comme le ferait un diagnostiqueur. Le calcul réglementaire (arrêtés du 31 mars 2021 et du 13 août 2025) tourne dans votre navigateur et se met à jour à chaque modification.</p>
+</header>
+<div class="notice"><b>Estimation indicative, sans valeur légale.</b> Seul un DPE établi par un diagnostiqueur certifié, sur visite, est opposable pour une vente ou une location. Les valeurs ci-dessous sont un exemple de maison (Rennes, 1975) : remplacez-les par les vôtres.</div>
+
+<div class="layout">
+  <form class="form" id="form" autocomplete="off" onsubmit="return false"></form>
+
+  <aside id="resultats" aria-live="polite">
+    <div class="res" id="res"></div>
+    <p class="small-print">Chaque champ correspond à une donnée du formulaire officiel : le moteur retrouve lui-même les valeurs forfaitaires (U des parois, rendements, ponts thermiques) à partir de vos choix.</p>
+  </aside>
+</div>
+
+<footer>
+  <div class="cols2">
+    <div class="panel">
+      <h2>Fiabilité mesurée</h2>
+      <p class="help">Le moteur Open3CL a été rejoué sur 130 maisons individuelles issues de vrais DPE de l’ADEME (fichiers de test du projet). Pour 50 d’entre elles, nous avons décrit le logement avec ce formulaire (mêmes parois, fenêtres, chauffage, eau chaude) puis comparé au résultat officiel :</p>
+      <ul>
+        <li>énergie primaire à ±10 % de la valeur officielle : 46 maisons sur 50 ;</li>
+        <li>même étiquette énergie : 39 sur 50, à une étiquette près : 48 sur 50 ;</li>
+        <li>écart médian : environ +2 %.</li>
+      </ul>
+      <p class="help">Ces chiffres valent pour des descriptions fidèles, faites par un professionnel qui voit le bâti. Une saisie à l’estime, sans connaître l’épaisseur d’isolant ou l’année des équipements, s’écartera davantage.</p>
+    </div>
+    <div class="panel">
+      <h2>Ce que l’outil ne couvre pas</h2>
+      <ul>
+        <li>appartements et immeubles (seule la maison individuelle est gérée) ;</li>
+        <li>panneaux solaires, photovoltaïque, climatisation, vérandas ;</li>
+        <li>plusieurs systèmes d’eau chaude, chaudières saisies à la plaque signalétique ;</li>
+        <li>masques solaires proches ou lointains ;</li>
+        <li>valeurs U saisies directement à partir de justificatifs.</li>
+      </ul>
+      <p class="help">Les ponts thermiques sont déduits de la géométrie saisie (longueurs de liaisons plancher/mur, pourtour des menuiseries).</p>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Méthode et sources</h2>
+    <ul>
+      <li><a href="https://github.com/Open3CL/engine" target="_blank" rel="noopener">Open3CL, moteur de calcul 3CL-DPE open source (licence MIT)</a>, dont les tables sont celles de l’arrêté du 31 mars 2021 modifié ;</li>
+      <li><a href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000043604234" target="_blank" rel="noopener">Légifrance, arrêté du 31 mars 2021 relatif au DPE</a> et ses modifications (arrêté du 13 août 2025 : coefficient d’énergie primaire de l’électricité ramené à 1,9 depuis le 1er janvier 2026) ;</li>
+      <li><a href="https://observatoire-dpe-audit.ademe.fr/" target="_blank" rel="noopener">Observatoire DPE de l’ADEME</a> pour les DPE de référence ;</li>
+      <li>zones climatiques H1a à H3 déduites du département.</li>
+    </ul>
+    <p class="help">Étiquette finale = la moins bonne entre étiquette énergie (kWh d’énergie primaire par m² et par an) et étiquette climat (kg de CO₂ par m² et par an). Les coûts annuels utilisent les prix de référence de l’arrêté, pas vos tarifs réels.</p>
+  </div>
+</footer>
+</div>
+
+<div class="bottombar" id="bar"></div>
+
+<script>/*__BUNDLE__*/</script>
+<script>
+(function(){
+'use strict';
+const E=Open3CL.enums;
+const LS_KEY='dpe-maison-v1';
+
+/* ---------- libellés et catalogues ---------- */
+const cap=s=>s? s.charAt(0).toUpperCase()+s.slice(1):s;
+const lab=(table,id)=>cap(String((E[table]||{})[id]||id)).replace(/ nfc, nf\*\* et nf\*\*\*/,'');
+const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
+const opts=(table,ids)=>ids.map(i=>[i,lab(table,i)]);
+
+const ORIENT=[['sud','Sud'],['nord','Nord'],['est','Est'],['ouest','Ouest']];
+const ADJ_MUR=[[1,'Extérieur'],[8,'Garage'],[9,'Cellier'],[6,'Sous-sol non chauffé'],[7,'Autre local non chauffé'],[10,'Véranda ou loggia fermée']];
+const MAT=[[12,'Parpaing (blocs béton creux)'],[11,'Blocs béton pleins'],[13,'Béton banché'],[10,'Briques creuses'],[15,'Brique alvéolaire (monomur)'],[8,'Briques pleines'],[9,'Briques pleines doubles avec lame d’air'],[2,'Pierre (moellons, un seul matériau)'],[3,'Pierre avec remplissage tout venant'],[4,'Pisé ou terre crue'],[6,'Pan de bois avec remplissage'],[5,'Pan de bois sans remplissage'],[7,'Bois massif (rondins)'],[16,'Béton cellulaire avant 2013'],[17,'Béton cellulaire depuis 2013'],[18,'Ossature bois isolée, 2006 et après'],[24,'Ossature bois isolée, 2001-2005'],[26,'Ossature bois isolée, avant 2001'],[19,'Sandwich béton / isolant / béton'],[1,'Je ne sais pas']];
+const DOUBL=[[2,'Aucun doublage'],[5,'Doublage connu (plâtre, brique, bois)'],[3,'Doublage indéterminé ou lame d’air < 15 mm'],[4,'Doublage indéterminé, lame d’air > 15 mm'],[1,'Inconnu']];
+const ISO_MODE=[['aucune','Non isolé'],['epaisseur','Isolé, épaisseur d’isolant connue'],['resistance','Isolé, résistance thermique R connue'],['periode','Isolé, année d’isolation connue'],['inconnue','Isolé, caractéristiques inconnues'],['construction','Je ne sais pas (valeur selon l’année de construction)']];
+const ISO_TYPE_MUR=[[3,'Par l’intérieur (ITI)'],[4,'Par l’extérieur (ITE)'],[5,'Répartie (ITR)'],[6,'Intérieur + extérieur']];
+const ISO_TYPE_PL=[[3,'Sous la dalle / sous le plancher'],[4,'Au-dessus / sur le plancher']];
+const PERIODES=range(1,10).map(i=>[i,lab('periode_isolation',i)]);
+const ADJ_PB=[[5,'Terre-plein'],[3,'Vide sanitaire'],[6,'Sous-sol non chauffé'],[8,'Garage'],[9,'Cellier'],[1,'Extérieur (porche, passage)']];
+const TYPE_PB=[[9,'Dalle béton'],[11,'Entrevous terre cuite et poutrelles béton'],[12,'Entrevous isolant'],[10,'Plancher bois sur solives bois'],[2,'Plancher avec ou sans remplissage'],[8,'Voûtains briques ou moellons'],[1,'Je ne sais pas']];
+const ADJ_PH=[[11,'Combles perdus fortement ventilés (tuiles)'],[12,'Combles perdus faiblement ventilés'],[13,'Combles perdus très faiblement ventilés'],[1,'Toiture directement sur l’extérieur (rampants, combles aménagés, toit-terrasse)'],[8,'Garage'],[7,'Autre local non chauffé']];
+const TYPE_PH=[[4,'Plafond entre solives bois'],[9,'Plafond bois sur solives bois'],[8,'Dalle béton'],[11,'Entrevous terre cuite et poutrelles béton'],[12,'Combles aménagés sous rampant'],[14,'Plaque de plâtre'],[16,'Bac acier'],[2,'Plafond avec ou sans remplissage'],[1,'Je ne sais pas']];
+const VITRAGE=[[2,'Double vitrage'],[1,'Simple vitrage'],[3,'Triple vitrage'],[4,'Survitrage']];
+const MENUIS=[[5,'PVC'],[3,'Bois'],[4,'Bois / métal'],[6,'Métal avec rupture de pont thermique'],[7,'Métal sans rupture de pont thermique']];
+const TBAIE=[[4,'Fenêtre battante'],[5,'Fenêtre coulissante'],[7,'Porte-fenêtre battante sans soubassement'],[8,'Porte-fenêtre battante avec soubassement'],[6,'Porte-fenêtre coulissante']];
+const FERME=[[1,'Aucune fermeture'],[4,'Volet roulant PVC ou bois (< 12 mm)'],[6,'Volet roulant PVC ou bois (> 12 mm)'],[3,'Volet roulant alu'],[5,'Volet battant ou persienne (< 22 mm)'],[7,'Volet battant ou persienne (> 22 mm)'],[2,'Jalousie, persienne à ajours, store vénitien'],[8,'Fermeture isolée sans ajours']];
+const POSE=[[2,'Nu intérieur'],[1,'Nu extérieur'],[3,'En tunnel']];
+const GAZ=[[1,'Air'],[2,'Argon ou krypton'],[3,'Inconnu']];
+const PORTE=[[1,'Bois, pleine'],[2,'Bois, vitrage < 30 %'],[3,'Bois, vitrage 30-60 %'],[4,'Bois, double vitrage'],[5,'PVC, pleine'],[8,'PVC, double vitrage'],[9,'Métal, pleine'],[13,'Pleine isolée (toute menuiserie)'],[15,'Isolée avec double vitrage'],[14,'Précédée d’un sas'],[16,'Autre']];
+const VENT=opts('type_ventilation',[1,2,25,3,4,5,6,7,8,9,13,14,15,19,20,26,27,28,34]);
+
+/* familles de générateurs de chauffage : ids du moteur, énergie, type d'émetteurs, correspondance ECS */
+const gen=(a,b)=>range(a,b);
+const FAM=[
+ {k:'gaz',nom:'Chaudière gaz naturel',e:2,em:'eau',ids:gen(85,97),off:-40,comb:true},
+ {k:'fioul',nom:'Chaudière fioul',e:3,em:'eau',ids:gen(75,84),off:-40,comb:true},
+ {k:'gpl',nom:'Chaudière propane / butane',e:9,em:'eau',ids:gen(127,139),off:-35,comb:true},
+ {k:'buche',nom:'Chaudière bois bûches',e:4,em:'eau',ids:gen(55,61),off:-40,comb:true},
+ {k:'granule',nom:'Chaudière bois granulés',e:5,em:'eau',ids:gen(69,74),off:-40,comb:true},
+ {k:'plaq',nom:'Chaudière bois plaquettes',e:6,em:'eau',ids:gen(62,68),off:-40,comb:true},
+ {k:'charbon',nom:'Chaudière charbon',e:11,em:'eau',ids:gen(120,126),off:-35,comb:true},
+ {k:'celec',nom:'Chaudière électrique',e:1,em:'eau',ids:[106],ecs:{106:118}},
+ {k:'pacae',nom:'Pompe à chaleur air/eau',e:1,em:'eau',ids:gen(4,7)},
+ {k:'pacee',nom:'Pompe à chaleur eau/eau',e:1,em:'eau',ids:gen(8,11)},
+ {k:'pacgeo',nom:'Pompe à chaleur géothermique',e:1,em:'eau',ids:gen(16,19)},
+ {k:'pacaa',nom:'Pompe à chaleur air/air (split)',e:1,em:'aa',ids:gen(1,3)},
+ {k:'joule',nom:'Chauffage électrique direct (effet Joule)',e:1,em:'joule'},
+ {k:'poele',nom:'Poêle, insert ou foyer bois (chauffage principal)',e:4,em:'poele',ids:[...gen(20,43)]},
+ {k:'poeleg',nom:'Poêle à granulés (chauffage principal)',e:5,em:'poele',ids:gen(44,46)},
+ {k:'reseau',nom:'Réseau de chaleur',e:8,em:'eau',ids:[107,108],ecs:{107:72,108:73}}
+];
+const JOULE=[
+ {l:'Convecteurs électriques',g:98,em:1},{l:'Panneaux rayonnants',g:99,em:2},{l:'Radiateurs électriques (NF, à inertie)',g:100,em:3},
+ {l:'Autres émetteurs à effet Joule (anciens)',g:101,em:4},{l:'Plafond rayonnant électrique',g:102,em:6},{l:'Plancher rayonnant électrique',g:102,em:8},
+ {l:'Radiateurs à accumulation',g:104,em:10}
+];
+const EAU_EM=[
+ {l:'Radiateurs bitube avec robinets thermostatiques',b:39,h:38,reg:2},{l:'Radiateurs bitube sans robinets thermostatiques',b:35,h:34,reg:1},
+ {l:'Radiateurs monotube avec robinets thermostatiques',b:31,h:30,reg:2},{l:'Radiateurs monotube sans robinets thermostatiques',b:27,h:26,reg:1},
+ {l:'Plancher chauffant à eau',b:14,h:13,reg:2},{l:'Ventilo-convecteurs',b:49,h:48,reg:2}
+];
+const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum de température'],[2,'Programmateur central sans minimum de température'],[4,'Programmation par pièce'],[5,'Programmation par pièce avec détection de présence']];
+const PER_EM=[[3,'Après 2000'],[2,'1981 à 2000'],[1,'Avant 1981']];
+const APPOINT_IDS=[22,26,30,34,38,42,21,25,29,33,37,41,23,27,31,35,39,43,20,24,28,32,36,40,44,45,46];
+const ECS_FAM=[
+ {k:'ballon',nom:'Ballon électrique',e:1,ids:[69,70,71,68],stock:3,vol:200},
+ {k:'instant',nom:'Chauffe-eau électrique instantané',e:1,ids:[117],stock:1,vol:0},
+ {k:'cet',nom:'Chauffe-eau thermodynamique',e:1,ids:[6,5,4,9,8,7,3,2,1],stock:3,vol:200},
+ {k:'pacds',nom:'PAC double service (chauffage + eau chaude)',e:1,ids:[12,11,10],stock:3,vol:200},
+ {k:'gazi',nom:'Chauffe-eau gaz instantané',e:2,ids:gen(63,67),stock:1,vol:0},
+ {k:'gaza',nom:'Chauffe-eau gaz à accumulation',e:2,ids:gen(58,62),stock:3,vol:150},
+ {k:'gpli',nom:'Chauffe-eau propane / butane instantané',e:9,ids:gen(110,114),stock:1,vol:0},
+ {k:'gpla',nom:'Chauffe-eau propane / butane à accumulation',e:9,ids:gen(105,109),stock:3,vol:150}
+];
+const famCh=k=>FAM.find(f=>f.k===k);
+const famEcs=k=>ECS_FAM.find(f=>f.k===k);
+const ecsIdFor=(f,id)=> f.ecs? f.ecs[id] : (f.off!=null? id+f.off : null);
+
+/* ---------- état ---------- */
+const mkMur=(nom,orientation,longueur,hauteur)=>({nom,orientation,longueur,hauteur,adjacence:1,materiau:12,epaisseur:20,doublage:3,iso:{mode:'epaisseur',type:3,epaisseur:6,resistance:2,periode:3},pb:0,ph:0});
+const SAMPLE=()=>({
+  cp:'35000',alt:1,annee:1975,sh:100,niveaux:2,hsp:2.5,
+  murs:[mkMur('Façade sud','sud',10,5),mkMur('Façade nord','nord',10,5),mkMur('Pignon est','est',5,5),mkMur('Pignon ouest','ouest',5,5)],
+  pbs:[{nom:'Dalle sur terre-plein',adj:5,surface:50,perimetre:30,type:9,iso:{mode:'construction',type:3,epaisseur:5,resistance:1.5,periode:3}}],
+  phs:[{nom:'Combles perdus',adj:11,surface:50,type:4,iso:{mode:'epaisseur',type:3,epaisseur:20,resistance:5,periode:3}}],
+  baies:[
+    {nom:'Fenêtres sud',mur:0,largeur:1.2,hauteur:1.2,nombre:4,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'},
+    {nom:'Fenêtres nord',mur:1,largeur:1,hauteur:1.2,nombre:2,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'},
+    {nom:'Fenêtre est',mur:2,largeur:0.8,hauteur:1.2,nombre:1,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'},
+    {nom:'Fenêtre ouest',mur:3,largeur:0.8,hauteur:1.2,nombre:1,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'}],
+  portes:[{nom:'Porte d’entrée',mur:1,surface:2,nombre:1,type:1,pose:2,joints:'oui'}],
+  vent:{type:1,traversant:true},
+  ch:[{fam:'gaz',modele:88,surface:'',emIdx:0,haute:false,reg:true,interm:3,per:3,puissance:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:true}],
+  ecs:{fam:'ballon',modele:69,volume:200,pieces:false,hors:false}
+});
+let S=SAMPLE();
+try{const raw=localStorage.getItem(LS_KEY);if(raw){const o=JSON.parse(raw);if(o&&o.v===1&&o.s&&o.s.murs)S=o.s}}catch(e){}
+
+/* ---------- helpers de rendu ---------- */
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const idof=p=>'f-'+p.replace(/\./g,'-');
+const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
+const set=(o,p,v)=>{const ks=p.split('.');const l=ks.pop();const t=ks.reduce((a,k)=>a[k],o);t[l]=v};
+const F=(label,inner,hint,cls)=>`<label class="f ${cls||''}"><span>${label}</span>${inner}${hint?`<small>${hint}</small>`:''}</label>`;
+const num=(p,o={})=>`<input id="${idof(p)}" type="number" inputmode="decimal" step="${o.step??'any'}" min="${o.min??0}" data-p="${p}" data-t="n" value="${esc(get(S,p)??'')}">`;
+const txt=(p)=>`<input id="${idof(p)}" type="text" data-p="${p}" data-t="s" value="${esc(get(S,p)??'')}">`;
+const sel=(p,list,o={})=>`<select id="${idof(p)}" data-p="${p}" data-t="${o.t||'k'}"${o.r?' data-r="1"':''}>${list.map(([k,l])=>`<option value="${esc(k)}"${String(k)===String(get(S,p))?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
+const chk=(p,label,o={})=>`<label class="chk"><input id="${idof(p)}" type="checkbox" data-p="${p}" data-t="b"${o.r?' data-r="1"':''}${get(S,p)?' checked':''}>${label}</label>`;
+const btn=(act,label,cls='',extra='')=>`<button type="button" class="btn ${cls}" data-act="${act}" ${extra}>${label}</button>`;
+
+function isoHtml(p,kind){
+  const m=get(S,p+'.mode');
+  const typeList=kind==='mur'?ISO_TYPE_MUR:ISO_TYPE_PL;
+  let h=F('Isolation',sel(p+'.mode',ISO_MODE,{r:1}),null,'wide');
+  if(m==='epaisseur'||m==='resistance'||m==='periode') h+=F('Position de l’isolant',sel(p+'.type',typeList));
+  if(m==='epaisseur') h+=F('Épaisseur d’isolant (cm)',num(p+'.epaisseur'));
+  if(m==='resistance') h+=F('Résistance R (m²·K/W)',num(p+'.resistance',{step:0.1}));
+  if(m==='periode') h+=F('Année de l’isolation',sel(p+'.periode',PERIODES));
+  return h;
+}
+const murOpts=()=>S.murs.map((m,i)=>[i,m.nom||('Mur '+(i+1))]);
+
+/* ---------- formulaire ---------- */
+function secLogement(){
+  const z=Open3CL.zoneFromCode(S.cp);
+  const zl=z?Open3CL.ZONE_LABEL[z]:null;
+  return `<details class="sec" open><summary><h2>Le logement</h2><span class="sum" id="sum-log"></span></summary><div class="body">
+  <div class="grid">
+    ${F('Code postal',`<input id="f-cp" type="text" inputmode="numeric" maxlength="5" data-p="cp" data-t="s" data-r="1" value="${esc(S.cp)}">`,zl?`Zone climatique ${esc(zl)}`:'<span class="bad" style="color:var(--bad)">Code postal inconnu</span>')}
+    ${F('Altitude',sel('alt',[[1,'Moins de 400 m'],[2,'400 à 800 m'],[3,'Plus de 800 m']]))}
+    ${F('Année de construction',num('annee',{step:1}))}
+    ${F('Surface habitable (m²)',num('sh'))}
+    ${F('Niveaux chauffés',num('niveaux',{step:1,min:1}))}
+    ${F('Hauteur sous plafond (m)',num('hsp',{step:0.05}))}
+  </div></div></details>`;
+}
+function wallInfo(i){
+  const m=S.murs[i];const brut=(+m.longueur||0)*(+m.hauteur||0);
+  let o=0;S.baies.forEach(b=>{if(+b.mur===i)o+=(+b.largeur||0)*(+b.hauteur||0)*(+b.nombre||1)});
+  S.portes.forEach(b=>{if(+b.mur===i)o+=(+b.surface||0)*(+b.nombre||1)});
+  return {brut,o,opaque:brut-o};
+}
+function secMurs(){
+  const cards=S.murs.map((m,i)=>`<div class="card"><header>${F('Nom',txt(`murs.${i}.nom`))}${S.murs.length>1?btn('del-mur','Supprimer','del small',`data-i="${i}"`):''}</header>
+    <div class="grid">
+      ${F('Orientation',sel(`murs.${i}.orientation`,ORIENT))}
+      ${F('Longueur (m)',num(`murs.${i}.longueur`))}
+      ${F('Hauteur (m)',num(`murs.${i}.hauteur`),'Tous niveaux cumulés')}
+      ${F('Donne sur',sel(`murs.${i}.adjacence`,ADJ_MUR,{r:1}))}
+      ${F('Matériau de structure',sel(`murs.${i}.materiau`,MAT),null,'wide')}
+      ${F('Épaisseur du mur (cm)',num(`murs.${i}.epaisseur`),'Hors isolant et doublage')}
+      ${F('Doublage intérieur',sel(`murs.${i}.doublage`,DOUBL))}
+      ${isoHtml(`murs.${i}.iso`,'mur')}
+      ${S.pbs.length>1?F('Plancher bas rattaché',sel(`murs.${i}.pb`,S.pbs.map((p,k)=>[k,p.nom||('Plancher '+(k+1))]))):''}
+      ${S.phs.length>1?F('Plancher haut rattaché',sel(`murs.${i}.ph`,S.phs.map((p,k)=>[k,p.nom||('Plafond '+(k+1))]))):''}
+    </div>
+    <div class="info" id="wi-${i}"></div></div>`).join('');
+  return `<details class="sec" open><summary><h2>Murs</h2><span class="sum">${S.murs.length} mur${S.murs.length>1?'s':''}</span></summary><div class="body">
+    <p class="help">Un mur par façade ou par type de paroi. La surface opaque est la surface brute moins les fenêtres et portes rattachées au mur.</p>
+    ${cards}<div class="row-actions">${btn('add-mur','Ajouter un mur','primary small')}</div></div></details>`;
+}
+function secPb(){
+  const cards=S.pbs.map((p,i)=>{const lnc=![5,1].includes(+p.adj);const per=[3,5,6].includes(+p.adj);
+    return `<div class="card"><header>${F('Nom',txt(`pbs.${i}.nom`))}${S.pbs.length>1?btn('del-pb','Supprimer','del small',`data-i="${i}"`):''}</header><div class="grid">
+    ${F('Sous le plancher',sel(`pbs.${i}.adj`,ADJ_PB,{r:1}))}
+    ${F('Surface (m²)',num(`pbs.${i}.surface`))}
+    ${per?F('Périmètre (m)',num(`pbs.${i}.perimetre`),'Longueur de dalle en contact avec le sol ou le vide sanitaire'):''}
+    ${F('Type de plancher',sel(`pbs.${i}.type`,TYPE_PB))}
+    ${isoHtml(`pbs.${i}.iso`,'pl')}
+    </div></div>`}).join('');
+  return `<details class="sec" open><summary><h2>Plancher bas</h2><span class="sum">${S.pbs.reduce((a,p)=>a+(+p.surface||0),0).toFixed(0)} m²</span></summary><div class="body">${cards}<div class="row-actions">${btn('add-pb','Ajouter un plancher bas','small')}</div></div></details>`;
+}
+function secPh(){
+  const cards=S.phs.map((p,i)=>`<div class="card"><header>${F('Nom',txt(`phs.${i}.nom`))}${S.phs.length>1?btn('del-ph','Supprimer','del small',`data-i="${i}"`):''}</header><div class="grid">
+    ${F('Au-dessus du plafond',sel(`phs.${i}.adj`,ADJ_PH,{r:1}),null,'wide')}
+    ${F('Surface (m²)',num(`phs.${i}.surface`),[11,12,13].includes(+p.adj)?'Surface du plafond (au sol des combles)':'Surface de la toiture')}
+    ${F('Type de plafond',sel(`phs.${i}.type`,TYPE_PH))}
+    ${isoHtml(`phs.${i}.iso`,'pl')}
+    </div></div>`).join('');
+  return `<details class="sec" open><summary><h2>Toiture et plafond</h2><span class="sum">${S.phs.reduce((a,p)=>a+(+p.surface||0),0).toFixed(0)} m²</span></summary><div class="body">${cards}<div class="row-actions">${btn('add-ph','Ajouter une toiture','small')}</div></div></details>`;
+}
+function secBaies(){
+  const cards=S.baies.map((b,i)=>`<div class="card"><header>${F('Nom',txt(`baies.${i}.nom`))}${btn('del-baie','Supprimer','del small',`data-i="${i}"`)}</header><div class="grid">
+    ${F('Dans le mur',sel(`baies.${i}.mur`,murOpts(),{t:'i'}))}
+    ${F('Largeur (m)',num(`baies.${i}.largeur`,{step:0.05}))}
+    ${F('Hauteur (m)',num(`baies.${i}.hauteur`,{step:0.05}))}
+    ${F('Nombre identiques',num(`baies.${i}.nombre`,{step:1,min:1}))}
+    ${F('Type',sel(`baies.${i}.type`,TBAIE))}
+    ${F('Vitrage',sel(`baies.${i}.vitrage`,VITRAGE,{r:1}))}
+    ${F('Menuiserie',sel(`baies.${i}.menuiserie`,MENUIS))}
+    ${F('Fermeture',sel(`baies.${i}.fermeture`,FERME))}
+    ${F('Pose',sel(`baies.${i}.pose`,POSE))}
+    ${+b.vitrage!==1?F('Gaz de la lame',sel(`baies.${i}.gaz`,GAZ))+F('Épaisseur de la lame (mm)',num(`baies.${i}.lame`,{step:1})):''}
+    ${F('Joints d’étanchéité',sel(`baies.${i}.joints`,[['oui','Oui'],['non','Non'],['ns','Ne sait pas (traité comme non)']],{t:'s'}))}
+    ${+b.vitrage!==1?chk(`baies.${i}.vir`,'Vitrage à isolation renforcée (peu émissif)'):''}
+    </div></div>`).join('');
+  const tot=S.baies.reduce((a,b)=>a+(+b.largeur||0)*(+b.hauteur||0)*(+b.nombre||1),0);
+  return `<details class="sec" open><summary><h2>Fenêtres</h2><span class="sum">${tot.toFixed(1)} m²</span></summary><div class="body">${cards}<div class="row-actions">${btn('add-baie','Ajouter des fenêtres','primary small')}</div></div></details>`;
+}
+function secPortes(){
+  const cards=S.portes.map((b,i)=>`<div class="card"><header>${F('Nom',txt(`portes.${i}.nom`))}${btn('del-porte','Supprimer','del small',`data-i="${i}"`)}</header><div class="grid">
+    ${F('Dans le mur',sel(`portes.${i}.mur`,murOpts(),{t:'i'}))}
+    ${F('Surface d’une porte (m²)',num(`portes.${i}.surface`,{step:0.1}))}
+    ${F('Nombre',num(`portes.${i}.nombre`,{step:1,min:1}))}
+    ${F('Type',sel(`portes.${i}.type`,PORTE),null,'wide')}
+    ${F('Pose',sel(`portes.${i}.pose`,POSE))}
+    ${F('Joints d’étanchéité',sel(`portes.${i}.joints`,[['oui','Oui'],['non','Non'],['ns','Ne sait pas (traité comme non)']],{t:'s'}))}
+    </div></div>`).join('');
+  return `<details class="sec"><summary><h2>Portes</h2><span class="sum">${S.portes.length}</span></summary><div class="body">${cards}<div class="row-actions">${btn('add-porte','Ajouter une porte','small')}</div></div></details>`;
+}
+function secVent(){
+  return `<details class="sec"><summary><h2>Ventilation</h2><span class="sum">${esc(lab('type_ventilation',S.vent.type)).slice(0,34)}</span></summary><div class="body"><div class="grid">
+    ${F('Système',sel('vent.type',VENT),null,'wide')}
+    ${chk('vent.traversant','Logement exposé sur plusieurs façades')}
+    </div><p class="help">Sans système mécanique ni entrées d’air, choisissez « Ventilation par ouverture des fenêtres ».</p></div></details>`;
+}
+function chauffageCard(c,i){
+  const f=famCh(c.fam);
+  const modeles=f.em==='joule'?JOULE.map((j,k)=>[k,j.l]):f.ids.map(id=>[id,lab('type_generateur_ch',id)]);
+  let em='';
+  if(f.em==='eau'){
+    em=F('Émetteurs',sel(`ch.${i}.emIdx`,EAU_EM.map((e,k)=>[k,e.l]),{t:'i'}),null,'wide')+chk(`ch.${i}.haute`,'Départ à haute température (≥ 65 °C : anciennes chaudières, radiateurs fonte)');
+  }
+  if(f.em==='joule') em=chk(`ch.${i}.reg`,'Régulation pièce par pièce (thermostats)');
+  const combustion=f.comb;
+  return `<div class="card"><header><h3>Installation ${i+1}</h3>${S.ch.length>1?btn('del-ch','Supprimer','del small',`data-i="${i}"`):''}</header><div class="grid">
+    ${F('Type de chauffage',sel(`ch.${i}.fam`,FAM.map(x=>[x.k,x.nom]),{t:'s',r:1}),null,'wide')}
+    ${F(f.em==='joule'?'Émetteurs':'Modèle et année d’installation',sel(`ch.${i}.modele`,modeles,{t:'i'}),null,'wide')}
+    ${S.ch.length>1?F('Surface chauffée (m²)',num(`ch.${i}.surface`),i===S.ch.length-1?'Laisser vide pour le reste du logement':null):''}
+    ${em}
+    ${f.em==='eau'||f.em==='poele'||f.em==='aa'?F('Programmation',sel(`ch.${i}.interm`,INTERM,{t:'i'})):''}
+    ${f.em==='joule'?F('Programmation',sel(`ch.${i}.interm`,INTERM,{t:'i'})):''}
+    ${f.em==='eau'?F('Âge des émetteurs',sel(`ch.${i}.per`,PER_EM,{t:'i'})):''}
+    ${combustion||f.k.startsWith('pac')&&f.em==='eau'||f.k==='celec'?F('Puissance du générateur (kW)',num(`ch.${i}.puissance`),'Optionnel, plaque signalétique. Sinon estimée.'):''}
+    ${combustion?chk(`ch.${i}.ventouse`,'Chaudière étanche (ventouse)'):''}
+    ${chk(`ch.${i}.hors`,'Générateur hors volume chauffé (garage, cellier)')}
+    </div>
+    <hr>
+    <div class="grid">
+    ${chk(`ch.${i}.appoint.on`,'Appoint bois (poêle, insert, foyer)',{r:1})}
+    ${c.appoint.on?F('Appareil d’appoint',sel(`ch.${i}.appoint.gen`,APPOINT_IDS.map(id=>[id,lab('type_generateur_ch',id)]),{t:'i'}),null,'wide'):''}
+    </div></div>`;
+}
+function secChauffage(){
+  const eauOk=S.ch.length&&famCh(S.ch[0].fam).comb;
+  return `<details class="sec" open><summary><h2>Chauffage</h2><span class="sum">${esc(famCh(S.ch[0].fam).nom)}</span></summary><div class="body">
+    ${S.ch.map(chauffageCard).join('')}
+    <div class="row-actions">${S.ch.length<3?btn('add-ch','Ajouter une installation (autre partie de la maison)','small'):''}</div>
+    <p class="help">Une seule installation suffit en général. Ajoutez-en une si deux parties de la maison ont des systèmes différents (rez-de-chaussée et étage, par exemple).</p>
+    </div></details>`;
+}
+function secEcs(){
+  const c=S.ch[0];const f=famCh(c.fam);
+  const mixOk=ecsIdFor(f,c.modele)!=null&&f.em!=='joule';
+  let body;
+  if(mixOk){
+    body=chk('ch.0.ecsMixte','L’eau chaude est produite par le même appareil que le chauffage',{r:1});
+  } else body='';
+  const sep=!(mixOk&&c.ecsMixte);
+  const e=S.ecs, ef=famEcs(e.fam);
+  const sepHtml=sep?`<div class="grid">
+    ${F('Production d’eau chaude',sel('ecs.fam',ECS_FAM.map(x=>[x.k,x.nom]),{t:'s',r:1}),null,'wide')}
+    ${F('Modèle ou année',sel('ecs.modele',ef.ids.map(id=>[id,lab('type_generateur_ecs',id)]),{t:'i'}),null,'wide')}
+    ${ef.stock===3?F('Volume du ballon (L)',num('ecs.volume',{step:10})):''}
+    ${chk('ecs.pieces','Pièces d’eau éloignées du générateur (réseau long)')}
+    ${chk('ecs.hors','Ballon hors volume chauffé (garage, cellier)')}
+  </div>`:'';
+  return `<details class="sec"><summary><h2>Eau chaude sanitaire</h2><span class="sum">${sep?esc(ef.nom):'avec le chauffage'}</span></summary><div class="body">${body}${sepHtml}</div></details>`;
+}
+function renderForm(focusId){
+  const open={};document.querySelectorAll('#form details.sec').forEach((d,i)=>open[i]=d.open);
+  document.getElementById('form').innerHTML=[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secVent(),secChauffage(),secEcs()].join('');
+  if(Object.keys(open).length)document.querySelectorAll('#form details.sec').forEach((d,i)=>{if(i in open)d.open=open[i]});
+  if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true})}
+}
+
+/* ---------- conversion vers le moteur ---------- */
+const lncCfg=iso=>iso&&iso.mode!=='aucune'?'4':'2';
+function isoOut(i){
+  switch(i.mode){
+    case 'aucune':return {methode:'aucune'};
+    case 'epaisseur':return {type:String(i.type),methode:'epaisseur',epaisseur:+i.epaisseur||0};
+    case 'resistance':return {type:String(i.type),methode:'resistance',resistance:+i.resistance||0};
+    case 'periode':return {type:String(i.type),methode:'periode',periode:String(i.periode)};
+    case 'inconnue':return {type:'9',methode:'inconnue'};
+    default:return {type:'1',methode:'construction'};
+  }
+}
+const jn=j=>j==='oui'?true:false;
+function toEngine(){
+  const st={codePostal:S.cp,altitude:String(S.alt),anneeConstruction:+S.annee,surfaceHabitable:+S.sh,niveaux:+S.niveaux||1,hsp:+S.hsp||2.5};
+  st.murs=S.murs.map(m=>({nom:m.nom,orientation:m.orientation,longueur:+m.longueur,hauteur:+m.hauteur,adjacence:String(m.adjacence),
+    cfgLnc:lncCfg(m.iso),materiau:String(m.materiau),epaisseur:+m.epaisseur||undefined,doublage:String(m.doublage),isolation:isoOut(m.iso),
+    plancherBas:Math.min(+m.pb||0,S.pbs.length-1),plancherHaut:Math.min(+m.ph||0,S.phs.length-1)}));
+  st.planchersBas=S.pbs.map(p=>({nom:p.nom,adjacence:String(p.adj),surface:+p.surface,perimetre:+p.perimetre||0,type:String(p.type),cfgLnc:lncCfg(p.iso),isolation:isoOut(p.iso)}));
+  st.planchersHauts=S.phs.map(p=>{const comble=[11,12,13].includes(+p.adj);
+    return {nom:p.nom,adjacence:String(p.adj),surface:+p.surface,surfaceAiu:+p.surface,surfaceAue:comble?+p.surface*1.15:+p.surface,type:String(p.type),cfgLnc:lncCfg(p.iso),isolation:isoOut(p.iso)}});
+  st.baies=S.baies.map(b=>({nom:b.nom,mur:+b.mur,orientation:S.murs[+b.mur]?.orientation||'sud',largeur:+b.largeur,hauteur:+b.hauteur,nombre:+b.nombre||1,
+    vitrage:String(b.vitrage),menuiserie:String(b.menuiserie),type:String(b.type),fermeture:String(b.fermeture),pose:String(b.pose),gaz:String(b.gaz),lame:+b.lame||16,vir:!!b.vir,joints:jn(b.joints)}));
+  st.portes=S.portes.map(p=>({nom:p.nom,mur:+p.mur,surface:+p.surface,nombre:+p.nombre||1,type:String(p.type),pose:String(p.pose),joints:jn(p.joints)}));
+  st.ventilation={type:String(S.vent.type),plusieursFacades:!!S.vent.traversant};
+  st.chauffages=S.ch.map((c,i)=>{const f=famCh(c.fam);
+    const o={surface:+c.surface||undefined,energie:f.e,intermittence:+c.interm||1,periodeEmetteur:+c.per||3,puissance:+c.puissance||undefined,ventouse:!!c.ventouse,horsVolumeChauffe:!!c.hors};
+    if(f.em==='joule'){const j=JOULE[+c.modele]||JOULE[0];o.generateur=j.g;o.emission=j.em;o.typeChauffage=1;o.temperature=1;o.regulation=c.reg===false?1:2}
+    else if(f.em==='eau'){const e=EAU_EM[+c.emIdx]||EAU_EM[0];o.generateur=+c.modele;o.emission=c.haute?e.h:e.b;o.typeChauffage=2;o.temperature=c.haute?4:3;o.regulation=e.reg}
+    else if(f.em==='aa'){o.generateur=+c.modele;o.emission=42;o.typeChauffage=1;o.temperature=1;o.regulation=2}
+    else {o.generateur=+c.modele;o.emission=21;o.typeChauffage=1;o.temperature=1;o.regulation=2}
+    const ecsId=ecsIdFor(f,+c.modele);
+    if(i===0&&f.em!=='joule'&&ecsId!=null&&c.ecsMixte){o.ecsMixte=true;o.generateurEcs=ecsId}
+    if(c.appoint.on){const g=+c.appoint.gen;o.appoint={generateur:g,energie:g>=44?5:4,emission:21,regulation:2}}
+    return o});
+  const c0=S.ch[0],f0=famCh(c0.fam);
+  const mixte=!!st.chauffages[0].ecsMixte;
+  const e=S.ecs, ef=famEcs(e.fam);
+  st.ecs=mixte?{}:{generateur:+e.modele,energie:ef.e,stockage:ef.stock,volume:ef.stock===3?(+e.volume||ef.vol):0,piecesNonContigues:!!e.pieces,horsVolumeChauffe:!!e.hors};
+  return st;
+}
+
+/* ---------- résultats ---------- */
+const LET='ABCDEFG';
+const COL=[['#2f9e44','#fff'],['#33cc31','#0b2b0b'],['#cbfc34','#2b3300'],['#fbfe06','#333300'],['#fccc05','#3a2c00'],['#fc9935','#3a1d00'],['#fc0205','#fff']];
+const T_EP=[70,110,180,250,330,420], T_GES=[6,11,30,50,70,100];
+const idxOf=(v,T)=>{for(let i=0;i<T.length;i++)if(v<=T[i])return i;return 6};
+const chipHtml=i=>`<span class="chip" style="background:${COL[i][0]};color:${COL[i][1]}">${LET[i]}</span>`;
+const fmt=(n,d=0)=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
+function ladder(title,val,T,unit){
+  const cur=idxOf(val,T);
+  const rows=LET.split('').map((L,i)=>{
+    const rng=i===0?`≤ ${T[0]}`:i===6?`> ${T[5]}`:`${T[i-1]+1} à ${T[i]}`;
+    return `<div class="lad${i===cur?' on':''}"><div class="bar" style="width:${38+i*10}%;background:${COL[i][0]};color:${COL[i][1]}">${L}</div>${i===cur?`<span class="val">${fmt(val)}</span>`:`<span class="rng">${rng}</span>`}</div>`}).join('');
+  return `<div class="ladder"><h3>${title}</h3>${rows}<span class="rng" style="margin-top:2px">${unit}</span></div>`;
+}
+function bars(items,total,fmtv){
+  const mx=Math.max(...items.map(x=>x[1]),1e-9);
+  return `<div class="bars">${items.filter(x=>x[1]>0.0001).map(([n,v])=>`<div class="b"><span>${n}</span><div class="t"><i style="width:${(v/mx*100).toFixed(1)}%"></i></div><span>${fmtv(v,total)}</span></div>`).join('')}</div>`;
+}
+function renderResult(r,msgs){
+  const ep=r.energie.kwhEpM2, ges=r.climat.kgCo2M2;
+  const ie=idxOf(ep,T_EP), ig=idxOf(ges,T_GES), fin=Math.max(ie,ig);
+  const sh=r.surface;
+  const d=r.deperditions;
+  const dep=[['Murs',d.deperdition_mur],['Plancher bas',d.deperdition_plancher_bas],['Toiture',d.deperdition_plancher_haut],['Fenêtres',d.deperdition_baie_vitree],['Portes',d.deperdition_porte],['Ponts thermiques',d.deperdition_pont_thermique],['Air renouvelé',d.deperdition_renouvellement_air]];
+  const dtot=dep.reduce((a,x)=>a+(x[1]||0),0);
+  const top=[...dep].sort((a,b)=>b[1]-a[1])[0];
+  const u=r.usages;
+  const us=[['Chauffage',u.chauffage.ep],['Eau chaude',u.ecs.ep],['Éclairage',u.eclairage.ep],['Auxiliaires',u.auxiliaires.ep],['Refroidissement',u.refroidissement.ep]];
+  const conf={1:'insuffisant',2:'moyen',3:'bon'}[r.confortEte?.enum_indicateur_confort_ete_id]||'—';
+  const note=fin>=5?`<p class="small-print" style="color:var(--bad)">Étiquette ${LET[fin]} : logement classé « passoire thermique » (F ou G).</p>`:'';
+  const lim=ie!==ig?`<p class="small-print">L’étiquette finale suit la moins bonne des deux : ${ie>ig?'énergie':'climat'}.</p>`:'';
+  document.getElementById('res').innerHTML=`
+   <div class="final"><div class="big" style="background:${COL[fin][0]};color:${COL[fin][1]}">${LET[fin]}</div>
+     <div><p class="k">ÉTIQUETTE DPE ESTIMÉE</p><p><strong>${fmt(ep)} kWh ep/m²/an</strong></p><p class="k">${fmt(ges)} kg CO₂/m²/an · ${fmt(sh)} m²</p></div></div>
+   ${note}${lim}
+   <div class="ladders">${ladder('Énergie',ep,T_EP,'kWh ep/m²/an')}${ladder('Climat',ges,T_GES,'kg CO₂/m²/an')}</div>
+   <hr>
+   <div><h3>Consommation par usage (énergie primaire)</h3>
+   ${bars(us,r.energie.kwhEp,(v,t)=>fmt(v/1000,1)+' MWh')}</div>
+   <dl class="kv">
+     <dt>Énergie finale</dt><dd>${fmt(r.energie.kwhEf)} kWh/an</dd>
+     <dt>Énergie primaire</dt><dd>${fmt(r.energie.kwhEp)} kWh/an</dd>
+     <dt>Émissions</dt><dd>${fmt(r.climat.kgCo2)} kg CO₂/an</dd>
+     <dt>Coût annuel indicatif</dt><dd>${fmt(r.cout.cout_5_usages)} €</dd>
+     <dt>Confort d’été</dt><dd>${conf}</dd>
+     <dt>Ubat (déperdition / surface)</dt><dd>${fmt(r.qualiteIsolation.ubat,2)} W/m²·K</dd>
+   </dl>
+   <hr>
+   <div><h3>Où part la chaleur</h3>
+   ${bars(dep,dtot,(v,t)=>fmt(v/t*100)+' %')}
+   ${top&&dtot>0?`<p class="small-print" style="margin-top:8px">Premier poste : ${top[0].toLowerCase()} (${fmt(top[1]/dtot*100)} % des déperditions, ${fmt(dtot,0)} W/K au total).</p>`:''}</div>
+   <hr>
+   <div><h3>Selon le coefficient d’énergie primaire de l’électricité</h3>
+   <table><thead><tr><th>Coefficient</th><th>kWh ep/m²/an</th><th>Étiquette énergie</th></tr></thead><tbody>
+   <tr><td>1,9 (depuis le 1er janv. 2026)</td><td>${fmt(ep)}</td><td>${chipHtml(ie)}</td></tr>
+   <tr><td>2,3 (DPE avant 2026)</td><td>${fmt(r.energie.kwhEpM2_2_3)}</td><td>${chipHtml(idxOf(r.energie.kwhEpM2_2_3,T_EP))}</td></tr>
+   <tr><td>1,7 (prévu en 2027)</td><td>${fmt(r.energie.kwhEpM2_2027)}</td><td>${chipHtml(idxOf(r.energie.kwhEpM2_2027,T_EP))}</td></tr>
+   </tbody></table></div>
+   ${msgs.length?`<details><summary class="small-print" style="cursor:pointer">Messages du moteur (${msgs.length})</summary><p class="small-print mono" style="white-space:pre-wrap">${esc(msgs.slice(0,8).join('\n'))}</p></details>`:''}`;
+  document.getElementById('bar').innerHTML=`<div class="big" style="background:${COL[fin][0]};color:${COL[fin][1]}">${LET[fin]}</div>
+    <div><strong class="mono">${fmt(ep)}</strong> kWh ep/m²/an<br><span class="info">${fmt(ges)} kg CO₂/m²/an</span></div><a href="#resultats">Détail</a>`;
+  const s=document.getElementById('sum-log');if(s)s.textContent=`${S.sh} m², ${S.annee}`;
+}
+function renderError(msg){
+  document.getElementById('res').innerHTML=`<div class="err"><b>Calcul impossible.</b> ${esc(msg)}</div>`;
+  document.getElementById('bar').innerHTML=`<span class="info bad">Calcul impossible : ${esc(msg)}</span>`;
+}
+function validate(){
+  if(!Open3CL.zoneFromCode(S.cp))return 'Code postal inconnu : vérifiez qu’il comporte 5 chiffres.';
+  if(!(+S.sh>0))return 'Indiquez la surface habitable.';
+  if(!(+S.annee>1000))return 'Indiquez l’année de construction.';
+  if(!S.murs.length||!S.pbs.length||!S.phs.length)return 'Il faut au moins un mur, un plancher bas et une toiture.';
+  for(const m of S.murs)if(!(+m.longueur>0)||!(+m.hauteur>0))return `Le mur « ${m.nom} » n’a pas de dimensions.`;
+  for(const p of S.pbs)if(!(+p.surface>0))return `Le plancher « ${p.nom} » n’a pas de surface.`;
+  for(const p of S.phs)if(!(+p.surface>0))return `La toiture « ${p.nom} » n’a pas de surface.`;
+  for(const b of S.baies)if(!(+b.largeur>0)||!(+b.hauteur>0))return `Les fenêtres « ${b.nom} » n’ont pas de dimensions.`;
+  return null;
+}
+function updateInfos(){
+  S.murs.forEach((m,i)=>{const el=document.getElementById('wi-'+i);if(!el)return;const w=wallInfo(i);
+    el.textContent=`Surface brute ${w.brut.toFixed(1)} m², ouvertures ${w.o.toFixed(1)} m², opaque ${w.opaque.toFixed(1)} m²`;
+    el.classList.toggle('bad',w.opaque<=0);if(w.opaque<=0)el.textContent+=' : les ouvertures dépassent le mur.';});
+}
+let timer=null;
+function recalc(){
+  updateInfos();
+  try{localStorage.setItem(LS_KEY,JSON.stringify({v:1,s:S}))}catch(e){}
+  const bad=validate();
+  if(bad){renderError(bad);return}
+  try{const {result,messages}=Open3CL.compute(toEngine());renderResult(result,messages)}
+  catch(e){renderError(e.message||String(e))}
+}
+const schedule=()=>{clearTimeout(timer);timer=setTimeout(recalc,120)};
+
+/* ---------- événements ---------- */
+const form=document.getElementById('form');
+function coerce(el){
+  const t=el.dataset.t;
+  if(t==='b')return el.checked;
+  if(t==='n')return el.value===''?'':parseFloat(el.value);
+  if(t==='i')return parseInt(el.value,10);
+  if(t==='k'){const n=Number(el.value);return Number.isNaN(n)?el.value:n}
+  return el.value;
+}
+function onChange(ev){
+  const el=ev.target;if(!el.dataset||!el.dataset.p)return;
+  const p=el.dataset.p;set(S,p,coerce(el));
+  /* effets de bord sur les listes dépendantes */
+  const m=p.match(/^ch\.(\d+)\.fam$/);
+  if(m){const c=S.ch[+m[1]],f=famCh(c.fam);c.modele=f.em==='joule'?0:f.ids[Math.min(f.ids.length-1,Math.floor(f.ids.length/2))];c.emIdx=0;c.interm=f.em==='eau'?3:1;c.ecsMixte=!!f.comb||f.k==='celec'}
+  const m2=p.match(/^ecs\.fam$/);
+  if(m2){const f=famEcs(S.ecs.fam);S.ecs.modele=f.ids[0];S.ecs.volume=f.vol}
+  if(p==='cp'||ev.target.dataset.r||m||m2){
+    if(ev.type==='change'||el.tagName==='SELECT'||el.type==='checkbox'){renderForm(el.id);}
+  }
+  schedule();
+}
+form.addEventListener('input',e=>{const el=e.target;if(el.tagName==='SELECT'||el.type==='checkbox')return;onChange(e)});
+form.addEventListener('change',e=>{onChange(e)});
+form.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act,i=+b.dataset.i;
+  const iso=()=>({mode:'construction',type:3,epaisseur:10,resistance:2,periode:3});
+  if(a==='add-mur')S.murs.push(mkMur('Mur '+(S.murs.length+1),'sud',10,(+S.hsp||2.5)*(+S.niveaux||1)));
+  if(a==='del-mur'){S.murs.splice(i,1);S.baies.forEach(x=>{x.mur=+x.mur===i?0:(+x.mur>i?x.mur-1:x.mur)});S.portes.forEach(x=>{x.mur=+x.mur===i?0:(+x.mur>i?x.mur-1:x.mur)})}
+  if(a==='add-pb')S.pbs.push({nom:'Plancher bas '+(S.pbs.length+1),adj:3,surface:20,perimetre:18,type:10,iso:iso()});
+  if(a==='del-pb'){S.pbs.splice(i,1);S.murs.forEach(m=>{if(+m.pb>=S.pbs.length)m.pb=0})}
+  if(a==='add-ph')S.phs.push({nom:'Toiture '+(S.phs.length+1),adj:1,surface:20,type:12,iso:iso()});
+  if(a==='del-ph'){S.phs.splice(i,1);S.murs.forEach(m=>{if(+m.ph>=S.phs.length)m.ph=0})}
+  if(a==='add-baie')S.baies.push({nom:'Fenêtres '+(S.baies.length+1),mur:0,largeur:1.2,hauteur:1.2,nombre:1,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'});
+  if(a==='del-baie')S.baies.splice(i,1);
+  if(a==='add-porte')S.portes.push({nom:'Porte '+(S.portes.length+1),mur:0,surface:2,nombre:1,type:1,pose:2,joints:'oui'});
+  if(a==='del-porte')S.portes.splice(i,1);
+  if(a==='add-ch')S.ch.push({fam:'joule',modele:0,surface:'',emIdx:0,haute:false,reg:true,interm:1,per:3,puissance:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:false});
+  if(a==='del-ch')S.ch.splice(i,1);
+  renderForm();schedule();
+});
+
+renderForm();recalc();
+try{document.getElementById('engver').textContent='méthode 3CL-DPE 2021 · moteur Open3CL '+Open3CL.getVersion()}catch(e){}
+})();
+</script>

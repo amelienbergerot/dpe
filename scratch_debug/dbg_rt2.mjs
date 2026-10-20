@@ -1,0 +1,27 @@
+import { readFileSync } from 'node:fs';
+import { xmlParser, set_bug_for_bug_compat } from '@open3cl/engine/utils.js';
+import { calcul_3cl } from '@open3cl/engine';
+import { Inertie } from '@open3cl/engine/7_inertie.js';
+import { buildDpe } from './src/builder.mjs';
+import { dpeToState, arr } from './roundtrip_lib.mjs';
+set_bug_for_bug_compat();
+const f = process.argv[2];
+const d = xmlParser.parse(readFileSync('/home/claude/refs/open3cl-engine/test/fixtures/' + f + '.xml', 'utf8')).dpe;
+const { st } = dpeToState(d);
+function quiet(fn) { const l = [console.log, console.error, console.warn]; console.log = console.error = console.warn = () => {}; try { return fn(); } finally { [console.log, console.error, console.warn] = l; } }
+const strip = (x) => { const c = JSON.parse(JSON.stringify(x)); (function w(n) { if (Array.isArray(n)) return n.forEach(w); if (n && typeof n === 'object') { delete n.sortie; if (n.donnee_intermediaire) { const k = {}; for (const y of ['umur0','pn','k','scop']) if (n.donnee_intermediaire[y] !== undefined) k[y] = n.donnee_intermediaire[y]; n.donnee_intermediaire = k; } Object.values(n).forEach(w); } })(c); return c; };
+const orig = quiet(() => calcul_3cl(strip(d)));
+const mineIn = buildDpe(st); mineIn.logement.enveloppe.inertie = new Inertie().calculateInertie(mineIn.logement.enveloppe);
+const mine = quiet(() => calcul_3cl(mineIn));
+const o = orig.logement, m = mine.logement;
+console.log('--- MURS (umur0, umur, b, surface_opaque)');
+arr(o.enveloppe.mur_collection, 'mur').forEach((x, i) => { const y = arr(m.enveloppe.mur_collection, 'mur')[i]; console.log(i, JSON.stringify([x.donnee_intermediaire.umur0, x.donnee_intermediaire.umur, x.donnee_intermediaire.b, x.donnee_entree.surface_paroi_opaque]), '|', JSON.stringify([y.donnee_intermediaire.umur0, y.donnee_intermediaire.umur, y.donnee_intermediaire.b, y.donnee_entree.surface_paroi_opaque]), x.donnee_entree.description.slice(0, 70)); });
+console.log('--- CHAUFFAGE générateur DE orig vs mine');
+const og = arr(arr(o.installation_chauffage_collection, 'installation_chauffage')[0].generateur_chauffage_collection, 'generateur_chauffage')[0], mg = arr(arr(m.installation_chauffage_collection, 'installation_chauffage')[0].generateur_chauffage_collection, 'generateur_chauffage')[0];
+console.log(JSON.stringify(og.donnee_entree)); console.log(JSON.stringify(mg.donnee_entree));
+console.log('DI orig', JSON.stringify(og.donnee_intermediaire).slice(0, 500)); console.log('DI mine', JSON.stringify(mg.donnee_intermediaire).slice(0, 500));
+const oe = arr(arr(o.installation_chauffage_collection, 'installation_chauffage')[0].emetteur_chauffage_collection, 'emetteur_chauffage')[0], me = arr(arr(m.installation_chauffage_collection, 'installation_chauffage')[0].emetteur_chauffage_collection, 'emetteur_chauffage')[0];
+console.log('EM orig', JSON.stringify(oe.donnee_entree)); console.log('EM mine', JSON.stringify(me.donnee_entree));
+console.log('EM DI orig', JSON.stringify(oe.donnee_intermediaire)); console.log('EM DI mine', JSON.stringify(me.donnee_intermediaire));
+const oi = arr(o.installation_chauffage_collection, 'installation_chauffage')[0], mi = arr(m.installation_chauffage_collection, 'installation_chauffage')[0];
+console.log('INST DE orig', JSON.stringify(oi.donnee_entree)); console.log('INST DE mine', JSON.stringify(mi.donnee_entree));

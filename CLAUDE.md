@@ -1,0 +1,34 @@
+# Estimateur DPE Maison
+
+Application web (fichier HTML unique) qui estime le DPE d'une maison individuelle avec le moteur Open3CL
+(`@open3cl/engine`, méthode 3CL-DPE 2021, coefficient élec 1,9 depuis le 01/01/2026). Estimation indicative, sans valeur légale.
+
+## Démarrage
+    npm install
+    node build_app.mjs            # -> dist/estimateur-dpe.html (bundle esbuild + app/app.html)
+    node test_synth.mjs           # maison synthétique, calcul en Node
+    node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'import de playwright)
+
+## Architecture
+- `src/zones.mjs` : code postal / département -> zone climatique H1a..H3.
+- `src/builder.mjs` : état du formulaire (vocabulaire simple) -> objet DPE ADEME attendu par le moteur
+  (parois, baies, ponts thermiques générés depuis la géométrie, ventilation, chauffage multi-installations + appoint bois, ECS).
+- `src/compute.mjs` : `compute(state)` (mode `set_bug_for_bug_compat`, inertie, appel `calcul_3cl`) et `summarize()`.
+- `src/engine-entry.mjs` : point d'entrée du bundle navigateur (global `Open3CL`).
+- `app/app.html` : interface (formulaire, catalogues d'ids d'énumération, conversion `toEngine()`, panneau de résultats). Marqueur `/*__BUNDLE__*/` remplacé au build.
+- `roundtrip.mjs` (+ `roundtrip_lib.mjs`) : rejoue de vrais DPE ADEME (299 XML de test d'Open3CL) en les convertissant en état de formulaire.
+  Nécessite `git clone https://github.com/Open3CL/engine /home/claude/refs/open3cl-engine` puis
+  `node roundtrip.mjs /home/claude/refs/open3cl-engine/test/fixtures`.
+- `validate_maisons.mjs`, `strip_check.mjs`, `ablate_fields.mjs`, `check_zones.mjs` : validations du moteur.
+- `scratch_debug/` : scripts de mise au point, jetables.
+
+## Résultats de validation (50 maisons reproductibles sur 130)
+EP à ±10 % : 46/50 ; même étiquette énergie 39/50, à une étiquette près 48/50 ; biais médian ≈ +2 %.
+Exclus : ECS multiples, chaudières saisies à la plaque, vérandas, climatisation, PV/solaire, U saisis directement, générateurs génériques.
+
+## Pistes
+- Gérer les cas exclus (ECS multiples, `carac_*_saisies`, clim, PV, vérandas, U saisis).
+- Masques solaires, murs mitoyens, plusieurs plafonds/planchers avec rattachement mur par mur plus fin.
+- Tester l'UI sur mobile (barre de résultat fixe en bas sous 960 px) et en thème sombre.
+- Les familles de générateurs de `app/app.html` (const FAM, ECS_FAM) mappent des plages d'ids d'énumération ; vérifier avec `enums.js` du moteur.
+- Pièges moteur : `presence_joint` non défini = « sans joints » ; `tv_rendement_distribution_ch_id` requis pour émetteurs « sans réseau » ; `pn` par défaut = 1,2·GV·(19−tbase)/0,95³.
