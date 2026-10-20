@@ -22,7 +22,7 @@ let commit = 'inconnu';
 let sale = '';
 try {
   commit = out('git rev-parse --short HEAD');
-  if (out('git status --porcelain -- src app build_app.mjs package.json package-lock.json')) sale = ' (modifications non commitées)';
+  if (out('git status --porcelain -- src app validation build_app.mjs package.json package-lock.json')) sale = ' (modifications non commitées)';
 } catch {
   /* hors dépôt git */
 }
