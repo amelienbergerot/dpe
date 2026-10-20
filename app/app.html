@@ -556,7 +556,7 @@ function secSimple(){
     ${F('Modèle ou année',sel('ecs.modele',ef.ids.map(id=>[id,lab('type_generateur_ecs',id)]),{t:'i'}),null,'wide')}
   </div>`:''}`)
   +`<details class="sec"><summary><h2>Préciser (facultatif)</h2></summary><div class="body"><div class="grid">
-    ${F('Isolation du plancher bas',sel('simple.isoPlancher',ISO_PLANCHER),null,'wide')}
+    ${F('Isolation du plancher bas',sel('simple.isoPlancher',ISO_PLANCHER),'Un plancher « non isolé » peut donner un résultat un peu meilleur que « je ne sais pas » : la méthode compte alors la dalle comme masse thermique (inertie), ce qu’elle ne fait pas quand l’isolation est inconnue. « Isolé » reste toujours meilleur que « non isolé ».','wide')}
     ${F('Maison mitoyenne',sel('simple.mitoyen',MITOYENNETES),'Les pignons mitoyens (ouest, puis est) ne déperdent pas et n’ont pas de fenêtre','wide')}
     ${f.em==='eau'?F('Émetteurs',sel('ch.0.emIdx',EAU_EM.map((e,k)=>[k,e.l]),{t:'i'}),null,'wide'):''}
   </div>

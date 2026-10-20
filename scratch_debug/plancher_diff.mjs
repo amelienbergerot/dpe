@@ -1,0 +1,15 @@
+import { applySimple } from '../src/simple.mjs';
+import { defaultState, toEngine } from '../src/form.mjs';
+import { compute } from '../src/compute.mjs';
+const run = (o) => { const S = defaultState(); S.annee = 1920; S.sh = 40; S.niveaux = 1; S.simple.isoPlancher = o; const A = applySimple(S); const c = compute(toEngine(A)); return { A, c }; };
+const a = run('inconnue'), b = run('aucune');
+console.log(JSON.stringify(a.A.pbs[0].iso), JSON.stringify(b.A.pbs[0].iso));
+const dep = (c) => c.dpe.logement.sortie.deperdition;
+for (const k of Object.keys(dep(a.c))) if (Math.abs(dep(a.c)[k] - dep(b.c)[k]) > 1e-6) console.log(k, dep(a.c)[k], dep(b.c)[k]);
+const pt = (c) => Object.values(c.dpe.logement.enveloppe.pont_thermique_collection)[0].map((p) => `${p.donnee_entree.description}|${p.donnee_entree.l}|k=${p.donnee_intermediaire.k}|tv${p.donnee_entree.tv_pont_thermique_id}`);
+console.log(pt(a.c).join('\n')); console.log('--'); console.log(pt(b.c).join('\n'));
+const pbd = (c) => JSON.stringify(Object.values(c.dpe.logement.enveloppe.plancher_bas_collection)[0].donnee_intermediaire);
+console.log(pbd(a.c)); console.log(pbd(b.c));
+console.log(a.c.result.energie.kwhEpM2, b.c.result.energie.kwhEpM2, a.c.result.usages);
+const diff = (x, y, p = '') => { if (typeof x !== 'object' || x === null || typeof y !== 'object' || y === null) { if (JSON.stringify(x) !== JSON.stringify(y) && !(Number.isNaN(x) && Number.isNaN(y))) console.log('DIFF', p, JSON.stringify(x)?.slice(0, 80), '=>', JSON.stringify(y)?.slice(0, 80)); return; } for (const k of new Set([...Object.keys(x), ...Object.keys(y)])) diff(x[k], y[k], p + '.' + k); };
+console.log('=== diff dpe'); diff(a.c.dpe.logement, b.c.dpe.logement);
