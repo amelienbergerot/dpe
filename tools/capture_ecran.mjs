@@ -85,7 +85,9 @@ try {
   if (texte)
     console.log(
       'texte :',
-      await evaluer(`document.querySelector(${JSON.stringify(texte)})?.textContent.split(/[ \u0009\u000a\u000d]+/).join(' ').slice(0, 400)`)
+      await evaluer(
+        `document.querySelector(${JSON.stringify(texte)})?.textContent.split(new RegExp('[ ' + String.fromCharCode(9, 10, 13) + ']+')).join(' ').slice(0, 400)`
+      )
     );
   const vers = opt('vers');
   if (vers) {
