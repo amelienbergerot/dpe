@@ -1,9 +1,30 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0036**
+Prochain identifiant libre : **T-0057**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
+| [T-0036](T-0036-surfaces-chauffage.md) | TODO | P0 | Chauffage à plusieurs installations : surfaces comptées deux fois |
+| [T-0037](T-0037-dates-figees-tests.md) | TODO | P0 | Tests indépendants de l'horloge et date injectable |
+| [T-0038](T-0038-etiquette-principale-jalon.md) | TODO | P0 | Étiquette principale selon le coefficient en vigueur à la date du jour |
+| [T-0039](T-0039-bornes-validation.md) | TODO | P1 | Bornes de validation et d'import des saisies |
+| [T-0040](T-0040-entete-html.md) | TODO | P1 | En-tête HTML : doctype, langue, charset, viewport |
+| [T-0041](T-0041-suppression-plancher.md) | TODO | P1 | Suppression d'un plancher : décaler les rattachements des murs |
+| [T-0042](T-0042-sauvegarde-illisible.md) | TODO | P1 | Sauvegarde locale illisible : ne pas l'écraser en silence |
+| [T-0043](T-0043-fourchette-annulee.md) | TODO | P2 | Annuler la fourchette en cours sur saisie invalide ou erreur de calcul |
+| [T-0044](T-0044-validation-chemin-interface.md) | TODO | P1 | Mesurer la précision par le chemin réel de l'interface |
+| [T-0045](T-0045-minimisation-geopoint.md) | TODO | P1 | Corpus ADEME : retirer `_geopoint` et les champs `_*` |
+| [T-0046](T-0046-attentes-conditionnelles.md) | TODO | P2 | Tests d'interface : attendre une condition plutôt qu'un délai fixe |
+| [T-0047](T-0047-docs-a-jour.md) | TODO | P2 | Documentation : chiffres périmés, BACKLOG et architecture |
+| [T-0048](T-0048-echantillon-reproductible.md) | TODO | P2 | Échantillon ADEME hors calibration reproductible |
+| [T-0049](T-0049-code-mort.md) | TODO | P3 | Supprimer le code mort et les commentaires faux ; aligner les constantes |
+| [T-0050](T-0050-formatage-lint.md) | TODO | P3 | Prettier et ESLint (commit isolé) |
+| [T-0051](T-0051-nettoyage-scratch.md) | TODO | P3 | Nettoyer `scratch_debug/` |
+| [T-0052](T-0052-polices-csp.md) | TODO | P3 | Polices auto-hébergées et politique de sécurité de contenu |
+| [T-0053](T-0053-pire-etiquette.md) | TODO | P3 | Une seule fonction « pire étiquette » |
+| [T-0054](T-0054-reducteurs-actions.md) | TODO | P2 | Extraire les actions de l'interface (ajout, suppression, listes dépendantes) en fonctions pures testées |
+| [T-0055](T-0055-contrat-moteur.md) | TODO | P3 | Test de contrat sur les champs du moteur lus par `summarize` |
+| [T-0056](T-0056-commentaires-ids.md) | TODO | P3 | Commenter la source des correspondances d'identifiants du moteur |
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
 | [T-0031](T-0031-arrete-11-juin-2026.md) | IDEA | P3 | Suivre l'arrêté du 11 juin 2026 (A0, renouvelables) |
 | [T-0022](T-0022-suivi-assouplissement-location.md) | IDEA | P3 | Suivre le projet d'assouplissement des interdictions de location |
