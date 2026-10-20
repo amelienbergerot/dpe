@@ -173,31 +173,33 @@ footer a{color:var(--accent)}
   <div class="cols2">
     <div class="panel">
       <h2>Fiabilité mesurée</h2>
-      <p class="help">Le moteur Open3CL a été rejoué sur 130 maisons individuelles issues de vrais DPE de l’ADEME (fichiers de test du projet). Pour 50 d’entre elles, nous avons décrit le logement avec ce formulaire (mêmes parois, fenêtres, chauffage, eau chaude) puis comparé au résultat officiel :</p>
+      <p class="help"><b>Mode avancé.</b> Sur {{XML_N}} maisons individuelles issues de vrais DPE de l’ADEME (fichiers de test du projet Open3CL, sur {{XML_TOTAL}}), décrites dans ce formulaire (mêmes parois, fenêtres, chauffage, eau chaude) puis comparées au résultat officiel :</p>
       <ul>
-        <li>énergie primaire à ±10 % de la valeur officielle : 46 maisons sur 50 ;</li>
-        <li>même étiquette énergie : 39 sur 50, à une étiquette près : 48 sur 50 ;</li>
-        <li>écart médian : environ +2 %.</li>
+        <li>énergie primaire à ±10 % de la valeur officielle : {{XML_EP10}} maisons sur {{XML_N}} ;</li>
+        <li>même étiquette énergie : {{XML_CL}} sur {{XML_N}}, à une étiquette près : {{XML_UNE}} sur {{XML_N}} ;</li>
+        <li>écart médian : {{XML_BIAIS}} %.</li>
       </ul>
-      <p class="help">Ces chiffres valent pour des descriptions fidèles, faites par un professionnel qui voit le bâti. Une saisie à l’estime, sans connaître l’épaisseur d’isolant ou l’année des équipements, s’écartera davantage.</p>
+      <p class="help">Ces chiffres valent pour des descriptions fidèles, faites par un professionnel qui voit le bâti.</p>
+      <p class="help"><b>Mode simple.</b> Sur {{ADEME_N}} autres DPE de maisons de l’open data ADEME, jamais utilisés pour régler les hypothèses : même étiquette dans {{ADEME_CL}} % des cas, à une étiquette près dans {{ADEME_UNE}} %, énergie primaire à ±20 % dans {{ADEME_EP20}} % ; biais médian {{ADEME_BIAIS}} %. Une saisie à l’estime, sans connaître l’épaisseur d’isolant ou l’année des équipements, s’écartera davantage.</p>
+      <p class="help">Moteur de calcul : {{MOTEUR}}.</p>
     </div>
     <div class="panel">
       <h2>Ce que l’outil ne couvre pas</h2>
       <ul>
         <li>appartements et immeubles (seule la maison individuelle est gérée) ;</li>
-        <li>panneaux solaires, photovoltaïque, climatisation, vérandas ;</li>
-        <li>plusieurs systèmes d’eau chaude, chaudières saisies à la plaque signalétique ;</li>
+        <li>chauffe-eau et capteurs solaires thermiques ;</li>
         <li>masques solaires proches ou lointains ;</li>
-        <li>valeurs U saisies directement à partir de justificatifs.</li>
+        <li>générateurs « génériques » et pompes à chaleur hybrides (choisir l’équivalent le plus proche) ;</li>
+        <li>outre-mer.</li>
       </ul>
-      <p class="help">Les ponts thermiques sont déduits de la géométrie saisie (longueurs de liaisons plancher/mur, pourtour des menuiseries).</p>
+      <p class="help">Les ponts thermiques sont déduits de la géométrie saisie (longueurs de liaisons plancher/mur, pourtour des menuiseries) ; la liaison avec le plancher haut n’est comptée que pour un plafond lourd. Photovoltaïque, climatisation, vérandas, plusieurs productions d’eau chaude, plusieurs générateurs de chauffage et valeurs U saisies sont gérés (mode avancé).</p>
     </div>
   </div>
   <div class="panel">
     <h2>Méthode et sources</h2>
     <ul>
       <li><a href="https://github.com/Open3CL/engine" target="_blank" rel="noopener">Open3CL, moteur de calcul 3CL-DPE open source (licence MIT)</a>, dont les tables sont celles de l’arrêté du 31 mars 2021 modifié ;</li>
-      <li><a href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000043604234" target="_blank" rel="noopener">Légifrance, arrêté du 31 mars 2021 relatif au DPE</a> et ses modifications (arrêté du 13 août 2025 : coefficient d’énergie primaire de l’électricité ramené à 1,9 depuis le 1er janvier 2026) ;</li>
+      <li><a href="https://www.legifrance.gouv.fr/loda/id/JORFTEXT000043604234" target="_blank" rel="noopener">Légifrance, arrêté du 31 mars 2021 relatif au DPE</a> et ses modifications (arrêté du 13 août 2025 : coefficient d’énergie primaire de l’électricité ramené à 1,9 depuis le 1er janvier 2026 ; <a href="https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054747079" target="_blank" rel="noopener">arrêté du 19 août 2026</a> : 1,7 au 1er janvier 2027) ;</li>
       <li><a href="https://observatoire-dpe-audit.ademe.fr/" target="_blank" rel="noopener">Observatoire DPE de l’ADEME</a> pour les DPE de référence ;</li>
       <li>zones climatiques H1a à H3 déduites du département.</li>
     </ul>
@@ -216,7 +218,8 @@ const E=Open3CL.enums;
 
 /* ---------- libellés et catalogues ---------- */
 const cap=s=>s? s.charAt(0).toUpperCase()+s.slice(1):s;
-const lab=(table,id)=>cap(String((E[table]||{})[id]||id)).replace(/ nfc, nf\*\* et nf\*\*\*/,'');
+const SIGLES=[[/\bvmc\b/gi,'VMC'],[/\bsf\b/gi,'simple flux'],[/\bdf\b/gi,'double flux'],[/\bpac\b/gi,'PAC'],[/\bcet\b/gi,'CET'],[/\bgpl\b/gi,'GPL'],[/\bhygro\b/gi,'hygroréglable'],[/\bauto réglable\b/gi,'autoréglable']];
+const lab=(table,id)=>SIGLES.reduce((t,[re,s])=>t.replace(re,s),cap(String((E[table]||{})[id]||id)).replace(/ nfc, nf\*\* et nf\*\*\*/,''));
 const range=(a,b)=>Array.from({length:b-a+1},(_,i)=>a+i);
 const opts=(table,ids)=>ids.map(i=>[i,lab(table,i)]);
 
@@ -264,6 +267,15 @@ const num=(p,o={})=>`<input id="${idof(p)}" type="number" inputmode="decimal" st
 const txt=(p)=>`<input id="${idof(p)}" type="text" data-p="${p}" data-t="s" value="${esc(get(S,p)??'')}">`;
 const sel=(p,list,o={})=>`<select id="${idof(p)}" data-p="${p}" data-t="${o.t||'k'}"${o.r?' data-r="1"':''}>${list.map(([k,l])=>`<option value="${esc(k)}"${String(k)===String(get(S,p))?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
 const chk=(p,label,o={})=>`<label class="chk"><input id="${idof(p)}" type="checkbox" data-p="${p}" data-t="b"${o.r?' data-r="1"':''}${get(S,p)?' checked':''}>${label}</label>`;
+// Réseau d'eau chaude : le moteur retient un seul rendement de distribution (tv rendement_distribution_ecs) : 0,93 pièces contiguës, 0,87 non contiguës, 0,83 ballon hors volume chauffé.
+// « Hors volume » prime donc sur « réseau long » : la case est alors sans effet, on la grise pour le dire.
+const AIDE_RESEAU='Réseau long : les points d’eau chaude (cuisine, salle de bains, WC…) ne sont pas tous groupés contre le ballon, par exemple une cuisine à un bout de la maison et une salle de bains à l’autre ou à un autre niveau. La méthode applique alors un rendement de distribution de 0,87 au lieu de 0,93.';
+const ecsReseau=(p,gen)=>{
+  const hors=!!get(S,p+'.hors');
+  return `<label class="chk"><input id="${idof(p+'.pieces')}" type="checkbox" data-p="${p}.pieces" data-t="b"${get(S,p+'.pieces')&&!hors?' checked':''}${hors?' disabled':''}>Pièces d’eau éloignées du ${gen} (réseau long)</label>
+  <div class="help">${hors?'Sans effet : avec un ballon hors volume chauffé, la méthode retient un rendement de distribution unique de 0,83, quelle que soit la longueur du réseau.':AIDE_RESEAU}</div>
+  ${chk(p+'.hors','Ballon hors volume chauffé (garage, cellier)',{r:1})}`;
+};
 const btn=(act,label,cls='',extra='')=>`<button type="button" class="btn ${cls}" data-act="${act}" ${extra}>${label}</button>`;
 
 function isoHtml(p,kind){
@@ -455,8 +467,7 @@ function ecsExtraCard(x,i){
     ${F('Surface desservie (m²)',num(`ecsExtra.${i}.surface`),'La première production dessert le reste du logement')}
     ${ef.stock===3?F('Volume du ballon (L)',num(`ecsExtra.${i}.volume`,{step:10})):''}
     ${['cet','pacds'].includes(ef.k)?F('COP du chauffe-eau thermodynamique',num(`ecsExtra.${i}.cop`,{step:0.1}),'Facultatif : valeur de la fiche technique'):''}
-    ${chk(`ecsExtra.${i}.pieces`,'Pièces d’eau éloignées du générateur (réseau long)')}
-    ${chk(`ecsExtra.${i}.hors`,'Ballon hors volume chauffé (garage, cellier)')}
+    ${ecsReseau(`ecsExtra.${i}`,'générateur')}
   </div></div>`;
 }
 function secEcs(){
@@ -473,8 +484,7 @@ function secEcs(){
     ${F('Modèle ou année',sel('ecs.modele',ef.ids.map(id=>[id,lab('type_generateur_ecs',id)]),{t:'i'}),null,'wide')}
     ${ef.stock===3?F('Volume du ballon (L)',num('ecs.volume',{step:10})):''}
     ${['cet','pacds'].includes(ef.k)?F('COP du chauffe-eau thermodynamique',num('ecs.cop',{step:0.1}),'Facultatif : valeur de la fiche technique'):''}
-    ${chk('ecs.pieces','Pièces d’eau éloignées du générateur (réseau long)')}
-    ${chk('ecs.hors','Ballon hors volume chauffé (garage, cellier)')}
+    ${ecsReseau('ecs','générateur')}
   </div>`:'';
   const extra=(S.ecsExtra||[]).map(ecsExtraCard).join('');
   const ajout=(S.ecsExtra||[]).length<MAX_ECS_EXTRA?`<div class="row-actions">${btn('add-ecs','Ajouter une autre production d’eau chaude (autre partie de la maison)','small')}</div>`:'';
@@ -527,7 +537,7 @@ function secSimple(){
   </div>
   ${chk('ch.0.appoint.on','Appoint bois (poêle, insert, foyer)',{r:1})}
   ${S.ch[0].appoint.on?F('Appareil d’appoint',sel('ch.0.appoint.gen',APPOINT_IDS.map(id=>[id,lab('type_generateur_ch',id)]),{t:'i'}),null,'wide'):''}
-  ${sep?chk('ecs.pieces','Pièces d’eau éloignées du chauffe-eau (réseau long)'):''}
+  ${sep?chk('ecs.pieces','Pièces d’eau éloignées du chauffe-eau (réseau long)')+'<div class="help">'+AIDE_RESEAU+'</div>':''}
   ${climChamps()}
   ${pvChamps()}
   </div></details>`;
@@ -598,15 +608,15 @@ function renderReg(r){
   const jour=new Date().toISOString().slice(0,10);
   const fr=Open3CL.frise(r,jour), ech=Open3CL.echeancesLocation(r,jour);
   const idx=l=>LET.indexOf(l);
-  const dateFr=d=>new Date(d+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'});
+  const dateFr=d=>{const x=new Date(d+'T00:00:00');return (x.getDate()===1?'1er':x.getDate())+' '+x.toLocaleDateString('fr-FR',{month:'long',year:'numeric'})};
   const lignes=fr.lignes.map(l=>'<tr><td>'+esc(l.libelle)+(l.statut==='en vigueur'?' <b>(en vigueur)</b>':l.statut==='à venir'?' <i>(à venir)</i>':'')+'</td><td>'+String(l.coefficient).replace('.',',')+'</td><td>'+fmt(l.ep)+'</td><td>'+chipHtml(idx(l.finale))+'</td></tr>').join('');
   const loc=ech.map(e=>'<li>'+(e.passee?'Depuis le ':'À partir du ')+dateFr(e.debut)+' : classe '+e.classeInterdite+(e.classeInterdite==='G'?'':' ou pire')+' interdite à la location — votre logement serait '+chipHtml(idx(e.finale))+' (coefficient '+String(e.coefficient).replace('.',',')+') : <b>'+(e.interdite?'non louable':'louable')+'</b></li>').join('');
   box.hidden=false;
   box.innerHTML='<h3>Évolutions réglementaires</h3>'
    +'<table><thead><tr><th>Période</th><th>Coef. électricité</th><th>kWh ep/m²/an</th><th>Étiquette</th></tr></thead><tbody>'+lignes+'</tbody></table>'
    +(fr.inchange?'<div class="small-print">Votre logement consomme peu d’électricité : le changement de coefficient ne modifie pas son étiquette.</div>':'<div class="small-print">Le coefficient de conversion de l’électricité baisse : un logement chauffé à l’électricité gagne en énergie primaire. Étiquette = la moins bonne de l’énergie et du climat (les seuils des classes ne changent pas).</div>')
-   +'<div><b>Location (loi Climat et Résilience)</b></div><ul>'+loc+'</ul>'
-   +'<div class="small-print">Coefficient 1,9 : arrêté du 13 août 2025 ; 1,7 : arrêté du 19 août 2026 (JO du 26 août 2026). Un DPE déjà établi garde son étiquette jusqu’à sa fin de validité (10 ans). Un projet d’assouplissement des interdictions de location annoncé en 2026 n’est pas voté et n’est pas pris en compte. Estimation indicative, sans valeur légale.</div>';
+   +'<div><b>Location (loi Climat et Résilience, métropole, nouveaux baux)</b></div><ul>'+loc+'</ul>'
+   +'<div class="small-print">Coefficient 1,9 : arrêté du 13 août 2025 ; 1,7 : arrêté du 19 août 2026 (JO du 26 août 2026), applicable au 1er janvier 2027. Un DPE déjà établi reste valable jusqu’à sa date de fin (10 ans) ; l’arrêté prévoit la délivrance, par l’ADEME, d’une attestation indiquant la nouvelle étiquette des DPE existants. L’arrêté du 11 juin 2026 (mention « A0 », affichage des énergies renouvelables, déperditions de renouvellement d’air détaillées, en vigueur le 1er janvier 2027) n’est pas pris en compte. Un projet d’assouplissement des interdictions de location annoncé en 2026 n’est pas voté et n’est pas pris en compte. Estimation indicative, sans valeur légale.</div>';
 }
 function launchRange(){
   clearTimeout(rangeTimer);
@@ -653,14 +663,11 @@ const toEngine=()=>Open3CL.toEngine(S);
 /* ---------- résultats ---------- */
 const LET='ABCDEFG';
 const COL=[['#2f9e44','#fff'],['#33cc31','#0b2b0b'],['#cbfc34','#2b3300'],['#fbfe06','#333300'],['#fccc05','#3a2c00'],['#fc9935','#3a1d00'],['#fc0205','#fff']];
-const T_EP=[70,110,180,250,330,420], T_GES=[6,11,30,50,70,100];
-const idxOf=(v,T)=>{for(let i=0;i<T.length;i++)if(v<=T[i])return i;return 6};
 const chipHtml=i=>`<span class="chip" style="background:${COL[i][0]};color:${COL[i][1]}">${LET[i]}</span>`;
 const fmt=(n,d=0)=>Number(n).toLocaleString('fr-FR',{maximumFractionDigits:d,minimumFractionDigits:d});
-function ladder(title,val,T,unit){
-  const cur=idxOf(val,T);
+function ladder(title,val,T,unit,cur){
   const rows=LET.split('').map((L,i)=>{
-    const rng=i===0?`≤ ${T[0]}`:i===6?`> ${T[5]}`:`${T[i-1]+1} à ${T[i]}`;
+    const rng=i===0?`< ${T[0]}`:i===6?`≥ ${T[5]}`:`${T[i-1]} à ${T[i]-1}`;
     return `<div class="lad${i===cur?' on':''}"><div class="bar" style="width:${38+i*10}%;background:${COL[i][0]};color:${COL[i][1]}">${L}</div>${i===cur?`<span class="val">${fmt(val)}</span>`:`<span class="rng">${rng}</span>`}</div>`}).join('');
   return `<div class="ladder"><h3>${title}</h3>${rows}<span class="rng" style="margin-top:2px">${unit}</span></div>`;
 }
@@ -670,7 +677,8 @@ function bars(items,total,fmtv){
 }
 function renderResult(r,msgs){
   const ep=r.energie.kwhEpM2, ges=r.climat.kgCo2M2;
-  const ie=idxOf(ep,T_EP), ig=idxOf(ges,T_GES), fin=Math.max(ie,ig);
+  // étiquettes du moteur (seuils propres au logement : surface, altitude), pas de seuils recalculés ici
+  const ie=LET.indexOf(r.energie.classe), ig=LET.indexOf(r.climat.classe), fin=LET.indexOf(r.classeFinale);
   const sh=r.surface;
   const d=r.deperditions;
   const dep=[['Murs',d.deperdition_mur],['Plancher bas',d.deperdition_plancher_bas],['Toiture',d.deperdition_plancher_haut],['Fenêtres',d.deperdition_baie_vitree],['Portes',d.deperdition_porte],['Ponts thermiques',d.deperdition_pont_thermique],['Air renouvelé',d.deperdition_renouvellement_air]];
@@ -685,7 +693,7 @@ function renderResult(r,msgs){
    <div class="final"><div class="big" style="background:${COL[fin][0]};color:${COL[fin][1]}">${LET[fin]}</div>
      <div><p class="k">ÉTIQUETTE DPE ESTIMÉE</p><p><strong>${fmt(ep)} kWh ep/m²/an</strong></p><p class="k">${fmt(ges)} kg CO₂/m²/an · ${fmt(sh)} m²</p></div></div>
    ${note}${lim}
-   <div class="ladders">${ladder('Énergie',ep,T_EP,'kWh ep/m²/an')}${ladder('Climat',ges,T_GES,'kg CO₂/m²/an')}</div>
+   <div class="ladders">${ladder('Énergie',ep,r.seuils.energie,'kWh ep/m²/an',ie)}${ladder('Climat',ges,r.seuils.ges,'kg CO₂/m²/an',ig)}</div>
    <hr>
    <div><h3>Consommation par usage (énergie primaire)</h3>
    ${bars(us,r.energie.kwhEp,(v,t)=>fmt(v/1000,1)+' MWh')}</div>
@@ -701,13 +709,6 @@ function renderResult(r,msgs){
    <div><h3>Où part la chaleur</h3>
    ${bars(dep,dtot,(v,t)=>fmt(v/t*100)+' %')}
    ${top&&dtot>0?`<p class="small-print" style="margin-top:8px">Premier poste : ${top[0].toLowerCase()} (${fmt(top[1]/dtot*100)} % des déperditions, ${fmt(dtot,0)} W/K au total).</p>`:''}</div>
-   <hr>
-   <div><h3>Selon le coefficient d’énergie primaire de l’électricité</h3>
-   <table><thead><tr><th>Coefficient</th><th>kWh ep/m²/an</th><th>Étiquette énergie</th></tr></thead><tbody>
-   <tr><td>1,9 (depuis le 1er janv. 2026)</td><td>${fmt(ep)}</td><td>${chipHtml(ie)}</td></tr>
-   <tr><td>2,3 (DPE avant 2026)</td><td>${fmt(r.energie.kwhEpM2_2_3)}</td><td>${chipHtml(idxOf(r.energie.kwhEpM2_2_3,T_EP))}</td></tr>
-   <tr><td>1,7 (prévu en 2027)</td><td>${fmt(r.energie.kwhEpM2_2027)}</td><td>${chipHtml(idxOf(r.energie.kwhEpM2_2027,T_EP))}</td></tr>
-   </tbody></table></div>
    ${msgs.length?`<details><summary class="small-print" style="cursor:pointer">Messages du moteur (${msgs.length})</summary><p class="small-print mono" style="white-space:pre-wrap">${esc(msgs.slice(0,8).join('\n'))}</p></details>`:''}`;
   document.getElementById('bar').innerHTML=`<div class="big" style="background:${COL[fin][0]};color:${COL[fin][1]}">${LET[fin]}</div>
     <div><strong class="mono">${fmt(ep)}</strong> kWh ep/m²/an<br><span class="info">${fmt(ges)} kg CO₂/m²/an</span></div><a href="#resultats">Détail</a>`;

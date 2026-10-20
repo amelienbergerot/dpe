@@ -6,7 +6,7 @@ Application web **autonome** (un seul fichier HTML, aucun serveur) qui estime le
 > **Estimation indicative, sans valeur légale.** Seul un DPE établi par un diagnostiqueur certifié, sur visite, est opposable.
 
 ## Ce que fait l'outil
-- **Mode simple** (13 questions) : la maison est reconstituée avec des hypothèses courantes. Précision attendue : étiquette exacte une fois sur deux, à une étiquette près 9 fois sur 10 (EP à ±20 % environ), mesurée sur 641 DPE réels de l'ADEME.
+- **Mode simple** (13 questions) : la maison est reconstituée avec des hypothèses courantes. Précision attendue : étiquette exacte une fois sur deux, à une étiquette près 9 fois sur 10 (EP à ±20 % environ), mesurée sur 646 DPE réels de l'ADEME hors échantillon.
 - **Mode avancé** : murs, planchers, toitures, fenêtres, portes, ponts thermiques, chauffage (plusieurs installations, appoint bois, salle de bain électrique, relève de PAC), eau chaude (plusieurs productions), photovoltaïque, climatisation, véranda, U saisis. Précision : EP à ±10 % pour 93 des 102 DPE détaillés rejoués.
 - **Champs incertains (≈)** : cocher plusieurs valeurs possibles ou un intervalle donne une fourchette de résultats, la probabilité de chaque étiquette et les champs qui pèsent le plus.
 - **Évolutions réglementaires** : le même logement avec les coefficients de conversion de l'électricité 2,3 (avant 2026), 1,9 (2026) et 1,7 (2027), et son sort face aux interdictions de location (G 2025, F 2028, E 2034).

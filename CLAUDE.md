@@ -31,9 +31,9 @@ Présentation et usage : `README.md`. Règles de travail (tickets, commits, test
 - `scratch_debug/` : scripts de diagnostic jetables (analyses citées dans les tickets).
 - `tickets/` : `BACKLOG.md` (index), un fichier par ticket (décisions, mesures, tests).
 
-## Résultats de validation (102 maisons reproductibles sur 130, XML Open3CL)
-EP à ±10 % : 93/102 ; même étiquette énergie 77/102, à une étiquette près 100/102 ; biais médian ≈ +0,4 %.
-Mode simple sur l'open data ADEME (641 maisons hors échantillon) : même étiquette 47 %, à une étiquette près 88 %, EP à ±20 % 57 %. Détails : `validation/README.md`.
+## Résultats de validation (102 maisons reproductibles sur 130, XML Open3CL ; moteur 1.9.0)
+EP à ±10 % : 92/102 ; même étiquette énergie 76/102, à une étiquette près 100/102 ; biais médian ≈ +0,4 %.
+Mode simple sur l'open data ADEME (646 maisons hors échantillon) : même étiquette 49 %, à une étiquette près 88 %, EP à ±20 % 58 %. Ces chiffres alimentent le pied de page de l'appli au build (`validation/baseline.json`, `validation/ademe_hors_echantillon.json`). Détails : `validation/README.md`.
 Exclus de la validation XML : générateurs génériques (20), ECS en configuration complexe (6), chauffage complexe restant (7). Solaire thermique non géré (2 % des maisons).
 
 ## Pièges connus

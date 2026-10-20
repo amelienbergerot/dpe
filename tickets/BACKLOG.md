@@ -1,10 +1,11 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0029**
+Prochain identifiant libre : **T-0031**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
+| [T-0031](T-0031-arrete-11-juin-2026.md) | IDEA | P3 | Suivre l'arrêté du 11 juin 2026 (A0, renouvelables) |
 | [T-0022](T-0022-suivi-assouplissement-location.md) | IDEA | P3 | Suivre le projet d'assouplissement des interdictions de location |
 
 ## En cours
@@ -42,4 +43,4 @@ Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; ré
 Ordre conseillé : le cœur du pitch est fait ; restent T-0018 (mode simple vs ADEME), T-0020 (DPE à +25 %), T-0001 (mobile / thème sombre) et les cas exclus T-0003..T-0006.
 
 ## Reprise
-État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 93/102, même classe 77/102. Tests : `npm test` (418), `npm run validate`.
+État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 92/102, même classe 76/102 (moteur 1.9.0). Tests : `npm test` (433), `npm run validate`.

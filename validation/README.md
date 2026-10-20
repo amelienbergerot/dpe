@@ -26,7 +26,8 @@ Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait
 | Échantillon | Maisons | EP ±20 % | Même étiquette | À une étiquette près | Biais médian |
 |---|---|---|---|---|---|
 | 200 (calibration) | 129 | 52 % | 47 % | 84 % | −7,2 % |
-| 1 000 hors échantillon | 641 | 57 % | 47 % | 88 % | −4,5 % |
+| 1 000 hors échantillon (moteur 1.9.0) | 646 | 58 % | 49 % | 88 % | −3,2 % |
+| *(même échantillon, moteur 1.7.0)* | 641 | 57 % | 47 % | 88 % | −4,5 % |
 
 À retenir : le mode simple donne une estimation à ±20 % environ (étiquette exacte une fois sur deux, à une étiquette près 9 fois sur 10) ; le mode avancé est nécessaire pour la précision. Détail et analyse par poste : `tickets/T-0018-valider-mode-simple-ademe.md`.
 

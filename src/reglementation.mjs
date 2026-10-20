@@ -2,8 +2,11 @@
 // Les calculs eux-mêmes (EP avec 2,3 / 1,9 / 1,7) viennent du moteur Open3CL ; ce module les met en regard des dates.
 // Sources (à revérifier sur Légifrance avant toute décision) :
 //  - 2,3 -> 1,9 au 01/01/2026 : arrêté du 13 août 2025 (JO du 26/08/2025), https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000052134589 (lien cité par le moteur Open3CL).
-//  - 1,9 -> 1,7 au 01/01/2027 : arrêté du 19 août 2026 (JO du 26/08/2026, NOR VLOL2617030A) d'après la presse spécialisée (sources secondaires concordantes,
-//    texte Légifrance non consulté) ; le moteur Open3CL 1.7.0 implémente déjà ce coefficient. Seuils des classes inchangés.
+//  - 1,9 -> 1,7 au 01/01/2027 : arrêté du 19 août 2026 (JORF n° 0198 du 26/08/2026, texte 28, NOR VLOL2617030A), https://www.legifrance.gouv.fr/jorf/id/JORFTEXT000054747079
+//    (art. 1 : annexe 3 de l'arrêté du 31/03/2021 ; art. 3-4 : attestation ADEME de la nouvelle étiquette pour les DPE existants ; art. 5 : abroge l'arrêté du 13/08/2025 ;
+//    art. 6 : entrée en vigueur le 01/01/2027). Seuils des classes inchangés ; le moteur Open3CL implémente ce coefficient.
+//  - Non pris en compte : arrêté du 11 juin 2026 (JORF n° 0188 du 13/08/2026, NOR VLOL2607636A, JORFTEXT000054673312), en vigueur le 01/01/2027 : mention « A0 », affichage des énergies renouvelables,
+//    déperditions de renouvellement d'air détaillées (alignement directive UE 2024/1275), sans changement de seuils signalé.
 //  - Interdictions de location : loi Climat et Résilience (loi n° 2021-1104 du 22 août 2021) et décret n° 2023-796 du 18 août 2023 : classe G depuis le 01/01/2025,
 //    F à partir du 01/01/2028, E à partir du 01/01/2034 (métropole). Un projet d'assouplissement annoncé en 2026 n'est pas voté : non pris en compte.
 

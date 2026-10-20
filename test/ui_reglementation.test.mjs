@@ -40,9 +40,9 @@ test('panneau réglementaire : 3 périodes, coefficients 2,3 / 1,9 / 1,7, ligne 
 test('panneau réglementaire : échéances de location G 2025, F 2028, E 2034 avec verdict', async () => {
   const p = await ouvrir();
   const txt = p.reg().textContent.replace(/\s+/g, ' ');
-  assert.match(txt, /Depuis le 1 janvier 2025 : classe G interdite/);
-  assert.match(txt, /À partir du 1 janvier 2028 : classe F ou pire interdite/);
-  assert.match(txt, /À partir du 1 janvier 2034 : classe E ou pire interdite/);
+  assert.match(txt, /Depuis le 1er janvier 2025 : classe G interdite/);
+  assert.match(txt, /À partir du 1er janvier 2028 : classe F ou pire interdite/);
+  assert.match(txt, /À partir du 1er janvier 2034 : classe E ou pire interdite/);
   assert.match(txt, /louable/);
   assert.match(txt, /arrêté du 19 août 2026/);
   assert.match(txt, /sans valeur légale/);
