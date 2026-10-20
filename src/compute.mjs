@@ -29,7 +29,7 @@ export function compute(state, { silent = true } = {}) {
   if (!out?.logement?.sortie) throw new Error('Le moteur n’a pas pu calculer ce logement (données incomplètes).');
   const result = summarize(out);
   if (!Number.isFinite(result.energie.kwhEpM2)) {
-    throw new Error('Résultat non calculable : vérifiez la surface habitable et les générateurs de chauffage.');
+    throw new Error('Résultat non calculable : vérifiez la surface habitable, l’altitude et les générateurs de chauffage.');
   }
   return { dpe: out, result, messages };
 }

@@ -283,12 +283,21 @@ function secLogement(){
   return `<details class="sec" open><summary><h2>Le logement</h2><span class="sum" id="sum-log"></span></summary><div class="body">
   <div class="grid">
     ${F('Code postal',`<input id="f-cp" type="text" inputmode="numeric" maxlength="5" data-p="cp" data-t="s" data-r="1" value="${esc(S.cp)}">`,zl?`Zone climatique ${esc(zl)}`:'<span class="bad" style="color:var(--bad)">Code postal inconnu</span>')}
-    ${F('Altitude',sel('alt',[[1,'Moins de 400 m'],[2,'400 à 800 m'],[3,'Plus de 800 m']]))}
+    ${F('Altitude',sel('alt',altOptions()),altHint())}
     ${F('Année de construction',num('annee',{step:1}))}
     ${F('Surface habitable (m²)',num('sh'))}
     ${F('Niveaux chauffés',num('niveaux',{step:1,min:1}))}
     ${F('Hauteur sous plafond (m)',num('hsp',{step:0.05}))}
   </div></div></details>`;
+}
+const ALTS=[[1,'Moins de 400 m'],[2,'400 à 800 m'],[3,'Plus de 800 m']];
+function altOptions(){
+  const ok=Open3CL.altitudesPossibles(Open3CL.zoneFromCode(S.cp));
+  return ALTS.filter(([k])=>ok.includes(k)||k===+S.alt).map(([k,l])=>[k,ok.includes(k)?l:l+' (indisponible dans cette zone)']);
+}
+function altHint(){
+  const z=Open3CL.zoneFromCode(S.cp);
+  return z&&!Open3CL.altitudesPossibles(z).includes(3)?'Zone '+Open3CL.ZONE_LABEL[z]+' : pas de classe « plus de 800 m » dans la méthode 3CL.':null;
 }
 function wallInfo(i){
   const m=S.murs[i];const brut=(+m.longueur||0)*(+m.hauteur||0);
@@ -439,7 +448,7 @@ function secSimple(){
   const fen=FACADES.map(o=>F('Façade '+o,num(`simple.fenetres.${o}`,{step:1}))).join('');
   return sec('Le logement',`<div class="grid">
     ${F('Code postal',`<input id="f-cp" type="text" inputmode="numeric" maxlength="5" data-p="cp" data-t="s" data-r="1" value="${esc(S.cp)}">`,zl?`Zone climatique ${esc(zl)}`:'<span class="bad" style="color:var(--bad)">Code postal inconnu</span>')}
-    ${F('Altitude',sel('alt',[[1,'Moins de 400 m'],[2,'400 à 800 m'],[3,'Plus de 800 m']]))}
+    ${F('Altitude',sel('alt',altOptions()),altHint())}
     ${F('Année de construction',num('annee',{step:1}))}
     ${F('Surface habitable (m²)',num('sh'))}
     ${F('Niveaux chauffés',num('niveaux',{step:1,min:1}))}

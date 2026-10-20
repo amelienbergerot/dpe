@@ -14,6 +14,15 @@ export const ZONE_LABEL = { 1: 'H1a', 2: 'H1b', 3: 'H1c', 4: 'H2a', 5: 'H2b', 6:
 export const DEPT_ZONE = {};
 for (const [z, list] of Object.entries(Z)) for (const d of list.split(' ')) DEPT_ZONE[d] = Number(z);
 
+/**
+ * Classes d'altitude (1 : < 400 m, 2 : 400-800 m, 3 : > 800 m) que la méthode 3CL sait calculer selon la zone.
+ * Au-dessus de 800 m, les tables ne prévoient pas les zones H1a, H2a et H2b (mesuré avec le moteur Open3CL : test/altitude.test.mjs).
+ */
+export const ZONES_SANS_ALTITUDE_ELEVEE = [1, 4, 5];
+export function altitudesPossibles(zone) {
+  return ZONES_SANS_ALTITUDE_ELEVEE.includes(Number(zone)) ? [1, 2] : [1, 2, 3];
+}
+
 /** code postal ("22210", "20000"…) ou numéro de département -> id de zone, ou null */
 export function zoneFromCode(code) {
   let s = String(code).trim().toUpperCase();

@@ -5,7 +5,6 @@ Prochain identifiant libre : **T-0023**
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
 | [T-0020](T-0020-dpe-2187E0982013C.md) | TODO | P2 | Comprendre l'écart de +25 % du DPE 2187E0982013C |
-| [T-0021](T-0021-altitude-combinaisons.md) | TODO | P2 | Altitude > 800 m impossible en H1a/H2a/H2b : message et choix filtré |
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
 | [T-0003](T-0003-ecs-multiples.md) | IDEA | P2 | ECS multiples |
 | [T-0004](T-0004-caracs-saisies-generateurs.md) | IDEA | P2 | Chaudières saisies à la plaque, générateurs génériques |
@@ -20,6 +19,7 @@ Prochain identifiant libre : **T-0023**
 (rien)
 
 ## Terminé
+- T-0021 — Altitude > 800 m : choix filtré selon la zone, message clair, test exhaustif (292 tests) — 2026-10-20
 - T-0010 + T-0011 — Panneau « Évolutions réglementaires » : coefficients 2,3 / 1,9 / 1,7 datés et échéances de location G 2025, F 2028, E 2034 (284 tests) — 2026-10-20
 - T-0009 — Champs incertains (≈) et fourchette de résultats ; couverture DPE réels 94 % avec la marge du modèle (267 tests) — 2026-10-20
 - T-0008 — Mode simple (13 questions) / avancé, bascule, persistance du mode (230 tests) — 2026-10-20
@@ -33,7 +33,7 @@ Prochain identifiant libre : **T-0023**
 
 ## Pitch produit (2026-10-20)
 Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; résultats par année réglementaire (T-0010) et réglementations à venir (T-0011) ; robustesse : fonctions testées (T-0012) et éprouvées sur DPE réels (T-0013).
-Ordre conseillé : le cœur du pitch est fait ; restent T-0021 (altitude), T-0018 (mode simple vs ADEME), T-0020 (DPE à +25 %), T-0001 (mobile / thème sombre) et les cas exclus T-0003..T-0006.
+Ordre conseillé : le cœur du pitch est fait ; restent T-0018 (mode simple vs ADEME), T-0020 (DPE à +25 %), T-0001 (mobile / thème sombre) et les cas exclus T-0003..T-0006.
 
 ## Reprise
-État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 49/50, même classe 39/50. Tests : `npm test` (284), `npm run validate`.
+État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 49/50, même classe 39/50. Tests : `npm test` (292), `npm run validate`.

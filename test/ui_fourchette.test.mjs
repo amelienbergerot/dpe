@@ -106,12 +106,14 @@ test('décocher / désactiver ≈ supprime la fourchette', async () => {
   assert.deepEqual(p.stocke().incertitudes, {});
 });
 
-test('combinaisons non calculables ignorées et signalées (altitude > 800 m en H2a)', async () => {
+test('combinaisons non calculables ignorées et signalées (surface 0 dans l’intervalle)', async () => {
   const p = await ouvrir();
-  await p.clic(p.bouton('alt'));
-  await p.cocher('alt', '2');
-  await p.cocher('alt', '3');
+  await p.clic(p.bouton('sh'));
+  await p.nombre('sh', 'min', 0);
+  await p.nombre('sh', 'max', 100);
+  await p.nombre('sh', 'n', 3);
   assert.match(p.rng().textContent, /1 ignorée/);
+  assert.match(p.rng().textContent, /2 combinaisons calculées/);
 });
 
 test('persistance : les champs incertains survivent au rechargement et à l’import / export', async () => {

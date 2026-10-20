@@ -1,6 +1,6 @@
 // Logique du formulaire (sans DOM) : catalogues de générateurs, état par défaut, conversion état formulaire -> état moteur, validation.
 // Extrait de app/app.html (T-0015) pour être testable ; l'interface n'en garde que le rendu et les événements.
-import { zoneFromCode } from './zones.mjs';
+import { zoneFromCode, altitudesPossibles, ZONE_LABEL } from './zones.mjs';
 import { DEFAULT_SIMPLE, applySimple, validateSimple } from './simple.mjs';
 
 /* familles de générateurs de chauffage : ids du moteur, énergie, type d'émetteurs, correspondance ECS */
@@ -116,6 +116,7 @@ export function toEngine(S){
 /* ---------- validation ---------- */
 export function validate(S){
   if(!zoneFromCode(S.cp))return 'Code postal inconnu : vérifiez qu’il comporte 5 chiffres.';
+  if(!altitudesPossibles(zoneFromCode(S.cp)).includes(+S.alt))return `Au-dessus de 800 m, la méthode 3CL ne prévoit pas la zone climatique ${ZONE_LABEL[zoneFromCode(S.cp)]} (code postal ${S.cp}) : vérifiez l’altitude ou le code postal.`;
   if(!(+S.sh>0))return 'Indiquez la surface habitable.';
   if(!(+S.annee>1000))return 'Indiquez l’année de construction.';
   if(S.mode==='simple'){const e=validateSimple(S);if(e)return e}

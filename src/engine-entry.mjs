@@ -11,3 +11,4 @@ export { applySimple, geometrie, ventilationId, validateSimple, DEFAULT_SIMPLE, 
 export { calculerFourchette, specsActives, valeursCandidates, nbCombinaisons, cheminValide, lire, MAX_COMBINAISONS } from './uncertainty.mjs';
 export { nettoyerIncertitudes } from './persist.mjs';
 export { JALONS, INTERDICTIONS_LOCATION, frise, echeancesLocation, locationInterdite, jalonA, statutJalon } from './reglementation.mjs';
+export { altitudesPossibles } from './zones.mjs';
