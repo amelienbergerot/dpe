@@ -1,4 +1,4 @@
-# T-0016 — Compléter le catalogue de générateurs de chauffage et d'ECS
+# T-0016 — Compléter le catalogue de générateurs (reste : PAC hybrides, PAC eau glycolée, air chaud, radiateurs gaz, génériques)
 
 - **Statut :** IDEA
 - **Priorité :** P3
@@ -16,6 +16,10 @@ Mesurer d'abord la fréquence de ces générateurs dans les 200 DPE ADEME de `dp
 
 ## Complément (T-0004, 2026-10-20)
 Les 20 maisons exclues pour « générateur générique » utilisent les ids 113-116 (autre système à combustion gaz / fioul / bois / autres énergies), 117-119 et 142 en chauffage, 78-84 et 119 en eau chaude (`autre système thermodynamique électrique` = 82 est le plus fréquent). Pour ces ids le moteur n'a pas de table : il faut saisir `pn`, `rpn`, `rpint`, `qp0` (et `temp_fonc_30/100` pour certains). À traiter avec un bloc « Caractéristiques du générateur (fiche technique) » en mode avancé uniquement.
+
+## Fait le 2026-10-20 (à la demande de l'utilisateur)
+Ajoutés au catalogue du formulaire (`src/form.mjs`, `FAM`) : **poêles à bois bouilleurs** bûches (ids 48, 49) et granulés (140, 141), alimentant des radiateurs, avec production d'eau chaude mixte possible (ECS 13, 14, 115, 116 : même libellé que le générateur de chauffage, vérifié par test) ; **poêle fioul, poêle GPL, poêle charbon** (id 47 partagé, l'énergie distingue les trois familles ; émission du poêle selon le combustible : charbon 20, fioul 22, GPL 23). Tests : le calcul de l'exemple pour chaque famille, les ids et libellés contre `enums.js` (398 tests).
+Restent : PAC eau glycolée/eau (12-15), générateurs à air chaud (50-52), radiateurs gaz (53, 54), plancher/plafond rayonnant (103), convecteur bi-jonction (105), PAC hybrides (143-170), systèmes génériques / multi-bâtiment (109-119, 142, 171) et leurs paramètres techniques.
 
 ## Journal
 - 2026-10-20 : ticket créé en clôturant T-0002.

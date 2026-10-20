@@ -22,6 +22,11 @@ const FAM=[
  {k:'joule',nom:'Chauffage électrique direct (effet Joule)',e:1,em:'joule'},
  {k:'poele',nom:'Poêle, insert ou foyer bois (chauffage principal)',e:4,em:'poele',ids:[...gen(20,43)]},
  {k:'poeleg',nom:'Poêle à granulés (chauffage principal)',e:5,em:'poele',ids:gen(44,46)},
+ {k:'bouilleurb',nom:'Poêle bouilleur bûches (alimente des radiateurs)',e:4,em:'eau',ids:[48,49],ecs:{48:13,49:14}},
+ {k:'bouilleurg',nom:'Poêle bouilleur granulés (alimente des radiateurs)',e:5,em:'eau',ids:[140,141],ecs:{140:115,141:116}},
+ {k:'poelef',nom:'Poêle fioul',e:3,em:'poele',ids:[47]},
+ {k:'poelegpl',nom:'Poêle gaz de pétrole liquéfié (GPL)',e:13,em:'poele',ids:[47]},
+ {k:'poelec',nom:'Poêle charbon',e:11,em:'poele',ids:[47]},
  {k:'reseau',nom:'Réseau de chaleur',e:8,em:'eau',ids:[107,108],ecs:{107:72,108:73}}
 ];
 const JOULE=[
@@ -75,6 +80,8 @@ export const SAMPLE=()=>({
 /** Climatisation : identifiants moteur selon le type (PAC air/air 1-3, air/eau 4-7) et la période d'installation (1 avant 2008, 2 de 2008 à 2014, 3 depuis 2015). */
 export const CLIM_TYPES=[['airair','Pompe à chaleur air/air réversible (split, gainable)'],['aireau','Pompe à chaleur air/eau réversible']];
 export const climGenerateur=(type,periode)=>type==='aireau'?[4,5,6,7][Math.min(3,Math.max(0,+periode-1))]:[1,2,3][Math.min(2,Math.max(0,+periode-1))];
+// type d'émission d'un poêle selon son combustible (bois 21, charbon 20, fioul 22, GPL 23)
+const EMISSION_POELE={11:20,3:22,13:23,9:23,10:23};
 export const BOIS_PRINCIPAL=['poele','poeleg'];
 export const PAC_EAU=['pacae','pacee','pacgeo'];
 export const FAM_RELEVE=['gaz','fioul','gpl'];
@@ -115,7 +122,7 @@ export function toEngine(S){
     if(f.em==='joule'){const j=JOULE[+c.modele]||JOULE[0];o.generateur=j.g;o.emission=j.em;o.typeChauffage=1;o.temperature=1;o.regulation=c.reg===false?1:2}
     else if(f.em==='eau'){const e=EAU_EM[+c.emIdx]||EAU_EM[0];o.generateur=+c.modele;o.emission=c.haute?e.h:e.b;o.typeChauffage=2;o.temperature=c.haute?4:3;o.regulation=e.reg}
     else if(f.em==='aa'){o.generateur=+c.modele;o.emission=42;o.typeChauffage=1;o.temperature=1;o.regulation=2}
-    else {o.generateur=+c.modele;o.emission=21;o.typeChauffage=1;o.temperature=1;o.regulation=2}
+    else {o.generateur=+c.modele;o.emission=EMISSION_POELE[f.e]??21;o.typeChauffage=1;o.temperature=1;o.regulation=2}
     const ecsId=ecsIdFor(f,+c.modele);
     if(i===0&&f.em!=='joule'&&ecsId!=null&&c.ecsMixte){o.ecsMixte=true;o.generateurEcs=ecsId}
     if(c.appoint.on){const g=+c.appoint.gen;o.appoint={generateur:g,energie:g>=44?5:4,emission:21,regulation:2}}
