@@ -22,13 +22,25 @@ test('moteur : hors volume chauffé prime sur réseau long ; réseau long seul d
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 
 test('interface : définition du réseau long ; case grisée avec explication quand le ballon est hors volume', async () => {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   await attendre(500);
   const d = dom.window.document;
   d.querySelector('[data-act="mode-avance"]').click();
   await attendre(500);
   const mixte = d.getElementById('f-ch-0-ecsMixte');
-  if (mixte?.checked) { mixte.checked = false; mixte.dispatchEvent(new dom.window.Event('change', { bubbles: true })); await attendre(500); }
+  if (mixte?.checked) {
+    mixte.checked = false;
+    mixte.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await attendre(500);
+  }
   const pieces = () => d.getElementById('f-ecs-pieces');
   assert.ok(pieces());
   assert.match(d.getElementById('form').textContent, /Réseau long : les points d’eau chaude/);

@@ -9,14 +9,28 @@ import { compareAdeme } from './compare.mjs';
 
 const FICHIER_DPE = 'refs/ademe_hors_echantillon.jsonl';
 const PUBLIE = 'validation/ademe_hors_echantillon.json';
-if (!existsSync(FICHIER_DPE)) execFileSync(process.execPath, ['tools/fetch_ademe_ids.mjs', 'validation/ademe_hors_echantillon_ids.json', FICHIER_DPE], { stdio: 'inherit' });
+if (!existsSync(FICHIER_DPE))
+  execFileSync(process.execPath, ['tools/fetch_ademe_ids.mjs', 'validation/ademe_hors_echantillon_ids.json', FICHIER_DPE], { stdio: 'inherit' });
 
-const lignes = readFileSync(FICHIER_DPE, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+const lignes = readFileSync(FICHIER_DPE, 'utf8')
+  .trim()
+  .split('\n')
+  .map((l) => JSON.parse(l));
 const r = resumer(lignes.length, await evaluer(lignes));
 console.log(formater(r, 'Hors échantillon (rejeu par identifiants)'));
 const publie = JSON.parse(readFileSync(PUBLIE, 'utf8'));
 if (process.argv.includes('--update')) {
-  publie.resume = { lignes: r.lignes, convertibles: r.convertibles, ep10: r.ep10, ep20: r.ep20, memeClasse: r.memeClasse, uneClasse: r.uneClasse, memeGes: r.memeGes, biaisMedianPct: r.biaisMedianPct, couverture: r.couverture };
+  publie.resume = {
+    lignes: r.lignes,
+    convertibles: r.convertibles,
+    ep10: r.ep10,
+    ep20: r.ep20,
+    memeClasse: r.memeClasse,
+    uneClasse: r.uneClasse,
+    memeGes: r.memeGes,
+    biaisMedianPct: r.biaisMedianPct,
+    couverture: r.couverture
+  };
   writeFileSync(PUBLIE, JSON.stringify(publie, null, 1) + '\n');
   console.log('Résultat publié mis à jour :', PUBLIE);
 } else {

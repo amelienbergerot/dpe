@@ -22,7 +22,8 @@ export function prng(graine) {
   };
 }
 
-export const cheminValide = (chemin) => typeof chemin === 'string' && /^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z0-9]+)*$/.test(chemin) && !/(^|\.)(__proto__|constructor|prototype)(\.|$)/.test(chemin);
+export const cheminValide = (chemin) =>
+  typeof chemin === 'string' && /^[A-Za-z][A-Za-z0-9]*(\.[A-Za-z0-9]+)*$/.test(chemin) && !/(^|\.)(__proto__|constructor|prototype)(\.|$)/.test(chemin);
 export function lire(obj, chemin) {
   return chemin.split('.').reduce((a, k) => (a == null ? a : a[k]), obj);
 }
@@ -138,19 +139,21 @@ export function agreger(lignes, specs) {
   const eps = ok.map((l) => l.res.ep);
   const moyenne = eps.reduce((a, b) => a + b, 0) / eps.length;
   const varTot = eps.reduce((a, b) => a + (b - moyenne) ** 2, 0) / eps.length;
-  const influents = specs.map((s) => {
-    const groupes = new Map();
-    for (const l of ok) {
-      const k = String(l.affectation[s.chemin]);
-      (groupes.get(k) ?? groupes.set(k, []).get(k)).push(l.res.ep);
-    }
-    let inter = 0;
-    for (const g of groupes.values()) {
-      const m = g.reduce((a, b) => a + b, 0) / g.length;
-      inter += (g.length / ok.length) * (m - moyenne) ** 2;
-    }
-    return { chemin: s.chemin, part: varTot > 1e-9 ? Math.min(1, inter / varTot) : 0 };
-  }).sort((a, b) => b.part - a.part);
+  const influents = specs
+    .map((s) => {
+      const groupes = new Map();
+      for (const l of ok) {
+        const k = String(l.affectation[s.chemin]);
+        (groupes.get(k) ?? groupes.set(k, []).get(k)).push(l.res.ep);
+      }
+      let inter = 0;
+      for (const g of groupes.values()) {
+        const m = g.reduce((a, b) => a + b, 0) / g.length;
+        inter += (g.length / ok.length) * (m - moyenne) ** 2;
+      }
+      return { chemin: s.chemin, part: varTot > 1e-9 ? Math.min(1, inter / varTot) : 0 };
+    })
+    .sort((a, b) => b.part - a.part);
   return {
     n: ok.length,
     ignores: lignes.length - ok.length,
@@ -172,7 +175,13 @@ const rendreLaMain = () => new Promise((r) => setTimeout(r, 0));
  * @returns {Promise<null | { resume: object, combinaisons: number, echantillonne: boolean }>} null si pas d'incertitude active ou si annulé
  */
 export async function calculerFourchette(etat, incertitudes, { max = MAX_COMBINAISONS, graine = 1, lot = 10, onProgress, annule, date } = {}) {
-  const specs = specsActives(incertitudes).filter((s) => { try { return lire(etat, s.chemin) !== undefined; } catch { return false; } });
+  const specs = specsActives(incertitudes).filter((s) => {
+    try {
+      return lire(etat, s.chemin) !== undefined;
+    } catch {
+      return false;
+    }
+  });
   if (!specs.length) return null;
   const affectations = plan(specs, { max, graine });
   const lignes = [];

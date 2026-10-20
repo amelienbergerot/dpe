@@ -5,10 +5,11 @@ import { readFileSync } from 'node:fs';
 import { pire, LETTRES } from '../src/reglementation.mjs';
 
 test('pire : toutes les paires, symétrique, idempotente', () => {
-  for (const a of LETTRES) for (const b of LETTRES) {
-    assert.equal(pire(a, b), LETTRES[Math.max(LETTRES.indexOf(a), LETTRES.indexOf(b))]);
-    assert.equal(pire(a, b), pire(b, a));
-  }
+  for (const a of LETTRES)
+    for (const b of LETTRES) {
+      assert.equal(pire(a, b), LETTRES[Math.max(LETTRES.indexOf(a), LETTRES.indexOf(b))]);
+      assert.equal(pire(a, b), pire(b, a));
+    }
   assert.equal(pire('C', 'C'), 'C');
   assert.equal(pire('A', 'G'), 'G');
 });

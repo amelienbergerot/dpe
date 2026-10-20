@@ -1,0 +1,15 @@
+dist/
+refs/
+releases/
+node_modules/
+dpe_reels/
+scratch_debug/
+audit/
+tickets/
+app/
+validation/*.json
+package-lock.json
+package.json
+*.md
+*.txt
+*.jsonl

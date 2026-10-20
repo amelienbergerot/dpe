@@ -6,7 +6,10 @@ import { compute } from '../src/compute.mjs';
 import { deperditionsParElement } from '../src/deperditions.mjs';
 import { construireMaison, emprise } from '../src/maison3d.mjs';
 
-const cas = [['détaillé', SAMPLE()], ['simple', defaultState()]];
+const cas = [
+  ['détaillé', SAMPLE()],
+  ['simple', defaultState()]
+];
 for (const [nom, S] of cas) {
   const st = toEngine(S);
   const c = compute(st);
@@ -33,7 +36,10 @@ for (const [nom, S] of cas) {
       assert.ok(f.pts.length >= 3 && f.pts.every((p) => p.length === 3 && p.every(Number.isFinite)));
     }
     for (const e of dep.elements.filter((x) => ['mur', 'baie', 'porte', 'plancher_bas', 'plancher_haut'].includes(x.type))) {
-      assert.ok(m.faces.some((f) => f.id === e.id), `${e.id} non dessiné`);
+      assert.ok(
+        m.faces.some((f) => f.id === e.id),
+        `${e.id} non dessiné`
+      );
     }
     assert.ok(m.faces.filter((f) => f.id === null).every((f) => f.kind === 'toit'));
   });
@@ -81,7 +87,8 @@ test('vues prédéfinies : la façade annoncée est la plus proche de l’observ
   const facades = { sud: [5, 0, 2.5], nord: [5, 5, 2.5], est: [10, 2.5, 2.5], ouest: [0, 2.5, 2.5] };
   for (const [nom, pt] of Object.entries(facades)) {
     const d = projeter(pt, { ...VUES[nom], centre }).profondeur;
-    for (const [autre, q] of Object.entries(facades)) if (autre !== nom) assert.ok(d < projeter(q, { ...VUES[nom], centre }).profondeur, `${nom} devant ${autre}`);
+    for (const [autre, q] of Object.entries(facades))
+      if (autre !== nom) assert.ok(d < projeter(q, { ...VUES[nom], centre }).profondeur, `${nom} devant ${autre}`);
   }
   const haut = { ...VUES.dessus, centre };
   assert.ok(projeter([5, 2.5, 5], haut).profondeur < projeter([5, 2.5, 0], haut).profondeur, 'vue de dessus : le toit est devant le sol');

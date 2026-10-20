@@ -26,5 +26,5 @@ while (url && rows.length < n) {
 const propre = minimiser;
 const kept = rows.slice(0, n);
 const out = path.join(outDir, `maisons_${depuis}_${kept.length}.jsonl`);
-fs.writeFileSync(out, kept.map(r => JSON.stringify(propre(r))).join('\n') + '\n');
+fs.writeFileSync(out, kept.map((r) => JSON.stringify(propre(r))).join('\n') + '\n');
 console.log(`${kept.length} DPE -> ${out}`);

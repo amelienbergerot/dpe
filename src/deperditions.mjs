@@ -18,21 +18,52 @@ export function deperditionsParElement(dpe) {
   const elements = [];
   const ajoute = (type, col, surf, u) => {
     for (const p of liste(col)) {
-      const de = p.donnee_entree, di = p.donnee_intermediaire;
-      const surface = surf(de), b = n(di.b), uu = u(di);
+      const de = p.donnee_entree,
+        di = p.donnee_intermediaire;
+      const surface = surf(de),
+        b = n(di.b),
+        uu = u(di);
       elements.push({ id: de.reference, type, nom: de.description, surface, u: uu, b, wk: b * uu * surface });
     }
   };
-  ajoute('mur', env.mur_collection, (de) => n(de.surface_paroi_opaque), (di) => n(di.umur));
-  ajoute('plancher_bas', env.plancher_bas_collection, (de) => n(de.surface_paroi_opaque), (di) => n(di.upb_final));
-  ajoute('plancher_haut', env.plancher_haut_collection, (de) => n(de.surface_paroi_opaque), (di) => n(di.uph));
-  ajoute('baie', env.baie_vitree_collection, (de) => n(de.surface_totale_baie), (di) => n(di.ujn));
+  ajoute(
+    'mur',
+    env.mur_collection,
+    (de) => n(de.surface_paroi_opaque),
+    (di) => n(di.umur)
+  );
+  ajoute(
+    'plancher_bas',
+    env.plancher_bas_collection,
+    (de) => n(de.surface_paroi_opaque),
+    (di) => n(di.upb_final)
+  );
+  ajoute(
+    'plancher_haut',
+    env.plancher_haut_collection,
+    (de) => n(de.surface_paroi_opaque),
+    (di) => n(di.uph)
+  );
+  ajoute(
+    'baie',
+    env.baie_vitree_collection,
+    (de) => n(de.surface_totale_baie),
+    (di) => n(di.ujn)
+  );
   for (const p of liste(env.porte_collection)) {
-    const de = p.donnee_entree, di = p.donnee_intermediaire;
+    const de = p.donnee_entree,
+      di = p.donnee_intermediaire;
     const surface = n(de.surface_porte) * n(de.nb_porte ?? 1);
     elements.push({ id: de.reference, type: 'porte', nom: de.description, surface, u: n(di.uporte), b: n(di.b), wk: n(di.b) * n(di.uporte) * surface });
   }
-  const ponts = liste(env.pont_thermique_collection).map((p) => ({ nom: p.donnee_entree.description, ref1: p.donnee_entree.reference_1, ref2: p.donnee_entree.reference_2, longueur: n(p.donnee_entree.l), k: n(p.donnee_intermediaire.k), wk: n(p.donnee_intermediaire.k) * n(p.donnee_entree.l) }));
+  const ponts = liste(env.pont_thermique_collection).map((p) => ({
+    nom: p.donnee_entree.description,
+    ref1: p.donnee_entree.reference_1,
+    ref2: p.donnee_entree.reference_2,
+    longueur: n(p.donnee_entree.l),
+    k: n(p.donnee_intermediaire.k),
+    wk: n(p.donnee_intermediaire.k) * n(p.donnee_entree.l)
+  }));
   elements.push({ id: 'ponts', type: 'ponts', nom: 'Ponts thermiques', surface: 0, u: 0, b: 1, wk: ponts.reduce((a, p) => a + p.wk, 0), detail: ponts });
   const totalAir = n(sortie.deperdition_renouvellement_air);
   elements.push({ id: 'air', type: 'air', nom: 'Renouvellement d’air', surface: 0, u: 0, b: 1, wk: totalAir });

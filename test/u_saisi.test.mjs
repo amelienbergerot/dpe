@@ -17,7 +17,11 @@ const deperditions = (S) => compute(toEngine(S)).result.deperditions;
 
 // ---------- constructeur
 test('isolationFields : méthode « U saisi » pour mur, plancher bas, toiture', () => {
-  assert.deepEqual(isolationFields({ type: '3', methode: 'u', u: 0.32 }, 'mur'), { enum_type_isolation_id: '3', enum_methode_saisie_u_id: '9', umur_saisi: 0.32 });
+  assert.deepEqual(isolationFields({ type: '3', methode: 'u', u: 0.32 }, 'mur'), {
+    enum_type_isolation_id: '3',
+    enum_methode_saisie_u_id: '9',
+    umur_saisi: 0.32
+  });
   assert.equal(isolationFields({ type: '3', methode: 'u', u: '0.4' }, 'pb').upb_saisi, 0.4);
   assert.equal(isolationFields({ type: '3', methode: 'u', u: 0.2 }, 'ph').uph_saisi, 0.2);
 });
@@ -52,13 +56,25 @@ test('buildDpe : porte à U saisi, ou valeur forfaitaire si absent / nul', () =>
 
 // ---------- calcul
 test('compute : un U de mur plus faible diminue les déperditions des murs, proportionnellement', () => {
-  const calc = (u) => { const S = defaultState(); S.mode = 'avance'; S.murs.forEach((m) => { m.iso = { mode: 'u', type: 3, epaisseur: 6, resistance: 2, periode: 3, u }; }); return deperditions(S).deperdition_mur; };
-  const a = calc(0.5), b = calc(1.0);
+  const calc = (u) => {
+    const S = defaultState();
+    S.mode = 'avance';
+    S.murs.forEach((m) => {
+      m.iso = { mode: 'u', type: 3, epaisseur: 6, resistance: 2, periode: 3, u };
+    });
+    return deperditions(S).deperdition_mur;
+  };
+  const a = calc(0.5),
+    b = calc(1.0);
   assert.ok(a < b);
   assert.ok(Math.abs(b / a - 2) < 0.05, `${b / a}`);
 });
 test('compute : U de porte saisi modifie la déperdition des portes', () => {
-  const calc = (u) => { const S = defaultState(); S.portes[0].u = u; return deperditions(S).deperdition_porte; };
+  const calc = (u) => {
+    const S = defaultState();
+    S.portes[0].u = u;
+    return deperditions(S).deperdition_porte;
+  };
   assert.ok(calc(0.8) < calc(3) && calc(3) < calc('') && calc('') < calc(4)); // forfait « bois pleine » = 3,5 W/m²·K
   assert.ok(Math.abs(calc(1.6) / calc(0.8) - 2) < 0.05);
 });
@@ -134,16 +150,29 @@ test('persistance : ancien fichier sans U -> valeurs par défaut', () => {
 // ---------- interface
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 async function ouvrir() {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   const erreurs = [];
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));
   await attendre(500);
   const d = dom.window.document;
   return {
-    dom, d, erreurs,
+    dom,
+    d,
+    erreurs,
     ep: () => Number(/(\d+) kWh/.exec(d.querySelector('.final').textContent.replace(/\s+/g, ' '))[1]),
     stocke: () => JSON.parse(dom.window.localStorage.getItem('dpe-maison-v1')).etat,
-    async clic(sel) { d.querySelector(sel).click(); await attendre(500); },
+    async clic(sel) {
+      d.querySelector(sel).click();
+      await attendre(500);
+    },
     async saisir(id, v) {
       const el = d.getElementById(id);
       el.value = v;

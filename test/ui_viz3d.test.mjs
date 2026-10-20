@@ -9,15 +9,35 @@ const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 async function ouvrir() {
   const appels = { fill: 0, stroke: 0, polygones: 0 };
   const dom = new JSDOM(html, {
-    runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/',
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
     beforeParse: (w) => {
-      w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20';
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
       Object.defineProperty(w.HTMLCanvasElement.prototype, 'clientWidth', { get: () => 600 });
       Object.defineProperty(w.HTMLCanvasElement.prototype, 'clientHeight', { get: () => 400 });
-      w.HTMLCanvasElement.prototype.getContext = () => new Proxy({}, {
-        get: (_, k) => (k === 'closePath' ? () => { appels.polygones++; } : k === 'fill' ? () => { appels.fill++; } : k === 'stroke' ? () => { appels.stroke++; } : () => {}),
-        set: () => true
-      });
+      w.HTMLCanvasElement.prototype.getContext = () =>
+        new Proxy(
+          {},
+          {
+            get: (_, k) =>
+              k === 'closePath'
+                ? () => {
+                    appels.polygones++;
+                  }
+                : k === 'fill'
+                  ? () => {
+                      appels.fill++;
+                    }
+                  : k === 'stroke'
+                    ? () => {
+                        appels.stroke++;
+                      }
+                    : () => {},
+            set: () => true
+          }
+        );
     }
   });
   await attendre(600);
@@ -31,8 +51,18 @@ test('visionneuse 3D : panneau affiché, liste triée des éléments, faces dess
   assert.ok(d.getElementById('vz-cv'));
   const lignes = [...d.querySelectorAll('#vz-list li')];
   assert.ok(lignes.length >= 7, `${lignes.length} éléments`);
-  const wk = lignes.map((li) => Number(li.querySelector('.v').textContent.replace(/[^\d,]/g, '').replace(',', '.')));
-  assert.deepEqual(wk, [...wk].sort((a, b) => b - a));
+  const wk = lignes.map((li) =>
+    Number(
+      li
+        .querySelector('.v')
+        .textContent.replace(/[^\d,]/g, '')
+        .replace(',', '.')
+    )
+  );
+  assert.deepEqual(
+    wk,
+    [...wk].sort((a, b) => b - a)
+  );
   const parts = [...d.querySelectorAll('#vz-list li')].map((li) => Number(li.children[3].textContent.replace(/[^\d,]/g, '').replace(',', '.')));
   assert.ok(Math.abs(parts.reduce((a, b) => a + b, 0) - 100) < 1.5);
   assert.ok(appels.polygones >= 10, `${appels.polygones} polygones dessinés`);
@@ -58,13 +88,17 @@ test('visionneuse 3D : curseur d’éclaté et mode par m² redessinent sans err
   const { dom, d, appels } = await ouvrir();
   const avant = appels.polygones;
   const ecl = d.getElementById('vz-ecl');
-  ecl.value = '1'; ecl.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+  ecl.value = '1';
+  ecl.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
   const mode = d.getElementById('vz-mode');
-  mode.value = 'm2'; mode.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+  mode.value = 'm2';
+  mode.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
   assert.ok(appels.polygones > avant);
   const sh = d.getElementById('f-sh');
   if (sh) {
-    sh.value = '0'; sh.dispatchEvent(new dom.window.Event('input', { bubbles: true })); sh.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    sh.value = '0';
+    sh.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
+    sh.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
     await attendre(500);
     assert.equal(d.getElementById('viz').hidden, true);
   }

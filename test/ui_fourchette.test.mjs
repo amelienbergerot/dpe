@@ -11,20 +11,31 @@ const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 async function ouvrir(stockage) {
   const erreurs = [];
   const dom = new JSDOM(html, {
-    runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/',
-    beforeParse(w) { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; if (stockage) w.localStorage.setItem(STORAGE_KEY, stockage); }
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse(w) {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+      if (stockage) w.localStorage.setItem(STORAGE_KEY, stockage);
+    }
   });
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));
   await attendre(500);
   const d = dom.window.document;
   const p = {
-    dom, d, erreurs,
+    dom,
+    d,
+    erreurs,
     rng: () => d.getElementById('rng'),
     final: () => d.querySelector('.final').textContent.replace(/\s+/g, ' '),
     stocke: () => JSON.parse(dom.window.localStorage.getItem(STORAGE_KEY)).etat,
     bouton: (chemin) => d.querySelector(`[data-unc="${chemin}"]`),
     panneau: (chemin) => d.querySelector(`[data-unc-panel="${chemin}"]`),
-    async clic(el) { el.click(); await attendre(700); },
+    async clic(el) {
+      el.click();
+      await attendre(700);
+    },
     async cocher(chemin, valeur, etat = true) {
       const c = [...d.querySelectorAll(`input[data-unc-val="${chemin}"]`)].find((x) => x.value === String(valeur));
       assert.ok(c, `case ${valeur} introuvable pour ${chemin}`);
@@ -45,7 +56,19 @@ async function ouvrir(stockage) {
 
 test('chaque liste et chaque nombre du formulaire propose le bouton ≈, pas les champs texte ni la famille de chauffage', async () => {
   const p = await ouvrir();
-  for (const chemin of ['alt', 'annee', 'sh', 'niveaux', 'simple.isoMurs', 'simple.comble', 'simple.isoToiture', 'simple.vitrage', 'simple.ventilation', 'simple.fenetres.sud', 'ch.0.modele']) {
+  for (const chemin of [
+    'alt',
+    'annee',
+    'sh',
+    'niveaux',
+    'simple.isoMurs',
+    'simple.comble',
+    'simple.isoToiture',
+    'simple.vitrage',
+    'simple.ventilation',
+    'simple.fenetres.sud',
+    'ch.0.modele'
+  ]) {
     assert.ok(p.bouton(chemin), `bouton ≈ absent : ${chemin}`);
   }
   assert.equal(p.bouton('cp'), null);

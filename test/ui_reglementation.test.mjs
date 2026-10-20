@@ -8,12 +8,22 @@ const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 
 async function ouvrir(date = '2026-10-20') {
   const erreurs = [];
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = date; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = date;
+    }
+  });
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));
   await attendre(500);
   const d = dom.window.document;
   return {
-    dom, d, erreurs,
+    dom,
+    d,
+    erreurs,
     reg: () => d.getElementById('reg'),
     async saisir(id, valeur) {
       const el = d.getElementById(id);

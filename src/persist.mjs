@@ -1,6 +1,19 @@
 // Sauvegarde de la saisie : sérialisation JSON (export/import), lecture défensive d'un fichier non fiable, localStorage.
 // Sans DOM : le stockage est passé en paramètre pour pouvoir être testé.
-import { SAMPLE, FAM, ECS_FAM, mkEcsExtra, MAX_ECS_EXTRA, MAX_INSTALLATIONS_CHAUFFAGE, JOULE, EAU_EM, APPOINT_IDS, FAM_RELEVE, CLIM_TYPES, VERANDA_ORIENTATIONS } from './form.mjs';
+import {
+  SAMPLE,
+  FAM,
+  ECS_FAM,
+  mkEcsExtra,
+  MAX_ECS_EXTRA,
+  MAX_INSTALLATIONS_CHAUFFAGE,
+  JOULE,
+  EAU_EM,
+  APPOINT_IDS,
+  FAM_RELEVE,
+  CLIM_TYPES,
+  VERANDA_ORIENTATIONS
+} from './form.mjs';
 import { dateLocale } from './horloge.mjs';
 import { cheminValide, lire } from './uncertainty.mjs';
 import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS, MITOYENNETES } from './simple.mjs';
@@ -71,7 +84,20 @@ export function parseState(texte) {
 
 function normaliser(etat) {
   const def = SAMPLE();
-  const out = ajuster({ cp: def.cp, alt: def.alt, annee: def.annee, sh: def.sh, niveaux: def.niveaux, hsp: def.hsp, interLourd: def.interLourd, refends: def.refends, mode: def.mode }, etat);
+  const out = ajuster(
+    {
+      cp: def.cp,
+      alt: def.alt,
+      annee: def.annee,
+      sh: def.sh,
+      niveaux: def.niveaux,
+      hsp: def.hsp,
+      interLourd: def.interLourd,
+      refends: def.refends,
+      mode: def.mode
+    },
+    etat
+  );
   if (![1, 2, 3].includes(Number(out.alt))) out.alt = def.alt;
   if (!['simple', 'avance'].includes(out.mode)) out.mode = 'avance'; // sauvegardes antérieures au mode simple : mode avancé
   const liste = (cle) => etat[cle].map((it) => ajuster(def[cle][0], it));
@@ -102,8 +128,12 @@ function normaliser(etat) {
   const dans = (liste, v, repli) => (liste.some(([k]) => String(k) === String(v)) ? v : repli);
   const ds = def.simple;
   Object.assign(out.simple, {
-    isoMurs: dans(ISO_MURS, out.simple.isoMurs, ds.isoMurs), isoToiture: dans(ISO_TOITURE, out.simple.isoToiture, ds.isoToiture), isoPlancher: dans(ISO_PLANCHER, out.simple.isoPlancher, ds.isoPlancher),
-    comble: dans(COMBLES, out.simple.comble, ds.comble), vitrage: dans(VITRAGES, out.simple.vitrage, ds.vitrage), ventilation: dans(VENTILATIONS, out.simple.ventilation, ds.ventilation),
+    isoMurs: dans(ISO_MURS, out.simple.isoMurs, ds.isoMurs),
+    isoToiture: dans(ISO_TOITURE, out.simple.isoToiture, ds.isoToiture),
+    isoPlancher: dans(ISO_PLANCHER, out.simple.isoPlancher, ds.isoPlancher),
+    comble: dans(COMBLES, out.simple.comble, ds.comble),
+    vitrage: dans(VITRAGES, out.simple.vitrage, ds.vitrage),
+    ventilation: dans(VENTILATIONS, out.simple.ventilation, ds.ventilation),
     mitoyen: dans(MITOYENNETES, out.simple.mitoyen, ds.mitoyen)
   });
   // valeurs énumérées et références entre éléments
@@ -118,13 +148,15 @@ function normaliser(etat) {
   for (const c of out.ch) if (!FAM.some((f) => f.k === c.fam)) Object.assign(c, { fam: def.ch[0].fam, modele: def.ch[0].modele });
   for (const c of out.ch) {
     const r = FAM.find((f) => f.k === c.releve.fam);
-    if (!FAM_RELEVE.includes(c.releve.fam) || !r?.ids.includes(Number(c.releve.modele))) Object.assign(c.releve, { fam: def.ch[0].releve.fam, modele: def.ch[0].releve.modele });
+    if (!FAM_RELEVE.includes(c.releve.fam) || !r?.ids.includes(Number(c.releve.modele)))
+      Object.assign(c.releve, { fam: def.ch[0].releve.fam, modele: def.ch[0].releve.modele });
     if (!Number.isInteger(Number(c.sdb.modele)) || Number(c.sdb.modele) < 0 || Number(c.sdb.modele) >= JOULE.length) c.sdb.modele = def.ch[0].sdb.modele;
   }
   const milieu = (f) => f.ids[Math.min(f.ids.length - 1, Math.floor(f.ids.length / 2))];
   for (const c of out.ch) {
     const f = FAM.find((x) => x.k === c.fam);
-    if (f.em === 'joule' ? !(Number.isInteger(Number(c.modele)) && c.modele >= 0 && c.modele < JOULE.length) : !f.ids.includes(Number(c.modele))) c.modele = f.em === 'joule' ? 0 : milieu(f);
+    if (f.em === 'joule' ? !(Number.isInteger(Number(c.modele)) && c.modele >= 0 && c.modele < JOULE.length) : !f.ids.includes(Number(c.modele)))
+      c.modele = f.em === 'joule' ? 0 : milieu(f);
     if (f.em === 'eau' && !(Number.isInteger(Number(c.emIdx)) && c.emIdx >= 0 && c.emIdx < EAU_EM.length)) c.emIdx = 0;
     if (!APPOINT_IDS.includes(Number(c.appoint.gen))) c.appoint.gen = def.ch[0].appoint.gen;
   }

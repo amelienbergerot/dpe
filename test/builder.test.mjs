@@ -13,8 +13,28 @@ const genEcs = (dpe) => dpe.logement.installation_ecs_collection.installation_ec
 
 // ---------- periodeFromAnnee
 test('periodeFromAnnee : bornes de chaque période', () => {
-  const cas = [[1900, '1'], [1947, '1'], [1948, '2'], [1974, '2'], [1975, '3'], [1977, '3'], [1978, '4'], [1982, '4'], [1983, '5'], [1988, '5'],
-    [1989, '6'], [2000, '6'], [2001, '7'], [2005, '7'], [2006, '8'], [2012, '8'], [2013, '9'], [2021, '9'], [2022, '10'], [2030, '10']];
+  const cas = [
+    [1900, '1'],
+    [1947, '1'],
+    [1948, '2'],
+    [1974, '2'],
+    [1975, '3'],
+    [1977, '3'],
+    [1978, '4'],
+    [1982, '4'],
+    [1983, '5'],
+    [1988, '5'],
+    [1989, '6'],
+    [2000, '6'],
+    [2001, '7'],
+    [2005, '7'],
+    [2006, '8'],
+    [2012, '8'],
+    [2013, '9'],
+    [2021, '9'],
+    [2022, '10'],
+    [2030, '10']
+  ];
   for (const [annee, periode] of cas) assert.equal(periodeFromAnnee(annee), periode, `année ${annee}`);
 });
 
@@ -37,17 +57,23 @@ test('isolationFields : inconnue', () => {
 });
 test('isolationFields : épaisseur', () => {
   assert.deepEqual(isolationFields({ type: '3', methode: 'epaisseur', epaisseur: '12' }), {
-    enum_type_isolation_id: '3', enum_methode_saisie_u_id: '3', epaisseur_isolation: 12
+    enum_type_isolation_id: '3',
+    enum_methode_saisie_u_id: '3',
+    epaisseur_isolation: 12
   });
 });
 test('isolationFields : résistance', () => {
   assert.deepEqual(isolationFields({ type: '4', methode: 'resistance', resistance: 3.5 }), {
-    enum_type_isolation_id: '4', enum_methode_saisie_u_id: '5', resistance_isolation: 3.5
+    enum_type_isolation_id: '4',
+    enum_methode_saisie_u_id: '5',
+    resistance_isolation: 3.5
   });
 });
 test('isolationFields : période', () => {
   assert.deepEqual(isolationFields({ type: '3', methode: 'periode', periode: 6 }), {
-    enum_type_isolation_id: '3', enum_methode_saisie_u_id: '7', enum_periode_isolation_id: '6'
+    enum_type_isolation_id: '3',
+    enum_methode_saisie_u_id: '7',
+    enum_periode_isolation_id: '6'
   });
 });
 test('isolationFields : construction (avec ou sans période)', () => {
@@ -67,10 +93,16 @@ test('adjFields : adjacence extérieure -> pas de coefficient b', () => {
 });
 test('adjFields : local non chauffé -> surfaces Aiu/Aue et config isolation', () => {
   assert.deepEqual(adjFields({ adjacence: '8', surface: 20 }), {
-    enum_type_adjacence_id: '8', enum_cfg_isolation_lnc_id: '2', surface_aiu: 20, surface_aue: 20
+    enum_type_adjacence_id: '8',
+    enum_cfg_isolation_lnc_id: '2',
+    surface_aiu: 20,
+    surface_aue: 20
   });
   assert.deepEqual(adjFields({ adjacence: '11', cfgLnc: '4', surfaceAiu: 50, surfaceAue: 60, surface: 50 }), {
-    enum_type_adjacence_id: '11', enum_cfg_isolation_lnc_id: '4', surface_aiu: 50, surface_aue: 60
+    enum_type_adjacence_id: '11',
+    enum_cfg_isolation_lnc_id: '4',
+    surface_aiu: 50,
+    surface_aue: 60
   });
 });
 
@@ -137,7 +169,10 @@ test('murs : hauteur par défaut = hsp × niveaux', () => {
 });
 test('murs : orientation et épaisseur', () => {
   const m = murs(buildDpe(maisonSynth));
-  assert.deepEqual(m.map((x) => x.enum_orientation_id), ['1', '2', '3', '4']);
+  assert.deepEqual(
+    m.map((x) => x.enum_orientation_id),
+    ['1', '2', '3', '4']
+  );
   assert.equal(m[0].epaisseur_structure, 20);
   const st = clone(maisonSynth);
   delete st.murs[0].epaisseur;
@@ -266,7 +301,10 @@ test('ponts : un mur non extérieur n’en génère pas', () => {
   const st = clone(maisonSynth);
   st.murs[3].adjacence = '8';
   const p = ponts(buildDpe(st));
-  assert.equal(p.some((x) => x.reference_1 === 'mur_3'), false);
+  assert.equal(
+    p.some((x) => x.reference_1 === 'mur_3'),
+    false
+  );
 });
 test('ponts : sansPtBas / sansPtHaut', () => {
   const st = clone(maisonSynth);
@@ -295,7 +333,10 @@ test('ponts : rattachement au plancher choisi, longueur nulle ignorée', () => {
   const p = ponts(buildDpe(st));
   assert.equal(p.find((x) => x.reference_1 === 'mur_1' && x.enum_type_liaison_id === '1').reference_2, 'plancher_bas_1');
   st.murs[2].longueur = 0;
-  assert.equal(ponts(buildDpe(st)).some((x) => x.reference_1 === 'mur_2' && x.enum_type_liaison_id === '1'), false);
+  assert.equal(
+    ponts(buildDpe(st)).some((x) => x.reference_1 === 'mur_2' && x.enum_type_liaison_id === '1'),
+    false
+  );
 });
 
 // ---------- ventilation
@@ -327,7 +368,10 @@ test('chauffage : plusieurs installations, la dernière prend le reste de la sur
   const st = clone(maisonSynth);
   const base = st.chauffage;
   delete st.chauffage;
-  st.chauffages = [{ ...base, surface: 60 }, { ...base, ecsMixte: false }];
+  st.chauffages = [
+    { ...base, surface: 60 },
+    { ...base, ecsMixte: false }
+  ];
   const ic = instCh(buildDpe(st));
   assert.equal(ic.length, 2);
   assert.equal(ic[0].donnee_entree.surface_chauffee, 60);
@@ -373,8 +417,7 @@ test('ECS : pièces non contiguës -> rendement de distribution dégradé', () =
   const st = clone(maisonSynth);
   st.chauffage.ecsMixte = false;
   st.ecs = { generateur: 30, energie: 1, piecesNonContigues: true };
-  assert.equal(
-    buildDpe(st).logement.installation_ecs_collection.installation_ecs[0].donnee_entree.tv_rendement_distribution_ecs_id, 2);
+  assert.equal(buildDpe(st).logement.installation_ecs_collection.installation_ecs[0].donnee_entree.tv_rendement_distribution_ecs_id, 2);
 });
 
 // ---------- enduit isolant sur mur ancien (T-0020)

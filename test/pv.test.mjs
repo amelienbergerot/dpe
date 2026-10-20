@@ -43,7 +43,9 @@ test('buildDpe : pan défini par une surface, plusieurs pans, valeurs par défau
 test('buildDpe : la production calculée par le moteur est la même que sur la structure d’un XML', () => {
   const pans = [{ modules: 16, orientation: 1, inclinaison: 2 }];
   const mien = new ProductionENR().getPpv(buildDpe(avecPv(pans)).logement.production_elec_enr, '3');
-  const xml = { panneaux_pv_collection: { panneaux_pv: { surface_totale_capteurs: 25.6, nombre_module: 16, enum_orientation_pv_id: '1', enum_inclinaison_pv_id: '2' } } };
+  const xml = {
+    panneaux_pv_collection: { panneaux_pv: { surface_totale_capteurs: 25.6, nombre_module: 16, enum_orientation_pv_id: '1', enum_inclinaison_pv_id: '2' } }
+  };
   assert.equal(mien, new ProductionENR().getPpv(xml, '3'));
   assert.ok(mien > 5000 && mien < 8000, `${mien} kWh/an`);
 });
@@ -114,14 +116,24 @@ test('persistance : aller-retour et valeurs invalides ramenées au défaut', () 
 // ---------- interface
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 async function ouvrir() {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   await attendre(500);
   const d = dom.window.document;
   return {
-    dom, d,
+    dom,
+    d,
     async saisir(id, v, coche) {
       const el = d.getElementById(id);
-      if (coche !== undefined) el.checked = coche; else el.value = v;
+      if (coche !== undefined) el.checked = coche;
+      else el.value = v;
       el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
       if (coche === undefined && el.tagName !== 'SELECT') el.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
       await attendre(500);
@@ -136,7 +148,10 @@ test('interface (mode simple) : case photovoltaïque dans « Préciser » -> cha
   const avant = Number(/(\d+) kWh/.exec(p.d.querySelector('.final').textContent.replace(/\s+/g, ' '))[1]);
   await p.saisir('f-pv-on', null, true);
   for (const id of ['f-pv-modules', 'f-pv-orientation', 'f-pv-inclinaison']) assert.ok(p.d.getElementById(id), id);
-  assert.match(p.d.getElementById('pv-res').textContent, /Production photovoltaïque estimée : [\d\s\u202f\u00a0]+ kWh\/an, dont [\d\s\u202f\u00a0]+ kWh autoconsommés/);
+  assert.match(
+    p.d.getElementById('pv-res').textContent,
+    /Production photovoltaïque estimée : [\d\s\u202f\u00a0]+ kWh\/an, dont [\d\s\u202f\u00a0]+ kWh autoconsommés/
+  );
   const apres = Number(/(\d+) kWh/.exec(p.d.querySelector('.final').textContent.replace(/\s+/g, ' '))[1]);
   assert.ok(apres < avant, `${apres} < ${avant}`);
 });

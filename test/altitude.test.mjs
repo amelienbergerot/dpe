@@ -11,7 +11,10 @@ import { parseState, serialize } from '../src/persist.mjs';
 const CP = { 1: '75001', 2: '67000', 3: '38000', 4: '35000', 5: '44000', 6: '33000', 7: '84000', 8: '13001' };
 
 test('altitudesPossibles : H1a, H2a, H2b sans « plus de 800 m »', () => {
-  assert.deepEqual(ZONES_SANS_ALTITUDE_ELEVEE.map((z) => ZONE_LABEL[z]), ['H1a', 'H2a', 'H2b']);
+  assert.deepEqual(
+    ZONES_SANS_ALTITUDE_ELEVEE.map((z) => ZONE_LABEL[z]),
+    ['H1a', 'H2a', 'H2b']
+  );
   assert.deepEqual(altitudesPossibles(1), [1, 2]);
   assert.deepEqual(altitudesPossibles('4'), [1, 2]);
   assert.deepEqual(altitudesPossibles(5), [1, 2]);
@@ -24,7 +27,11 @@ test('exhaustif : altitudesPossibles = ce que le moteur sait calculer (8 zones x
     for (const alt of [1, 2, 3]) {
       const S = { ...defaultState(), cp, alt };
       let calculable = true;
-      try { compute(toEngine(S)); } catch { calculable = false; }
+      try {
+        compute(toEngine(S));
+      } catch {
+        calculable = false;
+      }
       assert.equal(calculable, altitudesPossibles(zone).includes(alt), `${ZONE_LABEL[zone]} (${cp}), altitude ${alt}`);
     }
   }
@@ -53,15 +60,27 @@ test('import : altitude hors 1..3 ramenée à la valeur par défaut ; combinaiso
 // ---------- interface
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 async function ouvrir() {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   await attendre(500);
-  return { dom, d: dom.window.document, async saisir(id, v) {
-    const el = dom.window.document.getElementById(id);
-    el.value = v;
-    el.dispatchEvent(new dom.window.Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
-    el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
-    await attendre(450);
-  } };
+  return {
+    dom,
+    d: dom.window.document,
+    async saisir(id, v) {
+      const el = dom.window.document.getElementById(id);
+      el.value = v;
+      el.dispatchEvent(new dom.window.Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+      el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+      await attendre(450);
+    }
+  };
 }
 const options = (p) => [...p.d.getElementById('f-alt').options].map((o) => o.value);
 

@@ -20,7 +20,10 @@ function strip(node) {
     const out = {};
     for (const [k, v] of Object.entries(node)) {
       if (k === 'sortie') continue;
-      if (k === 'donnee_intermediaire') { out[k] = {}; continue; }
+      if (k === 'donnee_intermediaire') {
+        out[k] = {};
+        continue;
+      }
       out[k] = strip(v);
     }
     return out;

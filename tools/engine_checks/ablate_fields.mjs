@@ -62,7 +62,8 @@ const full = new Set();
       const p = [...trail, k];
       if (v && typeof v === 'object' && !Array.isArray(v)) walk(v, p);
       else if (Array.isArray(v)) walk(v, p);
-      else if (p.includes('donnee_entree') || p[0] === 'logement' && p.length <= 3 && (p[1] === 'caracteristique_generale' || p[1] === 'meteo')) full.add(p.join('.'));
+      else if (p.includes('donnee_entree') || (p[0] === 'logement' && p.length <= 3 && (p[1] === 'caracteristique_generale' || p[1] === 'meteo')))
+        full.add(p.join('.'));
     }
   }
 })(dpes, []);
@@ -73,14 +74,18 @@ function run(d) {
     const o = calcul_3cl(JSON.parse(JSON.stringify(d)));
     unmute();
     return o?.logement?.sortie?.ep_conso?.ep_conso_5_usages_m2 ?? null;
-  } catch (e) { unmute(); return null; }
+  } catch (e) {
+    unmute();
+    return null;
+  }
 }
 const ref = dpes.map(run);
 const res = [];
 for (const p of full) {
   const parts = p.split('.');
   // dpes est un tableau racine : les chemins sont relatifs à chaque dpe -> on retire le préfixe d'index
-  let changed = 0, broke = 0;
+  let changed = 0,
+    broke = 0;
   dpes.forEach((d, i) => {
     const v = run(ablate(d, parts.join('.'), []));
     if (v === null && ref[i] !== null) broke++;

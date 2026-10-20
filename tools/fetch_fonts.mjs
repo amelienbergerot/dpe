@@ -7,9 +7,13 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 
 // `curl` plutôt que fetch / https de Node : les connexions Node vers fonts.googleapis.com sont réinitialisées sur certaines machines (constaté sous Windows)
-const obtenir = (url, headers = {}) => execFileSync('curl', ['--silent', '--show-error', '--fail', '--location', ...Object.entries(headers).flatMap(([k, v]) => ['-H', `${k}: ${v}`]), url], { maxBuffer: 20e6 });
+const obtenir = (url, headers = {}) =>
+  execFileSync('curl', ['--silent', '--show-error', '--fail', '--location', ...Object.entries(headers).flatMap(([k, v]) => ['-H', `${k}: ${v}`]), url], {
+    maxBuffer: 20e6
+  });
 
-const CSS = 'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap';
+const CSS =
+  'https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap';
 const UA = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36'; // pour obtenir du woff2
 const dossier = path.join(import.meta.dirname, '..', 'app', 'fonts');
 fs.mkdirSync(dossier, { recursive: true });

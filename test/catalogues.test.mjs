@@ -6,14 +6,39 @@ import { enums as E } from '../src/engine-entry.mjs';
 
 // mot-clé attendu dans le libellé moteur de chaque famille de chauffage
 const MOT_CH = {
-  gaz: /^chaudière gaz/, fioul: /^chaudière fioul/, gpl: /^chaudière gpl/, buche: /^chaudière bois bûche/, granule: /^chaudière bois granulés/,
-  plaq: /^chaudière bois plaquette/, charbon: /^chaudière charbon/, celec: /^chaudière électrique/, pacae: /^pac air\/eau/, pacee: /^pac eau\/eau/,
-  pacgeo: /^pac géothermique/, pacaa: /^pac air\/air/, poele: /^(cuisinière|foyer fermé|poêle bûche|insert)/, poeleg: /^poêle à granulés/,
-  reseau: /^réseau de chaleur/, pacglyc: /^pac eau glycolée\/eau/, airchaud: /^générateur à air chaud à combustion/, radgaz: /^radiateur à gaz indépendant/, bouilleurb: /^poêle à bois bouilleur bûche/, bouilleurg: /^poêle à bois bouilleur granulés/, poelef: /^poêle fioul ou gpl ou charbon/, poelegpl: /^poêle fioul ou gpl ou charbon/, poelec: /^poêle fioul ou gpl ou charbon/
+  gaz: /^chaudière gaz/,
+  fioul: /^chaudière fioul/,
+  gpl: /^chaudière gpl/,
+  buche: /^chaudière bois bûche/,
+  granule: /^chaudière bois granulés/,
+  plaq: /^chaudière bois plaquette/,
+  charbon: /^chaudière charbon/,
+  celec: /^chaudière électrique/,
+  pacae: /^pac air\/eau/,
+  pacee: /^pac eau\/eau/,
+  pacgeo: /^pac géothermique/,
+  pacaa: /^pac air\/air/,
+  poele: /^(cuisinière|foyer fermé|poêle bûche|insert)/,
+  poeleg: /^poêle à granulés/,
+  reseau: /^réseau de chaleur/,
+  pacglyc: /^pac eau glycolée\/eau/,
+  airchaud: /^générateur à air chaud à combustion/,
+  radgaz: /^radiateur à gaz indépendant/,
+  bouilleurb: /^poêle à bois bouilleur bûche/,
+  bouilleurg: /^poêle à bois bouilleur granulés/,
+  poelef: /^poêle fioul ou gpl ou charbon/,
+  poelegpl: /^poêle fioul ou gpl ou charbon/,
+  poelec: /^poêle fioul ou gpl ou charbon/
 };
 const MOT_ECS = {
-  ballon: /^ballon électrique/, instant: /^chauffe-eau électrique instantané/, cet: /^cet /, pacds: /^pac double service/,
-  gazi: /^chauffe-eau gaz à production instantanée/, gaza: /^accumulateur gaz/, gpli: /^chauffe-eau gpl.*instantanée/, gpla: /^accumulateur gpl/
+  ballon: /^ballon électrique/,
+  instant: /^chauffe-eau électrique instantané/,
+  cet: /^cet /,
+  pacds: /^pac double service/,
+  gazi: /^chauffe-eau gaz à production instantanée/,
+  gaza: /^accumulateur gaz/,
+  gpli: /^chauffe-eau gpl.*instantanée/,
+  gpla: /^accumulateur gpl/
 };
 
 test('FAM : chaque famille a une règle de libellé de contrôle', () => {
@@ -41,10 +66,11 @@ for (const f of FAM.filter((x) => x.ids)) {
 
 test('chauffage : un identifiant n’est partagé entre deux familles que si leur énergie diffère (poêle fioul / GPL / charbon : id 47)', () => {
   const vus = new Map();
-  for (const f of FAM) for (const id of f.ids ?? []) {
-    if (vus.has(id)) assert.notEqual(vus.get(id).e, f.e, `id ${id} dans ${vus.get(id).k} et ${f.k} avec la même énergie`);
-    vus.set(id, f);
-  }
+  for (const f of FAM)
+    for (const id of f.ids ?? []) {
+      if (vus.has(id)) assert.notEqual(vus.get(id).e, f.e, `id ${id} dans ${vus.get(id).k} et ${f.k} avec la même énergie`);
+      vus.set(id, f);
+    }
 });
 
 test('JOULE : générateurs et émetteurs existants et cohérents', () => {

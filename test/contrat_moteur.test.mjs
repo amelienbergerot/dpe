@@ -25,37 +25,66 @@ test('modules internes du moteur utilisés par l’application : tous importable
 
 // champs lus par `summarize` dans chaque section de `logement.sortie` : relevés dans le source de compute.mjs pour rester synchronisés
 const SECTIONS = { ep: 'ep_conso', ef: 'ef_conso', ges: 'emission_ges', cout: 'cout' };
-const OPTIONNELS = new Set(['conso_auxiliaire_distribution_ch', 'conso_auxiliaire_ventilation', 'conso_auxiliaire_generation_ecs', 'conso_auxiliaire_distribution_ecs']); // lus avec « || 0 »
+const OPTIONNELS = new Set([
+  'conso_auxiliaire_distribution_ch',
+  'conso_auxiliaire_ventilation',
+  'conso_auxiliaire_generation_ecs',
+  'conso_auxiliaire_distribution_ecs'
+]); // lus avec « || 0 »
 
 function champsLus() {
   const src = readFileSync('src/compute.mjs', 'utf8');
   const lus = {};
   for (const [alias, section] of Object.entries(SECTIONS)) {
-    lus[section] = [...new Set([...src.matchAll(new RegExp(`(?<![A-Za-z0-9_])${alias}[.]([a-z][a-z0-9_]+)`, 'g'))].map((m) => m[1]))].filter((c) => !OPTIONNELS.has(c));
+    lus[section] = [...new Set([...src.matchAll(new RegExp(`(?<![A-Za-z0-9_])${alias}[.]([a-z][a-z0-9_]+)`, 'g'))].map((m) => m[1]))].filter(
+      (c) => !OPTIONNELS.has(c)
+    );
   }
   return lus;
 }
 
 test('summarize : tous les champs lus dans ep_conso, ef_conso, emission_ges et cout existent dans la sortie du moteur', () => {
   const lus = champsLus();
-  assert.ok(lus.ep_conso.length >= 10 && lus.ef_conso.length >= 5 && lus.emission_ges.length >= 5, `extraction des champs lus : ${JSON.stringify(Object.fromEntries(Object.entries(lus).map(([k, v]) => [k, v.length])))}`);
+  assert.ok(
+    lus.ep_conso.length >= 10 && lus.ef_conso.length >= 5 && lus.emission_ges.length >= 5,
+    `extraction des champs lus : ${JSON.stringify(Object.fromEntries(Object.entries(lus).map(([k, v]) => [k, v.length])))}`
+  );
   for (const S of [SAMPLE(), defaultState()]) {
     const sortie = compute(toEngine(S)).dpe.logement.sortie;
     for (const [section, champs] of Object.entries(lus)) {
-      for (const c of champs) assert.ok(sortie[section] && c in sortie[section], `le moteur ${moteur.version} ne fournit plus sortie.${section}.${c} : adapter src/compute.mjs`);
+      for (const c of champs)
+        assert.ok(sortie[section] && c in sortie[section], `le moteur ${moteur.version} ne fournit plus sortie.${section}.${c} : adapter src/compute.mjs`);
     }
   }
 });
 
 test('sorties structurelles lues par l’application : déperditions, confort, qualité d’isolation, météo, enveloppe', () => {
   const l = compute(toEngine(SAMPLE())).dpe.logement;
-  for (const c of ['deperdition_mur', 'deperdition_plancher_bas', 'deperdition_plancher_haut', 'deperdition_baie_vitree', 'deperdition_porte', 'deperdition_pont_thermique', 'deperdition_renouvellement_air', 'deperdition_enveloppe']) {
+  for (const c of [
+    'deperdition_mur',
+    'deperdition_plancher_bas',
+    'deperdition_plancher_haut',
+    'deperdition_baie_vitree',
+    'deperdition_porte',
+    'deperdition_pont_thermique',
+    'deperdition_renouvellement_air',
+    'deperdition_enveloppe'
+  ]) {
     assert.ok(Number.isFinite(l.sortie.deperdition[c]), `sortie.deperdition.${c}`);
   }
   assert.ok(l.sortie.confort_ete, 'sortie.confort_ete');
   assert.ok(Number.isFinite(l.sortie.qualite_isolation.ubat), 'sortie.qualite_isolation.ubat');
   for (const c of ['enum_classe_altitude_id', 'enum_zone_climatique_id']) assert.ok(c in l.meteo, `meteo.${c}`);
-  for (const c of ['mur_collection', 'plancher_bas_collection', 'plancher_haut_collection', 'baie_vitree_collection', 'porte_collection', 'pont_thermique_collection', 'inertie']) assert.ok(c in l.enveloppe, `enveloppe.${c}`);
+  for (const c of [
+    'mur_collection',
+    'plancher_bas_collection',
+    'plancher_haut_collection',
+    'baie_vitree_collection',
+    'porte_collection',
+    'pont_thermique_collection',
+    'inertie'
+  ])
+    assert.ok(c in l.enveloppe, `enveloppe.${c}`);
   const mur = Object.values(l.enveloppe.mur_collection)[0][0];
   for (const c of ['surface_paroi_opaque', 'reference', 'description']) assert.ok(c in mur.donnee_entree, `mur.donnee_entree.${c}`);
   for (const c of ['b', 'umur']) assert.ok(c in mur.donnee_intermediaire, `mur.donnee_intermediaire.${c}`);

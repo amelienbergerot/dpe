@@ -7,8 +7,12 @@ const etat = () => defaultState();
 
 // ---------- prng
 test('prng : reproductible, dans [0,1[, graines différentes -> suites différentes', () => {
-  const a = prng(42), b = prng(42), c = prng(43);
-  const sa = Array.from({ length: 20 }, a), sb = Array.from({ length: 20 }, b), sc = Array.from({ length: 20 }, c);
+  const a = prng(42),
+    b = prng(42),
+    c = prng(43);
+  const sa = Array.from({ length: 20 }, a),
+    sb = Array.from({ length: 20 }, b),
+    sc = Array.from({ length: 20 }, c);
   assert.deepEqual(sa, sb);
   assert.notDeepEqual(sa, sc);
   assert.ok(sa.every((x) => x >= 0 && x < 1));
@@ -43,7 +47,10 @@ test('specsActives : au moins 2 valeurs et chemin sûr', () => {
     'a.constructor.b': { valeurs: [1, 2] },
     'chemin invalide!': { valeurs: [1, 2] }
   });
-  assert.deepEqual(s.map((x) => x.chemin), ['annee', 'simple.isoMurs']);
+  assert.deepEqual(
+    s.map((x) => x.chemin),
+    ['annee', 'simple.isoMurs']
+  );
   assert.deepEqual(specsActives(undefined), []);
 });
 test('nbCombinaisons : produit des tailles', () => {
@@ -53,13 +60,20 @@ test('nbCombinaisons : produit des tailles', () => {
 
 // ---------- plan
 test('plan : produit cartésien complet quand il tient dans le plafond', () => {
-  const specs = [{ chemin: 'a', valeurs: [1, 2, 3] }, { chemin: 'b', valeurs: ['x', 'y'] }];
+  const specs = [
+    { chemin: 'a', valeurs: [1, 2, 3] },
+    { chemin: 'b', valeurs: ['x', 'y'] }
+  ];
   const p = plan(specs, { max: 10 });
   assert.equal(p.length, 6);
   assert.equal(new Set(p.map((x) => JSON.stringify(x))).size, 6);
 });
 test('plan : échantillon équilibré, reproductible, borné par le plafond', () => {
-  const specs = [{ chemin: 'a', valeurs: [1, 2, 3, 4] }, { chemin: 'b', valeurs: [1, 2, 3, 4, 5] }, { chemin: 'c', valeurs: [1, 2, 3] }];
+  const specs = [
+    { chemin: 'a', valeurs: [1, 2, 3, 4] },
+    { chemin: 'b', valeurs: [1, 2, 3, 4, 5] },
+    { chemin: 'c', valeurs: [1, 2, 3] }
+  ];
   const p = plan(specs, { max: 30, graine: 7 });
   assert.equal(p.length, 30);
   assert.deepEqual(p, plan(specs, { max: 30, graine: 7 }));
@@ -108,8 +122,10 @@ test('lire : chemin pointé', () => {
 test('agreger : statistiques, répartitions et influents sur des résultats connus', () => {
   const res = (ep, classe) => ({ ep, ges: ep / 5, classe, classeGes: 'C', finale: classe });
   const lignes = [
-    { affectation: { a: 1, b: 'x' }, res: res(100, 'C') }, { affectation: { a: 1, b: 'y' }, res: res(102, 'C') },
-    { affectation: { a: 2, b: 'x' }, res: res(200, 'D') }, { affectation: { a: 2, b: 'y' }, res: res(202, 'D') },
+    { affectation: { a: 1, b: 'x' }, res: res(100, 'C') },
+    { affectation: { a: 1, b: 'y' }, res: res(102, 'C') },
+    { affectation: { a: 2, b: 'x' }, res: res(200, 'D') },
+    { affectation: { a: 2, b: 'y' }, res: res(202, 'D') },
     { affectation: { a: 2, b: 'z' }, res: null }
   ];
   const r = agreger(lignes, [{ chemin: 'a' }, { chemin: 'b' }]);
@@ -158,7 +174,11 @@ test('calculerFourchette : plusieurs champs, champ le plus influent en tête', a
   assert.ok(f.resume.influents.every((i) => i.part >= 0 && i.part <= 1));
 });
 test('calculerFourchette : trop de combinaisons -> échantillonnage reproductible', async () => {
-  const inc = { annee: { min: 1950, max: 2010, n: 6 }, sh: { min: 80, max: 140, n: 5 }, 'simple.isoMurs': { valeurs: ['aucune', 'moins10', 'plus10', 'inconnue'] } };
+  const inc = {
+    annee: { min: 1950, max: 2010, n: 6 },
+    sh: { min: 80, max: 140, n: 5 },
+    'simple.isoMurs': { valeurs: ['aucune', 'moins10', 'plus10', 'inconnue'] }
+  };
   const a = await calculerFourchette(etat(), inc, { max: 20, graine: 3 });
   const b = await calculerFourchette(etat(), inc, { max: 20, graine: 3 });
   assert.equal(a.combinaisons, 120);

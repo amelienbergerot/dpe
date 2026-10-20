@@ -12,7 +12,12 @@ import { maisonSynth } from './fixture.mjs';
 const clone = (o) => structuredClone(o);
 const gen = (d) => d.logement.installation_chauffage_collection.installation_chauffage[0].generateur_chauffage_collection.generateur_chauffage[0];
 const genEcs = (d) => d.logement.installation_ecs_collection.installation_ecs[0].generateur_ecs_collection.generateur_ecs[0];
-const pac = () => { const S = defaultState(); S.mode = 'avance'; S.ch[0] = { ...S.ch[0], fam: 'pacae', modele: 7, ecsMixte: false }; return S; };
+const pac = () => {
+  const S = defaultState();
+  S.mode = 'avance';
+  S.ch[0] = { ...S.ch[0], fam: 'pacae', modele: 7, ecsMixte: false };
+  return S;
+};
 const ep = (S) => compute(toEngine(S)).result.energie.kwhEpM2;
 
 // ---------- constructeur
@@ -43,14 +48,24 @@ test('buildDpe : COP du chauffe-eau thermodynamique', () => {
 
 // ---------- calcul
 test('compute : un SCOP plus élevé diminue la consommation de chauffage d’une PAC, proportionnellement', () => {
-  const avec = (scop) => { const S = pac(); S.ch[0].scop = scop; return compute(toEngine(S)).result.usages.chauffage.ef; };
-  const a = avec(2.5), b = avec(5);
+  const avec = (scop) => {
+    const S = pac();
+    S.ch[0].scop = scop;
+    return compute(toEngine(S)).result.usages.chauffage.ef;
+  };
+  const a = avec(2.5),
+    b = avec(5);
   assert.ok(b < a);
   assert.ok(Math.abs(a / b - 2) < 0.15, `${a / b}`);
   assert.ok(avec('') > 0);
 });
 test('compute : un COP saisi de chauffe-eau thermodynamique modifie la consommation d’eau chaude', () => {
-  const avec = (cop) => { const S = defaultState(); S.ch[0] = { ...S.ch[0], ecsMixte: false }; S.ecs = { fam: 'cet', modele: 6, volume: 200, cop, pieces: false, hors: false }; return compute(toEngine(S)).result.usages.ecs.ef; };
+  const avec = (cop) => {
+    const S = defaultState();
+    S.ch[0] = { ...S.ch[0], ecsMixte: false };
+    S.ecs = { fam: 'cet', modele: 6, volume: 200, cop, pieces: false, hors: false };
+    return compute(toEngine(S)).result.usages.ecs.ef;
+  };
   assert.ok(avec(3.5) < avec(2));
 });
 test('compute : puissance saisie d’une chaudière gaz -> méthode 2 sans perturber le calcul', () => {
@@ -116,10 +131,24 @@ test('persistance : SCOP et COP, aller-retour et ancien fichier', () => {
 // ---------- interface
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 test('interface : champ SCOP pour une PAC (mode simple et avancé), absent pour une chaudière ; COP du CET', async () => {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   await attendre(500);
   const d = dom.window.document;
-  const saisir = async (id, v) => { const el = d.getElementById(id); el.value = v; el.dispatchEvent(new dom.window.Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true })); el.dispatchEvent(new dom.window.Event('change', { bubbles: true })); await attendre(500); };
+  const saisir = async (id, v) => {
+    const el = d.getElementById(id);
+    el.value = v;
+    el.dispatchEvent(new dom.window.Event(el.tagName === 'SELECT' ? 'change' : 'input', { bubbles: true }));
+    el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await attendre(500);
+  };
   const ep0 = () => Number(/(\d+) kWh/.exec(d.querySelector('.final').textContent.replace(/\s+/g, ' '))[1]);
   d.querySelector('[data-act="mode-avance"]').click();
   await attendre(500);

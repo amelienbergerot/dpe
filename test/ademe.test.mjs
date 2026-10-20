@@ -10,13 +10,31 @@ import { validate, toEngine } from '../src/form.mjs';
 import { compute } from '../src/compute.mjs';
 
 const ECHANTILLON = 'dpe_reels/ademe_opendata/maisons_2026-01-01_200.jsonl';
-const lignes = () => readFileSync(ECHANTILLON, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+const lignes = () =>
+  readFileSync(ECHANTILLON, 'utf8')
+    .trim()
+    .split('\n')
+    .map((l) => JSON.parse(l));
 const ligne = (over = {}) => ({
-  numero_dpe: 'T1', code_postal_ban: '35000', classe_altitude: 'inférieur à 400m', periode_construction: '1948-1974', surface_habitable_logement: 100, nombre_niveau_logement: 2,
-  hauteur_sous_plafond: 2.5, qualite_isolation_murs: 'moyenne', qualite_isolation_menuiseries: 'moyenne', qualite_isolation_plancher_bas: 'insuffisante',
-  qualite_isolation_plancher_haut_comble_perdu: 'bonne', isolation_toiture: 1, type_ventilation: 'Ventilation par ouverture des fenêtres',
-  type_generateur_n1_installation_n1: 'Chaudière gaz standard 1991-2000', type_generateur_n1_ecs_n1: 'Chaudière gaz standard 1991-2000',
-  conso_5_usages_par_m2_ep: 200, etiquette_dpe: 'D', etiquette_ges: 'D', ...over
+  numero_dpe: 'T1',
+  code_postal_ban: '35000',
+  classe_altitude: 'inférieur à 400m',
+  periode_construction: '1948-1974',
+  surface_habitable_logement: 100,
+  nombre_niveau_logement: 2,
+  hauteur_sous_plafond: 2.5,
+  qualite_isolation_murs: 'moyenne',
+  qualite_isolation_menuiseries: 'moyenne',
+  qualite_isolation_plancher_bas: 'insuffisante',
+  qualite_isolation_plancher_haut_comble_perdu: 'bonne',
+  isolation_toiture: 1,
+  type_ventilation: 'Ventilation par ouverture des fenêtres',
+  type_generateur_n1_installation_n1: 'Chaudière gaz standard 1991-2000',
+  type_generateur_n1_ecs_n1: 'Chaudière gaz standard 1991-2000',
+  conso_5_usages_par_m2_ep: 200,
+  etiquette_dpe: 'D',
+  etiquette_ges: 'D',
+  ...over
 });
 
 test('fenetresSuggerees : surface vitrée ≈ 12,8 % de la surface habitable, réparti 33/23/23/20', () => {
@@ -58,7 +76,9 @@ test('conversion : qualité « insuffisante » = je ne sais pas, avec toute la p
 });
 test('conversion : toiture non isolée (isolation_toiture = 0), combles aménagés et toit-terrasse', () => {
   assert.equal(ligneVersSimple(ligne({ isolation_toiture: 0 })).etat.simple.isoToiture, 'aucune');
-  const am = ligneVersSimple(ligne({ qualite_isolation_plancher_haut_comble_perdu: undefined, qualite_isolation_plancher_haut_comble_amenage: 'moyenne' })).etat;
+  const am = ligneVersSimple(
+    ligne({ qualite_isolation_plancher_haut_comble_perdu: undefined, qualite_isolation_plancher_haut_comble_amenage: 'moyenne' })
+  ).etat;
   assert.equal(am.simple.comble, 'amenage');
   const tt = ligneVersSimple(ligne({ qualite_isolation_plancher_haut_comble_perdu: undefined, qualite_isolation_plancher_haut_toit_terrasse: 'bonne' })).etat;
   assert.equal(tt.simple.comble, 'amenage');
@@ -73,7 +93,12 @@ test('conversion : vitrage selon la qualité des menuiseries, ventilation selon 
   assert.equal(vent(undefined), 'naturelle');
 });
 test('conversion : électricité, ECS séparée, appoint bois', () => {
-  const e = ligneVersSimple(ligne({ type_generateur_n1_installation_n1: 'Convecteur électrique NFC, NF** et NF***', type_generateur_n1_ecs_n1: 'Ballon électrique à accumulation vertical Catégorie B ou 2 étoiles' })).etat;
+  const e = ligneVersSimple(
+    ligne({
+      type_generateur_n1_installation_n1: 'Convecteur électrique NFC, NF** et NF***',
+      type_generateur_n1_ecs_n1: 'Ballon électrique à accumulation vertical Catégorie B ou 2 étoiles'
+    })
+  ).etat;
   assert.equal(e.ch[0].fam, 'joule');
   assert.equal(e.ch[0].ecsMixte, false);
   assert.equal(e.ecs.fam, 'ballon');
@@ -85,7 +110,10 @@ test('conversion : exclusions motivées', () => {
   const motif = (over) => ligneVersSimple(ligne(over)).exclusion;
   assert.match(motif({ type_generateur_n1_installation_n2: 'PAC air/air installée à partir de 2015' }), /deux installations/);
   assert.match(motif({ periode_construction: 'inconnue' }), /période/);
-  assert.match(motif({ type_generateur_n1_installation_n1: 'pompe à chaleur hybride : partie pompe à chaleur PAC air/eau installée entre 2015 et 2016' }), /chauffage non proposé/);
+  assert.match(
+    motif({ type_generateur_n1_installation_n1: 'pompe à chaleur hybride : partie pompe à chaleur PAC air/eau installée entre 2015 et 2016' }),
+    /chauffage non proposé/
+  );
   assert.match(motif({ type_generateur_n1_ecs_n1: undefined }), /eau chaude non proposé/);
   assert.match(motif({ type_generateur_n2_installation_n1: 'PAC air/eau installée après 2017' }), /second générateur non bois/);
   assert.match(motif({ qualite_isolation_murs: undefined }), /murs absente/);
@@ -133,7 +161,13 @@ test('compareAdeme : identique ou meilleur -> ok ; amélioration signalée', () 
   assert.ok(r.infos.some((i) => /baseline/.test(i)));
 });
 test('compareAdeme : chaque dégradation hors tolérance échoue', () => {
-  const cas = [[{ convertibles: 120 }, /convertibles/], [{ ep20: 60 }, /±20 %/], [{ uneClasse: 100 }, /étiquette près/], [{ biaisMedianPct: -12 }, /biais/], [{ couverture: [75, 98, 100] }, /élargie/]];
+  const cas = [
+    [{ convertibles: 120 }, /convertibles/],
+    [{ ep20: 60 }, /±20 %/],
+    [{ uneClasse: 100 }, /étiquette près/],
+    [{ biaisMedianPct: -12 }, /biais/],
+    [{ couverture: [75, 98, 100] }, /élargie/]
+  ];
   for (const [over, motif] of cas) {
     const r = compareAdeme(base, { ...base, ...over });
     assert.equal(r.ok, false, JSON.stringify(over));

@@ -12,27 +12,63 @@ import { dpeToState, run, arr, resoudreEnduit, projeterSurFormulaire } from './r
 const dir = process.argv[2];
 
 const rel = (a, b) => (a ? Math.abs(b - a) / Math.abs(a) : NaN);
-const stats = { A: [], B: [], C: [] }; let total = 0, supported = 0; const excluded = {};
+const stats = { A: [], B: [], C: [] };
+let total = 0,
+  supported = 0;
+const excluded = {};
 for (const f of readdirSync(dir).filter((x) => x.endsWith('.xml'))) {
   const d = xmlParser.parse(readFileSync(join(dir, f), 'utf8')).dpe;
   if (String(d.logement?.caracteristique_generale?.enum_methode_application_dpe_log_id) !== '1') continue;
   total++;
-  const ref = d.logement.sortie; const { st, reasons } = dpeToState(d);
+  const ref = d.logement.sortie;
+  const { st, reasons } = dpeToState(d);
   resoudreEnduit(st, ref); // le drapeau « paroi ancienne » du DPE n'est pas toujours appliqué par le logiciel d'origine
-  if (reasons.length) { for (const r of new Set(reasons)) excluded[r] = (excluded[r] || 0) + 1; continue; }
+  if (reasons.length) {
+    for (const r of new Set(reasons)) excluded[r] = (excluded[r] || 0) + 1;
+    continue;
+  }
   supported++;
-  const refEp = ref.ep_conso.ep_conso_5_usages_m2; const refCl = ref.ep_conso.classe_bilan_dpe;
+  const refEp = ref.ep_conso.ep_conso_5_usages_m2;
+  const refCl = ref.ep_conso.classe_bilan_dpe;
   // moteur sur le DPE complet d'origine (plafond de précision atteignable)
   for (const variant of ['A', 'B', 'C']) {
-    let dpe; try { dpe = buildDpe(variant === 'C' ? projeterSurFormulaire(st) : st); } catch (e) { stats[variant].push({ f, err: e.message }); continue; }
+    let dpe;
+    try {
+      dpe = buildDpe(variant === 'C' ? projeterSurFormulaire(st) : st);
+    } catch (e) {
+      stats[variant].push({ f, err: e.message });
+      continue;
+    }
     if (variant === 'B') {
-      const env = dpe.logement.enveloppe, oe = d.logement.enveloppe;
-      const pairs = [['mur_collection', 'mur'], ['plancher_bas_collection', 'plancher_bas'], ['plancher_haut_collection', 'plancher_haut'], ['baie_vitree_collection', 'baie_vitree'], ['porte_collection', 'porte']];
-      for (const [c, k] of pairs) { const mine = env[c][k]; const real = arr(oe[c], k); mine.forEach((e, i) => { if (real[i]?.donnee_entree.reference) e.donnee_entree.reference = real[i].donnee_entree.reference; if (real[i]?.donnee_entree.description) e.donnee_entree.description = real[i].donnee_entree.description; }); }
-      env.pont_thermique_collection = { pont_thermique: arr(oe.pont_thermique_collection, 'pont_thermique').map((p) => ({ donnee_entree: { ...p.donnee_entree }, donnee_intermediaire: { k: p.donnee_intermediaire?.k } })) };
+      const env = dpe.logement.enveloppe,
+        oe = d.logement.enveloppe;
+      const pairs = [
+        ['mur_collection', 'mur'],
+        ['plancher_bas_collection', 'plancher_bas'],
+        ['plancher_haut_collection', 'plancher_haut'],
+        ['baie_vitree_collection', 'baie_vitree'],
+        ['porte_collection', 'porte']
+      ];
+      for (const [c, k] of pairs) {
+        const mine = env[c][k];
+        const real = arr(oe[c], k);
+        mine.forEach((e, i) => {
+          if (real[i]?.donnee_entree.reference) e.donnee_entree.reference = real[i].donnee_entree.reference;
+          if (real[i]?.donnee_entree.description) e.donnee_entree.description = real[i].donnee_entree.description;
+        });
+      }
+      env.pont_thermique_collection = {
+        pont_thermique: arr(oe.pont_thermique_collection, 'pont_thermique').map((p) => ({
+          donnee_entree: { ...p.donnee_entree },
+          donnee_intermediaire: { k: p.donnee_intermediaire?.k }
+        }))
+      };
     }
     const so = run(dpe);
-    if (!so) { stats[variant].push({ f, err: 'moteur' }); continue; }
+    if (!so) {
+      stats[variant].push({ f, err: 'moteur' });
+      continue;
+    }
     stats[variant].push({ f, ref: refEp, new: so.ep_conso.coeff_2_3_ep_conso_5_usages_m2, refCl, newCl: so.ep_conso.coeff_2_3_classe_bilan_dpe });
   }
 }
@@ -40,19 +76,34 @@ console.log(`maisons : ${total}, reproductibles par le formulaire : ${supported}
 console.log('exclues (une même maison peut cumuler plusieurs raisons) :', JSON.stringify(excluded));
 const resume = {};
 for (const v of ['A', 'B', 'C']) {
-  const ok = stats[v].filter((r) => !r.err); const e = stats[v].length - ok.length;
+  const ok = stats[v].filter((r) => !r.err);
+  const e = stats[v].length - ok.length;
   const w = (t) => ok.filter((r) => rel(r.ref, r.new) <= t).length;
   const errs = ok.map((r) => (r.new - r.ref) / r.ref).sort((a, b) => a - b);
   const med = errs[Math.floor(errs.length / 2)];
   const sameCl = ok.filter((r) => r.refCl === r.newCl).length;
-  const ordre = 'ABCDEFG'; const withinOne = ok.filter((r) => Math.abs(ordre.indexOf(r.refCl) - ordre.indexOf(r.newCl)) <= 1).length;
-  console.log(`variante ${v} : n=${ok.length} (erreurs ${e}) | EP ±5 % ${w(0.05)} | ±10 % ${w(0.1)} | ±20 % ${w(0.2)} | même classe ${sameCl} | à une classe près ${withinOne} | biais médian ${(med * 100).toFixed(1)} %`);
-  resume[v] = { n: ok.length, erreurs: e, ep5: w(0.05), ep10: w(0.1), ep20: w(0.2), memeClasse: sameCl, uneClasse: withinOne, biaisMedianPct: Number((med * 100).toFixed(2)) };
+  const ordre = 'ABCDEFG';
+  const withinOne = ok.filter((r) => Math.abs(ordre.indexOf(r.refCl) - ordre.indexOf(r.newCl)) <= 1).length;
+  console.log(
+    `variante ${v} : n=${ok.length} (erreurs ${e}) | EP ±5 % ${w(0.05)} | ±10 % ${w(0.1)} | ±20 % ${w(0.2)} | même classe ${sameCl} | à une classe près ${withinOne} | biais médian ${(med * 100).toFixed(1)} %`
+  );
+  resume[v] = {
+    n: ok.length,
+    erreurs: e,
+    ep5: w(0.05),
+    ep10: w(0.1),
+    ep20: w(0.2),
+    memeClasse: sameCl,
+    uneClasse: withinOne,
+    biaisMedianPct: Number((med * 100).toFixed(2))
+  };
 }
 // --json=<fichier> : rapport machine (résumé + détail par maison) pour comparaison à la baseline (voir check_baseline.mjs)
 const jsonArg = process.argv.find((a) => a.startsWith('--json='));
 if (jsonArg) {
-  const detail = Object.fromEntries(['A', 'B', 'C'].map((v) => [v, stats[v].map((r) => ({ f: r.f, ref: r.ref, new: r.new, refCl: r.refCl, newCl: r.newCl, err: r.err }))]));
+  const detail = Object.fromEntries(
+    ['A', 'B', 'C'].map((v) => [v, stats[v].map((r) => ({ f: r.f, ref: r.ref, new: r.new, refCl: r.refCl, newCl: r.newCl, err: r.err }))])
+  );
   writeFileSync(jsonArg.slice(7), JSON.stringify({ total, reproductibles: supported, exclues: excluded, resume, detail }, null, 1) + '\n');
   console.log('rapport :', jsonArg.slice(7));
 }

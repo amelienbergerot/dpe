@@ -63,7 +63,7 @@ test('import : clés inconnues ou dangereuses supprimées', () => {
   const r = parseState(brut);
   assert.equal('extra' in r.murs[0], false);
   assert.equal('pirate' in r, false);
-  assert.equal(({}).polluted, undefined);
+  assert.equal({}.polluted, undefined);
   assert.equal(Object.hasOwn(r, 'polluted'), false);
 });
 
@@ -141,7 +141,14 @@ test('localStorage : absent, corrompu ou indisponible -> null / false, jamais d�
   const casse = memoire();
   casse.setItem(STORAGE_KEY, '{oups');
   assert.equal(loadFromStorage(casse), null);
-  const interdit = { getItem() { throw new Error('SecurityError'); }, setItem() { throw new Error('QuotaExceededError'); } };
+  const interdit = {
+    getItem() {
+      throw new Error('SecurityError');
+    },
+    setItem() {
+      throw new Error('QuotaExceededError');
+    }
+  };
   assert.equal(loadFromStorage(interdit), null);
   assert.equal(saveToStorage(interdit, SAMPLE()), false);
 });
@@ -208,8 +215,13 @@ test('incertitudes : aller-retour dans l’export', () => {
 test('incertitudes : entrées dangereuses ou invalides ignorées, valeurs bornées', () => {
   const s = defaultState();
   s.incertitudes = {
-    '__proto__.x': { valeurs: [1, 2] }, 'a.constructor.b': { valeurs: [1, 2] }, 'chemin invalide!': { valeurs: [1, 2] },
-    'champ.inexistant': { valeurs: [1, 2] }, murs: { valeurs: [1, 2] }, sh: 'texte', annee: { min: 'a', max: 3 },
+    '__proto__.x': { valeurs: [1, 2] },
+    'a.constructor.b': { valeurs: [1, 2] },
+    'chemin invalide!': { valeurs: [1, 2] },
+    'champ.inexistant': { valeurs: [1, 2] },
+    murs: { valeurs: [1, 2] },
+    sh: 'texte',
+    annee: { min: 'a', max: 3 },
     'simple.vitrage': { valeurs: [1, 2, 3, 1, { x: 1 }, null, 'y'.repeat(51), ...Array.from({ length: 30 }, (_, i) => 100 + i)] },
     niveaux: { min: 1, max: 3, n: 99 }
   };
@@ -218,7 +230,7 @@ test('incertitudes : entrées dangereuses ou invalides ignorées, valeurs borné
   assert.equal(r['simple.vitrage'].valeurs.length, 12);
   assert.deepEqual(r['simple.vitrage'].valeurs.slice(0, 3), [1, 2, 3]);
   assert.deepEqual(r.niveaux, { min: 1, max: 3, n: 5 });
-  assert.equal(({}).x, undefined);
+  assert.equal({}.x, undefined);
 });
 test('incertitudes : au plus 30 entrées ; absentes (anciens fichiers) -> objet vide', () => {
   const s = SAMPLE();

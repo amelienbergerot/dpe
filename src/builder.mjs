@@ -79,7 +79,7 @@ export function adjFields(e) {
 // planchers « lourds » (dalle béton, entrevous terre-cuite, voûtains, entrevous isolant) : ids enum_type_plancher_bas_id / enum_type_plancher_haut_id
 const PB_LOURDS = ['8', '9', '11', '12'];
 const PH_LOURDS = ['8', '11'];
-const MATERIAUX_ANCIENS =['2', '3', '4', '8', '9', '21']; // pierre, pisé, briques pleines, ancien
+const MATERIAUX_ANCIENS = ['2', '3', '4', '8', '9', '21']; // pierre, pisé, briques pleines, ancien
 
 export function buildDpe(st) {
   const annee = Number(st.anneeConstruction);
@@ -254,7 +254,9 @@ export function buildDpe(st) {
   for (const p of portes) {
     const m = murs[p.mur];
     if (!m || !murExt(m)) continue;
-    const per = (Number(p.largeur) > 0 && Number(p.hauteur) > 0 ? 2 * (Number(p.largeur) + Number(p.hauteur)) : 2 * (Number(p.surface) / 2.1 + 2.1)) * Number(p.nombre ?? 1);
+    const per =
+      (Number(p.largeur) > 0 && Number(p.hauteur) > 0 ? 2 * (Number(p.largeur) + Number(p.hauteur)) : 2 * (Number(p.surface) / 2.1 + 2.1)) *
+      Number(p.nombre ?? 1);
     addPt(`${m.nom || 'Mur ' + (m._i + 1)} / ${p.nom || 'Porte ' + (p._i + 1)}`, '5', per, `mur_${m._i}`, `porte_${p._i}`);
   }
 
@@ -297,7 +299,7 @@ export function buildDpe(st) {
       enum_type_energie_id: s(c.energie),
       position_volume_chauffe: c.horsVolumeChauffe ? 0 : 1,
       presence_ventouse: c.ventouse ? 1 : 0,
-      enum_methode_saisie_carac_sys_id: s(Number(c.scop) > 0 ? 6 : c.carac ?? 1), // 1 forfaitaire, 2 puissance saisie (plaque), 6 SCOP / COP saisi
+      enum_methode_saisie_carac_sys_id: s(Number(c.scop) > 0 ? 6 : (c.carac ?? 1)), // 1 forfaitaire, 2 puissance saisie (plaque), 6 SCOP / COP saisi
       enum_lien_generateur_emetteur_id: '1',
       n_radiateurs_gaz: '',
       priorite_generateur_cascade: ''
@@ -317,7 +319,12 @@ export function buildDpe(st) {
       reseau_distribution_isole: c.reseauIsole ? 1 : 0,
       enum_periode_installation_emetteur_id: s(c.periodeEmetteur ?? '3')
     };
-    const gens = [{ donnee_entree: gen, donnee_intermediaire: { ...(c.puissance ? { pn: Number(c.puissance) * 1000 } : {}), ...(Number(c.scop) > 0 ? { scop: Number(c.scop) } : {}) } }];
+    const gens = [
+      {
+        donnee_entree: gen,
+        donnee_intermediaire: { ...(c.puissance ? { pn: Number(c.puissance) * 1000 } : {}), ...(Number(c.scop) > 0 ? { scop: Number(c.scop) } : {}) }
+      }
+    ];
     const ems = [{ donnee_entree: emetteur, donnee_intermediaire: {} }];
     // Générateurs secondaires : appoint bois (configuration 3), chauffage électrique de salle de bain (4, 5), relève d'une chaudière ou d'une PAC (6, 8)…
     // lien « same » : le générateur alimente l'émetteur principal (cascade / relève) ; lien « new » : il a son propre émetteur.
@@ -335,7 +342,7 @@ export function buildDpe(st) {
           enum_type_energie_id: s(a.energie),
           position_volume_chauffe: a.horsVolumeChauffe ? 0 : 1,
           presence_ventouse: a.ventouse ? 1 : 0,
-          enum_methode_saisie_carac_sys_id: s(Number(a.scop) > 0 ? 6 : a.carac ?? 1),
+          enum_methode_saisie_carac_sys_id: s(Number(a.scop) > 0 ? 6 : (a.carac ?? 1)),
           enum_lien_generateur_emetteur_id: lien,
           n_radiateurs_gaz: '',
           priorite_generateur_cascade: ''
@@ -387,10 +394,10 @@ export function buildDpe(st) {
     const genEcs = {
       description: e.description || 'Production eau chaude',
       ref_produit_generateur_ecs: '',
-      enum_type_generateur_ecs_id: s(mixte ? ch.generateurEcs ?? e.generateur : e.generateur),
+      enum_type_generateur_ecs_id: s(mixte ? (ch.generateurEcs ?? e.generateur) : e.generateur),
       enum_usage_generateur_id: mixte ? '3' : '2',
       enum_type_energie_id: s(mixte ? ch.energie : e.energie),
-      enum_methode_saisie_carac_sys_id: s(Number(e.cop) > 0 ? 6 : e.carac ?? 1),
+      enum_methode_saisie_carac_sys_id: s(Number(e.cop) > 0 ? 6 : (e.carac ?? 1)),
       enum_type_stockage_ecs_id: s(e.stockage ?? '1'),
       position_volume_chauffe: e.horsVolumeChauffe ? 0 : 1,
       volume_stockage: Number(e.volume ?? 0),
@@ -411,7 +418,11 @@ export function buildDpe(st) {
         ...(e.piecesNonContigues && !e.horsVolumeChauffe ? { tv_rendement_distribution_ecs_id: 2 } : {})
       },
       donnee_intermediaire: {},
-      generateur_ecs_collection: { generateur_ecs: [{ donnee_entree: genEcs, donnee_intermediaire: { ...(pn ? { pn: Number(pn) * 1000 } : {}), ...(Number(e.cop) > 0 ? { cop: Number(e.cop) } : {}) } }] }
+      generateur_ecs_collection: {
+        generateur_ecs: [
+          { donnee_entree: genEcs, donnee_intermediaire: { ...(pn ? { pn: Number(pn) * 1000 } : {}), ...(Number(e.cop) > 0 ? { cop: Number(e.cop) } : {}) } }
+        ]
+      }
     };
   });
 
@@ -421,7 +432,10 @@ export function buildDpe(st) {
     const di = {};
     coefB(di, { enum_type_adjacence_id: '10', enum_cfg_isolation_lnc_id: s(e.cfgLnc ?? 7) }, {}, s(zone));
     const ligneT = tvs.coef_transparence_ets.find(
-      (r) => r.enum_type_materiaux_menuiserie_id.split('|').includes(s(e.menuiserie ?? 5)) && (r.enum_type_vitrage_id ?? '').split('|').includes(s(e.vitrage ?? 2)) && Number(r.vitrage_vir) === (e.vir ? 1 : 0)
+      (r) =>
+        r.enum_type_materiaux_menuiserie_id.split('|').includes(s(e.menuiserie ?? 5)) &&
+        (r.enum_type_vitrage_id ?? '').split('|').includes(s(e.vitrage ?? 2)) &&
+        Number(r.vitrage_vir) === (e.vir ? 1 : 0)
     );
     return {
       donnee_entree: { description: e.description || `Véranda ${i + 1}`, enum_cfg_isolation_lnc_id: s(e.cfgLnc ?? 7) },
@@ -458,18 +472,20 @@ export function buildDpe(st) {
     : undefined;
 
   // ---- climatisation : systèmes { generateur (enum_type_generateur_fr_id), periode (1 avant 2008, 2 de 2008 à 2014, 3 depuis 2015), surface (m² refroidis), energie }
-  const climatisations = (st.clim || []).filter((c) => Number(c.surface) > 0).map((c, i) => ({
-    donnee_entree: {
-      description: c.description || `Climatisation ${i + 1}`,
-      reference: `clim_${i}`,
-      enum_type_generateur_fr_id: s(c.generateur),
-      enum_periode_installation_fr_id: s(c.periode ?? 3),
-      enum_type_energie_id: s(c.energie ?? 1),
-      enum_methode_saisie_carac_sys_id: '1',
-      surface_clim: Number(c.surface)
-    },
-    donnee_intermediaire: {}
-  }));
+  const climatisations = (st.clim || [])
+    .filter((c) => Number(c.surface) > 0)
+    .map((c, i) => ({
+      donnee_entree: {
+        description: c.description || `Climatisation ${i + 1}`,
+        reference: `clim_${i}`,
+        enum_type_generateur_fr_id: s(c.generateur),
+        enum_periode_installation_fr_id: s(c.periode ?? 3),
+        enum_type_energie_id: s(c.energie ?? 1),
+        enum_methode_saisie_carac_sys_id: '1',
+        surface_clim: Number(c.surface)
+      },
+      donnee_intermediaire: {}
+    }));
 
   // ---- inertie (le moteur la recalcule ; ces drapeaux servent de valeur initiale)
   const dpe = {

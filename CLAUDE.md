@@ -12,6 +12,7 @@ Présentation et usage : `README.md`. Règles de travail (tickets, commits, test
     npm test                      # unitaires + interface jsdom (node:test) ; reconstruit dist/ avant ; npm run test:coverage pour la couverture
     npm run validate              # DPE réels : XML Open3CL (fixtures dans refs/) + mode simple sur l'open data ADEME ; npm run validate:update pour changer les baselines
     npm run validate:hors-echantillon   # rejoue par numéros 1000 maisons ADEME hors calibration (réseau)
+    npm run lint                  # ESLint (variables inutilisées, blocs vides…) ; npm run format:check / npm run format : Prettier (JS hors app/app.html)
     npm run deploy                # tests + build + archive releases/estimateur-dpe-<version>-<date>.zip
     git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine   # fixtures de validation (non versionnées)
 

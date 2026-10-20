@@ -7,13 +7,18 @@
 import fs from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
-export const CHAMP_PRIVE = /^_|adresse|nom_rue|numero_voie|coordonnee|geopoint|nom_residence|nom_commune|identifiant_ban|id_rnb|numero_(rpls|immatriculation)|score_ban|statut_geocodage/;
+export const CHAMP_PRIVE =
+  /^_|adresse|nom_rue|numero_voie|coordonnee|geopoint|nom_residence|nom_commune|identifiant_ban|id_rnb|numero_(rpls|immatriculation)|score_ban|statut_geocodage/;
 
 export const minimiser = (ligne) => Object.fromEntries(Object.entries(ligne).filter(([k]) => !CHAMP_PRIVE.test(k)));
 
 if (process.argv[1] && pathToFileURL(process.argv[1]).href === import.meta.url && process.argv[2]) {
   const f = process.argv[2];
-  const lignes = fs.readFileSync(f, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+  const lignes = fs
+    .readFileSync(f, 'utf8')
+    .trim()
+    .split('\n')
+    .map((l) => JSON.parse(l));
   const avant = new Set(lignes.flatMap((l) => Object.keys(l)));
   const propres = lignes.map(minimiser);
   fs.writeFileSync(f, propres.map((l) => JSON.stringify(l)).join('\n') + '\n');

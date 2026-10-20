@@ -12,34 +12,65 @@ import { maisonSynth } from './fixture.mjs';
 
 const clone = (o) => structuredClone(o);
 const clims = (d) => d.logement.climatisation_collection.climatisation.map((c) => c.donnee_entree);
-const avecClim = (clim) => { const S = defaultState(); S.clim = { on: true, type: 'airair', periode: 3, surface: '', ...clim }; return S; };
+const avecClim = (clim) => {
+  const S = defaultState();
+  S.clim = { on: true, type: 'airair', periode: 3, surface: '', ...clim };
+  return S;
+};
 const fr = (S) => compute(toEngine(S)).result.usages.refroidissement;
 
 // ---------- constructeur
 test('buildDpe : sans clim, pas de collection ; avec clim, système forfaitaire', () => {
   assert.equal(buildDpe(maisonSynth).logement.climatisation_collection, '');
   const st = clone(maisonSynth);
-  st.clim = [{ generateur: 3, periode: 3, surface: 60 }, { generateur: 7, periode: 3, surface: 0 }];
+  st.clim = [
+    { generateur: 3, periode: 3, surface: 60 },
+    { generateur: 7, periode: 3, surface: 0 }
+  ];
   const c = clims(buildDpe(st));
   assert.equal(c.length, 1, 'surface nulle ignorée');
-  assert.deepEqual([c[0].enum_type_generateur_fr_id, c[0].enum_periode_installation_fr_id, c[0].enum_type_energie_id, c[0].enum_methode_saisie_carac_sys_id, c[0].surface_clim], ['3', '3', '1', '1', 60]);
+  assert.deepEqual(
+    [
+      c[0].enum_type_generateur_fr_id,
+      c[0].enum_periode_installation_fr_id,
+      c[0].enum_type_energie_id,
+      c[0].enum_methode_saisie_carac_sys_id,
+      c[0].surface_clim
+    ],
+    ['3', '3', '1', '1', 60]
+  );
 });
 test('compute : la climatisation ajoute une consommation de refroidissement, proportionnelle à la surface refroidie', () => {
-  const calc = (surface) => { const st = clone(maisonSynth); st.clim = [{ generateur: 3, periode: 3, surface }]; return compute(st).result.usages.refroidissement; };
+  const calc = (surface) => {
+    const st = clone(maisonSynth);
+    st.clim = [{ generateur: 3, periode: 3, surface }];
+    return compute(st).result.usages.refroidissement;
+  };
   assert.equal(compute(clone(maisonSynth)).result.usages.refroidissement.ef ?? 0, 0);
-  const a = calc(50), b = calc(100);
+  const a = calc(50),
+    b = calc(100);
   assert.ok(a.ef > 0 && b.ef > a.ef);
   assert.ok(Math.abs(b.ef / a.ef - 2) < 0.05);
 });
 test('compute : une installation plus récente consomme moins (meilleur EER)', () => {
-  const calc = (generateur, periode) => { const st = clone(maisonSynth); st.clim = [{ generateur, periode, surface: 100 }]; return compute(st).result.usages.refroidissement.ef; };
+  const calc = (generateur, periode) => {
+    const st = clone(maisonSynth);
+    st.clim = [{ generateur, periode, surface: 100 }];
+    return compute(st).result.usages.refroidissement.ef;
+  };
   assert.ok(calc(1, 1) > calc(2, 2) && calc(2, 2) > calc(3, 3));
 });
 
 // ---------- formulaire
 test('climGenerateur : identifiants moteur selon le type et la période', () => {
-  assert.deepEqual([1, 2, 3].map((p) => climGenerateur('airair', p)), [1, 2, 3]);
-  assert.deepEqual([1, 2, 3, 4].map((p) => climGenerateur('aireau', p)), [4, 5, 6, 7]);
+  assert.deepEqual(
+    [1, 2, 3].map((p) => climGenerateur('airair', p)),
+    [1, 2, 3]
+  );
+  assert.deepEqual(
+    [1, 2, 3, 4].map((p) => climGenerateur('aireau', p)),
+    [4, 5, 6, 7]
+  );
   assert.equal(climGenerateur('airair', 9), 3);
   assert.equal(climGenerateur('aireau', 0), 4);
   assert.equal(CLIM_TYPES.length, 2);
@@ -88,19 +119,33 @@ test('persistance : aller-retour, valeurs invalides corrigées, ancien fichier s
 // ---------- interface
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 async function ouvrir() {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   const erreurs = [];
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));
   await attendre(500);
   const d = dom.window.document;
   return {
-    dom, d, erreurs,
+    dom,
+    d,
+    erreurs,
     ep: () => Number(/(\d+) kWh/.exec(d.querySelector('.final').textContent.replace(/\s+/g, ' '))[1]),
     stocke: () => JSON.parse(dom.window.localStorage.getItem('dpe-maison-v1')).etat,
-    async clic(sel) { d.querySelector(sel).click(); await attendre(500); },
+    async clic(sel) {
+      d.querySelector(sel).click();
+      await attendre(500);
+    },
     async saisir(id, v, coche) {
       const el = d.getElementById(id);
-      if (coche !== undefined) el.checked = coche; else el.value = v;
+      if (coche !== undefined) el.checked = coche;
+      else el.value = v;
       el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
       if (coche === undefined && el.tagName !== 'SELECT') el.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
       await attendre(500);

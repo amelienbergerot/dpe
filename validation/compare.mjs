@@ -20,17 +20,21 @@ export function compare(baseline, courant, seuils = SEUILS) {
   if (c.ep10 < b.ep10 - seuils.tolEp10) echecs.push(`EP à ±10 % : ${c.ep10}/${c.n} < ${b.ep10}/${b.n} (tolérance ${seuils.tolEp10})`);
   if (c.memeClasse < b.memeClasse - seuils.tolClasse) echecs.push(`même classe : ${c.memeClasse} < ${b.memeClasse} (tolérance ${seuils.tolClasse})`);
   if (c.uneClasse < b.uneClasse - seuils.tolClasse) echecs.push(`à une classe près : ${c.uneClasse} < ${b.uneClasse} (tolérance ${seuils.tolClasse})`);
-  if (Math.abs(c.biaisMedianPct) - Math.abs(b.biaisMedianPct) > seuils.tolBiaisPts) echecs.push(`biais médian : ${c.biaisMedianPct} % contre ${b.biaisMedianPct} % (tolérance ${seuils.tolBiaisPts} pt)`);
+  if (Math.abs(c.biaisMedianPct) - Math.abs(b.biaisMedianPct) > seuils.tolBiaisPts)
+    echecs.push(`biais médian : ${c.biaisMedianPct} % contre ${b.biaisMedianPct} % (tolérance ${seuils.tolBiaisPts} pt)`);
 
   // variante C : entrées limitées à ce que le formulaire peut produire (précision réellement atteignable par l'interface)
   if (baseline.resume.C && courant.resume.C) {
-    const bc = baseline.resume.C, cc = courant.resume.C;
+    const bc = baseline.resume.C,
+      cc = courant.resume.C;
     if (cc.erreurs > bc.erreurs) echecs.push(`variante C, erreurs de calcul : ${cc.erreurs} > ${bc.erreurs}`);
     if (cc.ep10 < bc.ep10 - seuils.tolEp10) echecs.push(`variante C, EP à ±10 % : ${cc.ep10}/${cc.n} < ${bc.ep10}/${bc.n} (tolérance ${seuils.tolEp10})`);
     if (cc.memeClasse < bc.memeClasse - seuils.tolClasse) echecs.push(`variante C, même classe : ${cc.memeClasse} < ${bc.memeClasse}`);
     if (cc.uneClasse < bc.uneClasse - seuils.tolClasse) echecs.push(`variante C, à une classe près : ${cc.uneClasse} < ${bc.uneClasse}`);
-    if (Math.abs(cc.biaisMedianPct) - Math.abs(bc.biaisMedianPct) > seuils.tolBiaisPts) echecs.push(`variante C, biais médian : ${cc.biaisMedianPct} % contre ${bc.biaisMedianPct} %`);
-    if (cc.ep10 > bc.ep10 || cc.memeClasse > bc.memeClasse) infos.push('amélioration de la variante C : pensez à mettre à jour la baseline (npm run validate:update)');
+    if (Math.abs(cc.biaisMedianPct) - Math.abs(bc.biaisMedianPct) > seuils.tolBiaisPts)
+      echecs.push(`variante C, biais médian : ${cc.biaisMedianPct} % contre ${bc.biaisMedianPct} %`);
+    if (cc.ep10 > bc.ep10 || cc.memeClasse > bc.memeClasse)
+      infos.push('amélioration de la variante C : pensez à mettre à jour la baseline (npm run validate:update)');
   }
 
   const ref = new Map(baseline.detail.A.map((r) => [r.f, r]));
@@ -41,7 +45,8 @@ export function compare(baseline, courant, seuils = SEUILS) {
     if (d > seuils.tolMaisonPts) echecs.push(`${r.f} : écart passé de ${ecart(avant).toFixed(1)} % à ${ecart(r).toFixed(1)} %`);
     else if (Math.abs(d) > 0.5) infos.push(`${r.f} : ${ecart(avant).toFixed(1)} % -> ${ecart(r).toFixed(1)} %`);
   }
-  if (c.ep10 > b.ep10 || c.memeClasse > b.memeClasse) infos.push('amélioration par rapport à la baseline : pensez à la mettre à jour (npm run validate:update)');
+  if (c.ep10 > b.ep10 || c.memeClasse > b.memeClasse)
+    infos.push('amélioration par rapport à la baseline : pensez à la mettre à jour (npm run validate:update)');
   return { ok: echecs.length === 0, echecs, infos };
 }
 
@@ -58,13 +63,17 @@ export const SEUILS_ADEME = {
 export function compareAdeme(baseline, courant, seuils = SEUILS_ADEME) {
   const echecs = [];
   const infos = [];
-  if (courant.convertibles < baseline.convertibles - seuils.tolConvertibles) echecs.push(`maisons convertibles : ${courant.convertibles} < ${baseline.convertibles}`);
+  if (courant.convertibles < baseline.convertibles - seuils.tolConvertibles)
+    echecs.push(`maisons convertibles : ${courant.convertibles} < ${baseline.convertibles}`);
   if (courant.ep20 < baseline.ep20 - seuils.tolEp20) echecs.push(`EP à ±20 % : ${courant.ep20} < ${baseline.ep20} (tolérance ${seuils.tolEp20})`);
-  if (courant.uneClasse < baseline.uneClasse - seuils.tolClasse) echecs.push(`à une étiquette près : ${courant.uneClasse} < ${baseline.uneClasse} (tolérance ${seuils.tolClasse})`);
-  if (Math.abs(courant.biaisMedianPct) - Math.abs(baseline.biaisMedianPct) > seuils.tolBiaisPts) echecs.push(`biais médian : ${courant.biaisMedianPct} % contre ${baseline.biaisMedianPct} %`);
+  if (courant.uneClasse < baseline.uneClasse - seuils.tolClasse)
+    echecs.push(`à une étiquette près : ${courant.uneClasse} < ${baseline.uneClasse} (tolérance ${seuils.tolClasse})`);
+  if (Math.abs(courant.biaisMedianPct) - Math.abs(baseline.biaisMedianPct) > seuils.tolBiaisPts)
+    echecs.push(`biais médian : ${courant.biaisMedianPct} % contre ${baseline.biaisMedianPct} %`);
   const cb = baseline.couverture.at(-1);
   const cc = courant.couverture.at(-1);
   if (cc < cb - seuils.tolCouverture) echecs.push(`fourchette élargie de ±20 % : ${cc} < ${cb} (tolérance ${seuils.tolCouverture})`);
-  if (courant.ep20 > baseline.ep20 || courant.uneClasse > baseline.uneClasse) infos.push('amélioration du mode simple : pensez à mettre à jour la baseline ADEME (npm run validate:update)');
+  if (courant.ep20 > baseline.ep20 || courant.uneClasse > baseline.uneClasse)
+    infos.push('amélioration du mode simple : pensez à mettre à jour la baseline ADEME (npm run validate:update)');
   return { ok: echecs.length === 0, echecs, infos };
 }

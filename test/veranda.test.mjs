@@ -35,7 +35,11 @@ test('buildDpe : espace tampon avec transparence (table) et réduction des dépe
   assert.deepEqual([b.enum_orientation_id, b.enum_inclinaison_vitrage_id, b.surface_totale_baie, b.nb_baie], ['1', '3', 12, 1]);
 });
 test('buildDpe : transparence selon menuiserie, vitrage et vitrage peu émissif ; valeurs imposées prioritaires', () => {
-  const T = (over) => { const st = clone(maisonSynth); st.ets = [{ cfgLnc: 7, baies: [{ surface: 5 }], ...over }]; return ets(buildDpe(st))[0].donnee_intermediaire.coef_transparence_ets; };
+  const T = (over) => {
+    const st = clone(maisonSynth);
+    st.ets = [{ cfgLnc: 7, baies: [{ surface: 5 }], ...over }];
+    return ets(buildDpe(st))[0].donnee_intermediaire.coef_transparence_ets;
+  };
   assert.equal(T({ menuiserie: 5, vitrage: 2, vir: true }), 0.39);
   assert.equal(T({ menuiserie: 3, vitrage: 1 }), 0.62);
   assert.equal(T({ menuiserie: 7, vitrage: 3, vir: true }), 0.47);
@@ -56,15 +60,24 @@ test('buildDpe : baie contre la véranda (adjacence 10 + configuration)', () => 
 
 // ---------- formulaire
 test('cfgVeranda : isolé 6-8, non isolé 9-11 selon nord / sud / est-ouest', () => {
-  assert.deepEqual(['nord', 'sud', 'estouest'].map((o) => cfgVeranda({ isole: true, orientation: o })), [6, 7, 8]);
-  assert.deepEqual(['nord', 'sud', 'estouest'].map((o) => cfgVeranda({ isole: false, orientation: o })), [9, 10, 11]);
+  assert.deepEqual(
+    ['nord', 'sud', 'estouest'].map((o) => cfgVeranda({ isole: true, orientation: o })),
+    [6, 7, 8]
+  );
+  assert.deepEqual(
+    ['nord', 'sud', 'estouest'].map((o) => cfgVeranda({ isole: false, orientation: o })),
+    [9, 10, 11]
+  );
   assert.equal(VERANDA_ORIENTATIONS.length, 3);
 });
 test('toEngine : véranda -> espace tampon, murs et fenêtres contre la véranda reliés à sa configuration', () => {
   const S = avec({ orientation: 'nord', isole: false });
   const st = toEngine(S);
   assert.equal(st.ets.length, 1);
-  assert.deepEqual([st.ets[0].cfgLnc, st.ets[0].menuiserie, st.ets[0].vitrage, st.ets[0].baies[0].orientation, st.ets[0].baies[0].surface], [9, 5, 2, 'nord', 12]);
+  assert.deepEqual(
+    [st.ets[0].cfgLnc, st.ets[0].menuiserie, st.ets[0].vitrage, st.ets[0].baies[0].orientation, st.ets[0].baies[0].surface],
+    [9, 5, 2, 'nord', 12]
+  );
   assert.equal(st.murs[0].adjacence, '10');
   assert.equal(st.murs[0].cfgLnc, '9');
   assert.equal(st.murs[1].cfgLnc, '4'); // autres murs : configuration d'isolation habituelle
@@ -107,7 +120,8 @@ test('compute : l’isolation du mur côté véranda change le résultat (config
 });
 test('compute : la surface vitrée de la véranda modifie les apports solaires (résultat différent, calcul valide)', () => {
   const ep = (surface) => compute(toEngine(avec({ surface }))).result.energie.kwhEpM2;
-  const a = ep(6), b = ep(30);
+  const a = ep(6),
+    b = ep(30);
   assert.ok(Number.isFinite(a) && Number.isFinite(b));
   assert.notEqual(a, b);
   assert.ok(b <= a, `plus de surface vitrée au sud -> plus d’apports : ${b} <= ${a}`);
@@ -128,13 +142,27 @@ test('persistance : aller-retour, valeurs invalides corrigées, ancien fichier',
 // ---------- interface
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 test('interface (mode avancé) : section Véranda, mur « Donne sur » la véranda, recalcul', async () => {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   const erreurs = [];
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));
   await attendre(500);
   const d = dom.window.document;
   const evt = (n, t) => new dom.window.Event(t, { bubbles: true });
-  const saisir = async (id, v, coche) => { const el = d.getElementById(id); if (coche !== undefined) el.checked = coche; else el.value = v; el.dispatchEvent(evt(el, 'change')); await attendre(500); };
+  const saisir = async (id, v, coche) => {
+    const el = d.getElementById(id);
+    if (coche !== undefined) el.checked = coche;
+    else el.value = v;
+    el.dispatchEvent(evt(el, 'change'));
+    await attendre(500);
+  };
   const ep = () => Number(/(\d+) kWh/.exec(d.querySelector('.final').textContent.replace(/\s+/g, ' '))[1]);
   assert.equal(d.querySelector('#f-veranda-on'), null, 'pas de véranda en mode simple');
   d.querySelector('[data-act="mode-avance"]').click();

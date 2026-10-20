@@ -11,20 +11,35 @@ export const MARGES = [0, 0.1, 0.2];
 export async function evaluer(lignes) {
   const exclusions = {};
   const items = [];
-  const exclure = (motif) => { exclusions[motif] = (exclusions[motif] ?? 0) + 1; };
+  const exclure = (motif) => {
+    exclusions[motif] = (exclusions[motif] ?? 0) + 1;
+  };
   for (const row of lignes) {
     const { etat, candidats, exclusion } = ligneVersSimple(row);
-    if (exclusion) { exclure(exclusion); continue; }
+    if (exclusion) {
+      exclure(exclusion);
+      continue;
+    }
     let r;
     try {
       const erreur = validate(etat);
       if (erreur) throw new Error(erreur);
       r = compute(toEngine(etat)).result;
-    } catch (e) { exclure(`calcul impossible : ${e.message.slice(0, 40)}`); continue; }
+    } catch (e) {
+      exclure(`calcul impossible : ${e.message.slice(0, 40)}`);
+      continue;
+    }
     const f = await calculerFourchette(etat, candidats, { max: 50 });
     items.push({
-      id: row.numero_dpe, ref: row.conso_5_usages_par_m2_ep, ep: r.energie.kwhEpM2, refCl: row.etiquette_dpe, cl: r.energie.classe,
-      refGes: row.etiquette_ges, ges: r.climat.classe, min: f?.resume.ep.min ?? r.energie.kwhEpM2, max: f?.resume.ep.max ?? r.energie.kwhEpM2
+      id: row.numero_dpe,
+      ref: row.conso_5_usages_par_m2_ep,
+      ep: r.energie.kwhEpM2,
+      refCl: row.etiquette_dpe,
+      cl: r.energie.classe,
+      refGes: row.etiquette_ges,
+      ges: r.climat.classe,
+      min: f?.resume.ep.min ?? r.energie.kwhEpM2,
+      max: f?.resume.ep.max ?? r.energie.kwhEpM2
     });
   }
   return { exclusions, items };
@@ -38,8 +53,13 @@ export function resumer(nbLignes, { exclusions, items }) {
   const tries = items.map(ecart).sort((a, b) => a - b);
   const dist = (a, b) => Math.abs(ORDRE.indexOf(a) - ORDRE.indexOf(b));
   return {
-    lignes: nbLignes, convertibles: n, exclusions,
-    ep10: w(0.1), ep20: w(0.2), memeClasse: items.filter((i) => i.cl === i.refCl).length, uneClasse: items.filter((i) => dist(i.cl, i.refCl) <= 1).length,
+    lignes: nbLignes,
+    convertibles: n,
+    exclusions,
+    ep10: w(0.1),
+    ep20: w(0.2),
+    memeClasse: items.filter((i) => i.cl === i.refCl).length,
+    uneClasse: items.filter((i) => dist(i.cl, i.refCl) <= 1).length,
     memeGes: items.filter((i) => i.ges === i.refGes).length,
     biaisMedianPct: n ? Number((tries[Math.floor(n / 2)] * 100).toFixed(2)) : 0,
     couverture: MARGES.map((m) => items.filter((i) => i.ref >= i.min * (1 - m) && i.ref <= i.max * (1 + m)).length),

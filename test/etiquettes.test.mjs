@@ -9,7 +9,10 @@ import { applySimple } from '../src/simple.mjs';
 import { altitudesPossibles, zoneFromCode } from '../src/zones.mjs';
 
 const LET = 'ABCDEFG';
-const classeDepuis = (v, T) => { const i = T.findIndex((t) => v < t); return LET[i < 0 ? 6 : i]; };
+const classeDepuis = (v, T) => {
+  const i = T.findIndex((t) => v < t);
+  return LET[i < 0 ? 6 : i];
+};
 
 test('seuilsClasses : valeurs par défaut, six seuils croissants', () => {
   const s = seuilsClasses(1, 2, 100);
@@ -43,7 +46,15 @@ test('classes affichées = classes du moteur sur 120 logements (surfaces, altitu
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 async function ouvrir() {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   await attendre(500);
   return dom;
 }

@@ -46,7 +46,11 @@ test('polices intégrées en data: URI pour chaque déclaration du manifeste, et
   assert.equal([...html.matchAll(/url\(data:font\/woff2;base64,/g)].length, manifeste.length);
   for (const p of manifeste) assert.ok(readdirSync('app/fonts').includes(p.fichier), p.fichier);
   assert.match(readFileSync('app/fonts/LICENCES.txt', 'utf8'), /SIL OPEN FONT LICENSE Version 1\.1/);
-  for (const f of ['Bricolage Grotesque', 'IBM Plex Sans', 'IBM Plex Mono']) assert.ok(manifeste.some((p) => p.famille === f), f);
+  for (const f of ['Bricolage Grotesque', 'IBM Plex Sans', 'IBM Plex Mono'])
+    assert.ok(
+      manifeste.some((p) => p.famille === f),
+      f
+    );
   // les polices déclarées dans les variables CSS sont bien celles qui sont embarquées
   for (const f of ['Bricolage Grotesque', 'IBM Plex Sans', 'IBM Plex Mono']) assert.match(html, new RegExp(`--f-[a-z]+:[^;]*${f}`));
 });

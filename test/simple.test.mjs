@@ -1,6 +1,20 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applySimple, geometrie, ventilationId, validateSimple, DEFAULT_SIMPLE, RAMPANTS, MAX_FENETRES, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS } from '../src/simple.mjs';
+import {
+  applySimple,
+  geometrie,
+  ventilationId,
+  validateSimple,
+  DEFAULT_SIMPLE,
+  RAMPANTS,
+  MAX_FENETRES,
+  ISO_MURS,
+  ISO_TOITURE,
+  ISO_PLANCHER,
+  COMBLES,
+  VITRAGES,
+  VENTILATIONS
+} from '../src/simple.mjs';
 import { SAMPLE, defaultState, toEngine, validate } from '../src/form.mjs';
 import { compute } from '../src/compute.mjs';
 import { buildDpe as buildDpeLocal } from '../src/builder.mjs';
@@ -19,7 +33,13 @@ test('geometrie : emprise = surface / niveaux, rapport 1,5, hauteur = hsp × niv
   assert.equal(g.hauteur, 5);
 });
 test('geometrie : valeurs vides ou absurdes -> repli sans NaN', () => {
-  for (const [sh, n, h] of [['', '', ''], [0, 0, 0], [null, undefined, undefined], ['abc', 'x', 'y'], [-5, -1, 1]]) {
+  for (const [sh, n, h] of [
+    ['', '', ''],
+    [0, 0, 0],
+    [null, undefined, undefined],
+    ['abc', 'x', 'y'],
+    [-5, -1, 1]
+  ]) {
     const g = geometrie(sh, n, h);
     for (const v of Object.values(g)) assert.ok(Number.isFinite(v) && v > 0, `${sh}/${n}/${h} -> ${JSON.stringify(g)}`);
   }
@@ -30,7 +50,10 @@ test('geometrie : valeurs vides ou absurdes -> repli sans NaN', () => {
 test('ventilationId : choix simple -> identifiant moteur selon l’année', () => {
   assert.equal(ventilationId('fenetres', 1990), 1);
   assert.equal(ventilationId('naturelle', 1990), 2);
-  assert.deepEqual([1970, 1990, 2005, 2020].map((a) => ventilationId('vmc1', a)), [3, 4, 5, 6]);
+  assert.deepEqual(
+    [1970, 1990, 2005, 2020].map((a) => ventilationId('vmc1', a)),
+    [3, 4, 5, 6]
+  );
   assert.equal(ventilationId('vmc2', 2000), 19);
   assert.equal(ventilationId('vmc2', 2013), 20);
   assert.equal(ventilationId('inconnu', 2000), 1);
@@ -39,7 +62,10 @@ test('ventilationId : choix simple -> identifiant moteur selon l’année', () =
 // ---------- applySimple
 test('applySimple : 4 façades, orientations et côtés', () => {
   const S = applySimple(base());
-  assert.deepEqual(S.murs.map((m) => m.orientation), ['sud', 'nord', 'est', 'ouest']);
+  assert.deepEqual(
+    S.murs.map((m) => m.orientation),
+    ['sud', 'nord', 'est', 'ouest']
+  );
   assert.equal(S.murs[0].longueur, S.murs[1].longueur);
   assert.equal(S.murs[2].longueur, S.murs[3].longueur);
   assert.ok(S.murs[0].longueur > S.murs[2].longueur);
@@ -76,7 +102,13 @@ test('applySimple : codes d’isolation des murs, de la toiture et du plancher',
 });
 test('applySimple : fenêtres par façade (les façades à 0 sont omises), rattachées au bon mur', () => {
   const S = avec({ simple: { fenetres: { sud: 3, nord: 0, est: '', ouest: 2 } } });
-  assert.deepEqual(S.baies.map((b) => [b.nom, b.mur, b.nombre]), [['Fenêtres sud', 0, 3], ['Fenêtres ouest', 3, 2]]);
+  assert.deepEqual(
+    S.baies.map((b) => [b.nom, b.mur, b.nombre]),
+    [
+      ['Fenêtres sud', 0, 3],
+      ['Fenêtres ouest', 3, 2]
+    ]
+  );
   assert.equal(avec({ simple: { fenetres: { sud: 0, nord: 0, est: 0, ouest: 0 } } }).baies.length, 0);
   assert.equal(avec({ simple: { fenetres: { sud: 500, nord: 0, est: 0, ouest: 0 } } }).baies[0].nombre, MAX_FENETRES);
 });
@@ -139,8 +171,12 @@ test('defaultState : mode simple, calcul valide (206 kWh/m², D)', () => {
 });
 test('chaque option du mode simple donne un calcul valide (une option à la fois)', () => {
   const variantes = [
-    ...ISO_MURS.map(([k]) => ({ isoMurs: k })), ...ISO_TOITURE.map(([k]) => ({ isoToiture: k })), ...ISO_PLANCHER.map(([k]) => ({ isoPlancher: k })),
-    ...COMBLES.map(([k]) => ({ comble: k })), ...VITRAGES.map(([k]) => ({ vitrage: k })), ...VENTILATIONS.map(([k]) => ({ ventilation: k }))
+    ...ISO_MURS.map(([k]) => ({ isoMurs: k })),
+    ...ISO_TOITURE.map(([k]) => ({ isoToiture: k })),
+    ...ISO_PLANCHER.map(([k]) => ({ isoPlancher: k })),
+    ...COMBLES.map(([k]) => ({ comble: k })),
+    ...VITRAGES.map(([k]) => ({ vitrage: k })),
+    ...VENTILATIONS.map(([k]) => ({ ventilation: k }))
   ];
   for (const v of variantes) {
     const S = avec({ simple: v });
@@ -175,7 +211,10 @@ test('applySimple : mitoyenneté -> pignons ouest puis est contre un logement ch
   assert.deepEqual(noms('non'), ['Fenêtres sud', 'Fenêtres nord', 'Fenêtres est', 'Fenêtres ouest']);
   assert.deepEqual(noms('un'), ['Fenêtres sud', 'Fenêtres nord', 'Fenêtres est']);
   assert.deepEqual(noms('deux'), ['Fenêtres sud', 'Fenêtres nord']);
-  assert.deepEqual(avec({ simple: { mitoyen: 'inconnu' } }).murs.map((x) => x.adjacence), [1, 1, 1, 1]); // valeur inconnue = non
+  assert.deepEqual(
+    avec({ simple: { mitoyen: 'inconnu' } }).murs.map((x) => x.adjacence),
+    [1, 1, 1, 1]
+  ); // valeur inconnue = non
 });
 test('mitoyenneté : plus de pignons mitoyens -> moins d’énergie, calcul valide, pas de pont thermique sur un mur mitoyen', () => {
   const e = (m) => ep(avec({ simple: { mitoyen: m } }));
@@ -183,7 +222,10 @@ test('mitoyenneté : plus de pignons mitoyens -> moins d’énergie, calcul vali
   for (const m of ['un', 'deux']) assert.equal(validate(avec({ simple: { mitoyen: m } })), null);
   const S = avec({ simple: { mitoyen: 'un' } });
   const ponts = buildDpeLocal(toEngine(S)).logement.enveloppe.pont_thermique_collection.pont_thermique;
-  assert.equal(ponts.some((p) => p.donnee_entree.reference_1 === 'mur_3'), false);
+  assert.equal(
+    ponts.some((p) => p.donnee_entree.reference_1 === 'mur_3'),
+    false
+  );
 });
 test('DEFAULT_SIMPLE : mitoyenneté « non » par défaut (résultat de l’exemple inchangé)', () => {
   assert.equal(DEFAULT_SIMPLE().mitoyen, 'non');

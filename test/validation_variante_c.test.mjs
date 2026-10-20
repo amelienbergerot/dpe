@@ -7,7 +7,9 @@ import { compare } from '../validation/compare.mjs';
 
 test('projeterSurFormulaire : retire les entrées que le formulaire ne produit pas, sans modifier l’original', () => {
   const st = {
-    anneeConstruction: undefined, periodeConstruction: '2', zone: 'h2a',
+    anneeConstruction: undefined,
+    periodeConstruction: '2',
+    zone: 'h2a',
     murs: [{ nom: 'm', surfaceOpaque: 30, enduitDpe: true, surfaceAiu: 1, surfaceAue: 2, u0: 2, longueur: 10 }],
     baies: [{ nom: 'b', dormant: 5, retourIsolation: 1, doubleFenetre: 1, masqueProche: 2, largeur: 1 }],
     portes: [{ adjacence: '1', dormant: 1, retourIsolation: 0, surface: 2 }],
@@ -42,6 +44,7 @@ test('compare : une régression de la variante C est signalée, une amélioratio
   const m = compare(base, plus);
   assert.equal(m.ok, true);
   assert.match(m.infos.join(' '), /variante C/);
-  const sans = structuredClone(base); delete sans.resume.C;
+  const sans = structuredClone(base);
+  delete sans.resume.C;
   assert.equal(compare(sans, base).ok, true, 'ancienne baseline sans variante C acceptée');
 });

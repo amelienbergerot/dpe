@@ -15,7 +15,8 @@ async function ouvrir(stockage) {
     pretendToBeVisual: true,
     url: 'http://localhost/',
     beforeParse(w) {
-      w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20';
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
       if (stockage) w.localStorage.setItem(STORAGE_KEY, stockage);
     }
   });
@@ -23,7 +24,9 @@ async function ouvrir(stockage) {
   await attendre(500);
   const d = dom.window.document;
   const api = {
-    dom, d, erreurs,
+    dom,
+    d,
+    erreurs,
     sh: () => d.getElementById('f-sh').value,
     msg: () => d.getElementById('tb-msg').textContent,
     final: () => d.querySelector('.final')?.textContent.replace(/\s+/g, ' ').trim(),
@@ -84,10 +87,15 @@ test('export : fichier JSON contenant la saisie courante', async () => {
   const p = await ouvrir();
   await p.saisir('f-sh', '120');
   let blob;
-  p.dom.window.URL.createObjectURL = (b) => { blob = b; return 'blob:test'; };
+  p.dom.window.URL.createObjectURL = (b) => {
+    blob = b;
+    return 'blob:test';
+  };
   p.dom.window.URL.revokeObjectURL = () => {};
   let nomTelecharge;
-  p.dom.window.HTMLAnchorElement.prototype.click = function () { nomTelecharge = this.download; };
+  p.dom.window.HTMLAnchorElement.prototype.click = function () {
+    nomTelecharge = this.download;
+  };
   p.click('tb-export');
   assert.match(nomTelecharge, /^dpe-maison-\d{4}-\d{2}-\d{2}\.json$/);
   const o = JSON.parse(await blob.text());
@@ -148,10 +156,17 @@ test('import : un fichier hostile (balises HTML, clés inconnues) ne s’exécut
 test('stockage indisponible : l’application fonctionne et prévient l’utilisateur', async () => {
   const erreurs = [];
   const dom = new JSDOM(html, {
-    runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/',
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
     beforeParse(w) {
-      w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20';
-      Object.defineProperty(w, 'localStorage', { get() { throw new Error('SecurityError'); } });
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+      Object.defineProperty(w, 'localStorage', {
+        get() {
+          throw new Error('SecurityError');
+        }
+      });
     }
   });
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));

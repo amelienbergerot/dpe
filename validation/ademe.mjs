@@ -5,23 +5,45 @@ import { FAM, ECS_FAM, JOULE, ecsIdFor, defaultState } from '../src/form.mjs';
 import { applySimple, fenetresSuggerees } from '../src/simple.mjs';
 import { enums as E } from '../src/engine-entry.mjs';
 
-const norm = (s) => String(s ?? '').toLowerCase().replace(/\s+/g, ' ').trim();
+const norm = (s) =>
+  String(s ?? '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim();
 const idParLibelle = (table) => new Map(Object.entries(table).map(([id, lib]) => [norm(lib), Number(id)]));
 const CH = idParLibelle(E.type_generateur_ch);
 const ECS = idParLibelle(E.type_generateur_ecs);
 
 /** Année représentative de la période de construction ADEME. */
 export const ANNEE_PERIODE = {
-  'avant 1948': 1930, '1948-1974': 1960, '1975-1977': 1976, '1978-1982': 1980, '1983-1988': 1986,
-  '1989-2000': 1995, '2001-2005': 2003, '2006-2012': 2009, '2013-2021': 2017, 'après 2021': 2023
+  'avant 1948': 1930,
+  '1948-1974': 1960,
+  '1975-1977': 1976,
+  '1978-1982': 1980,
+  '1983-1988': 1986,
+  '1989-2000': 1995,
+  '2001-2005': 2003,
+  '2006-2012': 2009,
+  '2013-2021': 2017,
+  'après 2021': 2023
 };
 const ALTITUDE = { 'inférieur à 400m': 1, '400-800m': 2, 'supérieur à 800m': 3 };
 
 // qualité ADEME -> réponse simple (valeur centrale) et candidats (fourchette)
 // « insuffisante » n'est pas « non isolé » : des maisons des années 1980 avec 4 cm d'isolant sont classées ainsi (déperdition des murs 3 fois trop forte avec « aucune »).
 // La réponse simple naturelle est « je ne sais pas (selon l'année) », avec comme candidats toute la plage possible.
-const MURS = { insuffisante: ['inconnue', ['aucune', 'moins10', 'inconnue']], moyenne: ['moins10', ['moins10', 'plus10']], bonne: ['plus10', ['moins10', 'plus10']], 'très bonne': ['plus10', ['plus10']] };
-const TOIT = { insuffisante: ['inconnue', ['aucune', '10cm', 'inconnue']], moyenne: ['10cm', ['10cm', '20cm']], bonne: ['20cm', ['10cm', '20cm']], 'très bonne': ['20cm', ['20cm']] };
+const MURS = {
+  insuffisante: ['inconnue', ['aucune', 'moins10', 'inconnue']],
+  moyenne: ['moins10', ['moins10', 'plus10']],
+  bonne: ['plus10', ['moins10', 'plus10']],
+  'très bonne': ['plus10', ['plus10']]
+};
+const TOIT = {
+  insuffisante: ['inconnue', ['aucune', '10cm', 'inconnue']],
+  moyenne: ['10cm', ['10cm', '20cm']],
+  bonne: ['20cm', ['10cm', '20cm']],
+  'très bonne': ['20cm', ['20cm']]
+};
 const VITRAGE = { insuffisante: 1, moyenne: 2, bonne: 2, 'très bonne': 3 };
 
 function ventilation(texte) {

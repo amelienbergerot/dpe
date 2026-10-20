@@ -9,8 +9,15 @@ import { compute } from '../src/compute.mjs';
 import { parseState, serialize } from '../src/persist.mjs';
 import { applySimple } from '../src/simple.mjs';
 
-const brute = (S, i) => { const m = buildDpe(toEngine(S)).logement.enveloppe.mur_collection.mur[i].donnee_entree; return m.surface_paroi_totale; };
-const avec = (faitage) => { const S = SAMPLE(); S.murs[2] = { ...S.murs[2], longueur: 7, hauteur: 5, faitage }; return S; };
+const brute = (S, i) => {
+  const m = buildDpe(toEngine(S)).logement.enveloppe.mur_collection.mur[i].donnee_entree;
+  return m.surface_paroi_totale;
+};
+const avec = (faitage) => {
+  const S = SAMPLE();
+  S.murs[2] = { ...S.murs[2], longueur: 7, hauteur: 5, faitage };
+  return S;
+};
 
 test('hauteurMur : hauteur + moitié du triangle ; sans faîtage ou faîtage inférieur, hauteur du mur', () => {
   assert.equal(hauteurMur({ hauteur: 5, faitage: 8.5 }), 6.75); // exemple : pignon 7 m, 5 m sous égout, 8,5 m au faîtage
@@ -61,7 +68,15 @@ test('mode simple : murs générés sans faîtage', () => {
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 test('interface (mode avancé) : champ de hauteur au faîtage et surface brute affichée', async () => {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   await attendre(500);
   const d = dom.window.document;
   assert.equal(d.getElementById('f-murs-0-faitage'), null, 'pas de pignon en mode simple');

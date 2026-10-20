@@ -4,7 +4,6 @@ Prochain identifiant libre : **T-0057**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
-| [T-0050](T-0050-formatage-lint.md) | TODO | P3 | Prettier et ESLint (commit isolé) |
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
 | [T-0031](T-0031-arrete-11-juin-2026.md) | IDEA | P3 | Suivre l'arrêté du 11 juin 2026 (A0, renouvelables) |
 | [T-0022](T-0022-suivi-assouplissement-location.md) | IDEA | P3 | Suivre le projet d'assouplissement des interdictions de location |
@@ -13,6 +12,7 @@ Prochain identifiant libre : **T-0057**
 (rien)
 
 ## Terminé
+- T-0050 — ESLint et Prettier (npm run check) ; code reformaté dans un commit sans changement fonctionnel — 2026-10-20
 - T-0047 — Documentation resynchronisée : plus de chiffres recopiés (tests, précision, Node), BACKLOG complet, architecture à jour, test anti-dérive — 2026-10-20
 - T-0029 — Contrôle de l'interface : étiquettes issues du moteur, pied de page chiffré au build, libellés, sources — 2026-10-20
 - T-0030 — Moteur Open3CL 1.7.0 -> 1.9.0 (version épinglée) — 2026-10-20

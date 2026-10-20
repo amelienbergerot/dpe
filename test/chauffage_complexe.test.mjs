@@ -15,9 +15,21 @@ const inst = (d) => d.logement.installation_chauffage_collection.installation_ch
 const gens = (d, i = 0) => inst(d)[i].generateur_chauffage_collection.generateur_chauffage.map((g) => g.donnee_entree);
 const ems = (d, i = 0) => inst(d)[i].emetteur_chauffage_collection.emetteur_chauffage.map((e) => e.donnee_entree);
 const ep = (S) => compute(toEngine(S)).result.energie.kwhEpM2;
-const avance = () => { const S = defaultState(); S.mode = 'avance'; return S; };
-const poele = () => { const S = avance(); S.ch[0] = { ...S.ch[0], fam: 'poele', modele: 42, ecsMixte: false, interm: 1 }; return S; };
-const pac = () => { const S = avance(); S.ch[0] = { ...S.ch[0], fam: 'pacae', modele: 7, ecsMixte: false }; return S; };
+const avance = () => {
+  const S = defaultState();
+  S.mode = 'avance';
+  return S;
+};
+const poele = () => {
+  const S = avance();
+  S.ch[0] = { ...S.ch[0], fam: 'poele', modele: 42, ecsMixte: false, interm: 1 };
+  return S;
+};
+const pac = () => {
+  const S = avance();
+  S.ch[0] = { ...S.ch[0], fam: 'pacae', modele: 7, ecsMixte: false };
+  return S;
+};
 
 // ---------- constructeur
 test('buildDpe : générateur secondaire sur son propre émetteur (lien 2), configuration imposée', () => {
@@ -26,8 +38,14 @@ test('buildDpe : générateur secondaire sur son propre émetteur (lien 2), conf
   st.chauffage.secondaires = [{ lien: 'new', generateur: 99, energie: 1, emission: 2, surface: 6 }];
   const d = buildDpe(st);
   assert.equal(inst(d)[0].donnee_entree.enum_cfg_installation_ch_id, '4');
-  assert.deepEqual(gens(d).map((g) => g.enum_lien_generateur_emetteur_id), ['1', '2']);
-  assert.deepEqual(ems(d).map((e) => e.enum_lien_generateur_emetteur_id), ['1', '2']);
+  assert.deepEqual(
+    gens(d).map((g) => g.enum_lien_generateur_emetteur_id),
+    ['1', '2']
+  );
+  assert.deepEqual(
+    ems(d).map((e) => e.enum_lien_generateur_emetteur_id),
+    ['1', '2']
+  );
   assert.equal(ems(d)[1].surface_chauffee, 6);
   assert.equal(ems(d)[1].enum_type_emission_distribution_id, '2');
   assert.equal(gens(d)[1].enum_type_generateur_ch_id, '99');
@@ -39,7 +57,10 @@ test('buildDpe : générateur en relève (lien « same ») = même émetteur, pa
   const d = buildDpe(st);
   assert.equal(gens(d).length, 2);
   assert.equal(ems(d).length, 1);
-  assert.deepEqual(gens(d).map((g) => g.enum_lien_generateur_emetteur_id), ['1', '1']);
+  assert.deepEqual(
+    gens(d).map((g) => g.enum_lien_generateur_emetteur_id),
+    ['1', '1']
+  );
 });
 test('buildDpe : appoint + chauffage de salle de bain -> liens 2 et 3 ; appoint seul = configuration 3 inchangée', () => {
   const st = clone(maisonSynth);
@@ -49,8 +70,14 @@ test('buildDpe : appoint + chauffage de salle de bain -> liens 2 et 3 ; appoint 
   st.chauffage.cfg = 5;
   st.chauffage.secondaires = [{ lien: 'new', generateur: 98, energie: 1, emission: 1 }];
   const d = buildDpe(st);
-  assert.deepEqual(gens(d).map((g) => g.enum_lien_generateur_emetteur_id), ['1', '2', '3']);
-  assert.deepEqual(ems(d).map((e) => e.enum_lien_generateur_emetteur_id), ['1', '2', '3']);
+  assert.deepEqual(
+    gens(d).map((g) => g.enum_lien_generateur_emetteur_id),
+    ['1', '2', '3']
+  );
+  assert.deepEqual(
+    ems(d).map((e) => e.enum_lien_generateur_emetteur_id),
+    ['1', '2', '3']
+  );
 });
 
 // ---------- formulaire
@@ -60,7 +87,10 @@ test('toEngine : salle de bain électrique avec poêle principal -> configuratio
   const c = toEngine(S).chauffages[0];
   assert.equal(c.cfg, 4);
   assert.equal(c.secondaires.length, 1);
-  assert.deepEqual([c.secondaires[0].lien, c.secondaires[0].generateur, c.secondaires[0].emission, c.secondaires[0].surface], ['new', JOULE[1].g, JOULE[1].em, 6]);
+  assert.deepEqual(
+    [c.secondaires[0].lien, c.secondaires[0].generateur, c.secondaires[0].emission, c.secondaires[0].surface],
+    ['new', JOULE[1].g, JOULE[1].em, 6]
+  );
 });
 test('toEngine : salle de bain électrique avec appoint bois -> configuration 5 ; sans bois, ignorée', () => {
   const S = avance();
@@ -110,7 +140,8 @@ test('compute : salle de bain électrique ajoutée à un poêle -> calcul valide
   const sans = poele();
   const avec = poele();
   avec.ch[0].sdb = { on: true, modele: 1, surface: 6 };
-  const a = compute(toEngine(sans)).result, b = compute(toEngine(avec)).result;
+  const a = compute(toEngine(sans)).result,
+    b = compute(toEngine(avec)).result;
   assert.ok(Number.isFinite(b.energie.kwhEpM2) && b.energie.kwhEpM2 > 0);
   assert.ok(b.energie.kwhEf !== a.energie.kwhEf);
 });
@@ -118,7 +149,8 @@ test('compute : PAC avec chaudière en relève -> calcul valide, résultat diff�
   const seule = pac();
   const hybride = pac();
   hybride.ch[0].releve = { on: true, fam: 'gaz', modele: 93 };
-  const a = ep(seule), b = ep(hybride);
+  const a = ep(seule),
+    b = ep(hybride);
   assert.ok(Number.isFinite(b) && b > 0);
   assert.notEqual(a, b);
 });
@@ -147,19 +179,33 @@ test('persistance : sdb et releve, aller-retour, valeurs invalides corrigées, a
 // ---------- interface
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 async function ouvrir() {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   const erreurs = [];
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));
   await attendre(500);
   const d = dom.window.document;
   return {
-    dom, d, erreurs,
+    dom,
+    d,
+    erreurs,
     ep: () => Number(/(\d+) kWh/.exec(d.querySelector('.final').textContent.replace(/\s+/g, ' '))[1]),
     stocke: () => JSON.parse(dom.window.localStorage.getItem('dpe-maison-v1')).etat,
-    async clic(sel) { d.querySelector(sel).click(); await attendre(500); },
+    async clic(sel) {
+      d.querySelector(sel).click();
+      await attendre(500);
+    },
     async saisir(id, v, coche) {
       const el = d.getElementById(id);
-      if (coche !== undefined) el.checked = coche; else el.value = v;
+      if (coche !== undefined) el.checked = coche;
+      else el.value = v;
       el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
       if (coche === undefined && el.tagName !== 'SELECT') el.dispatchEvent(new dom.window.Event('input', { bubbles: true }));
       await attendre(500);

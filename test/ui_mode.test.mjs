@@ -9,12 +9,22 @@ const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 
 async function ouvrir() {
   const erreurs = [];
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));
   await attendre(500);
   const d = dom.window.document;
   const p = {
-    dom, d, erreurs,
+    dom,
+    d,
+    erreurs,
     ep: () => Number(/(\d+) kWh/.exec(d.querySelector('.final').textContent.replace(/\s+/g, ' '))?.[1]),
     mode: () => (d.querySelector('[data-act="mode-simple"]').getAttribute('aria-pressed') === 'true' ? 'simple' : 'avance'),
     stocke: () => JSON.parse(dom.window.localStorage.getItem(STORAGE_KEY)),
@@ -26,7 +36,10 @@ async function ouvrir() {
       el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
       await attendre(450);
     },
-    async clic(sel) { d.querySelector(sel).click(); await attendre(450); }
+    async clic(sel) {
+      d.querySelector(sel).click();
+      await attendre(450);
+    }
   };
   return p;
 }
@@ -34,8 +47,24 @@ async function ouvrir() {
 test('premier chargement : mode simple avec les questions retenues', async () => {
   const p = await ouvrir();
   assert.equal(p.mode(), 'simple');
-  for (const id of ['f-cp', 'f-alt', 'f-annee', 'f-sh', 'f-niveaux', 'f-simple-isoMurs', 'f-simple-comble', 'f-simple-isoToiture', 'f-simple-vitrage', 'f-simple-ventilation',
-    'f-simple-fenetres-sud', 'f-simple-fenetres-nord', 'f-simple-fenetres-est', 'f-simple-fenetres-ouest', 'f-ch-0-fam', 'f-ch-0-modele']) {
+  for (const id of [
+    'f-cp',
+    'f-alt',
+    'f-annee',
+    'f-sh',
+    'f-niveaux',
+    'f-simple-isoMurs',
+    'f-simple-comble',
+    'f-simple-isoToiture',
+    'f-simple-vitrage',
+    'f-simple-ventilation',
+    'f-simple-fenetres-sud',
+    'f-simple-fenetres-nord',
+    'f-simple-fenetres-est',
+    'f-simple-fenetres-ouest',
+    'f-ch-0-fam',
+    'f-ch-0-modele'
+  ]) {
     assert.ok(p.d.getElementById(id), `question absente : ${id}`);
   }
   assert.equal(p.d.getElementById('f-murs-0-nom'), null, 'pas de détail des murs en mode simple');

@@ -8,9 +8,20 @@ import { join } from 'node:path';
 import { evaluer, resumer, formater } from './ademe_lib.mjs';
 
 const dossier = 'dpe_reels/ademe_opendata';
-const fichier = process.argv.find((a) => a.endsWith('.jsonl')) ?? join(dossier, readdirSync(dossier).filter((f) => f.endsWith('.jsonl')).sort().at(-1));
+const fichier =
+  process.argv.find((a) => a.endsWith('.jsonl')) ??
+  join(
+    dossier,
+    readdirSync(dossier)
+      .filter((f) => f.endsWith('.jsonl'))
+      .sort()
+      .at(-1)
+  );
 const sortie = process.argv.find((a) => a.startsWith('--json='))?.slice(7);
-const lignes = readFileSync(fichier, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+const lignes = readFileSync(fichier, 'utf8')
+  .trim()
+  .split('\n')
+  .map((l) => JSON.parse(l));
 const res = await evaluer(lignes);
 const r = resumer(lignes.length, res);
 console.log(formater(r, fichier));

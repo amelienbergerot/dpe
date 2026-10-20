@@ -37,8 +37,14 @@ test('buildDpe : deux installations, surfaces explicites et reste pour la premi�
   st.ecs = [{ ...ballon }, { ...ballon, surface: 30 }];
   const i = installs(buildDpe(st));
   assert.equal(i.length, 2);
-  assert.deepEqual(i.map((x) => x.donnee_entree.surface_habitable), [70, 30]);
-  assert.deepEqual(i.map((x) => x.donnee_entree.description), ['Installation ECS 1', 'Installation ECS 2']);
+  assert.deepEqual(
+    i.map((x) => x.donnee_entree.surface_habitable),
+    [70, 30]
+  );
+  assert.deepEqual(
+    i.map((x) => x.donnee_entree.description),
+    ['Installation ECS 1', 'Installation ECS 2']
+  );
   assert.ok(i.every((x) => x.generateur_ecs_collection.generateur_ecs.length === 1));
 });
 test('buildDpe : seule la première installation peut être mixte avec le chauffage', () => {
@@ -54,7 +60,10 @@ test('buildDpe : seule la première installation peut être mixte avec le chauff
 test('buildDpe : puissance et pièces éloignées propres à chaque installation', () => {
   const st = clone(maisonSynth);
   st.chauffage.ecsMixte = false;
-  st.ecs = [{ ...ballon, puissance: 2 }, { ...ballon, surface: 30, piecesNonContigues: true }];
+  st.ecs = [
+    { ...ballon, puissance: 2 },
+    { ...ballon, surface: 30, piecesNonContigues: true }
+  ];
   const i = installs(buildDpe(st));
   assert.equal(i[0].generateur_ecs_collection.generateur_ecs[0].donnee_intermediaire.pn, 2000);
   assert.equal('tv_rendement_distribution_ecs_id' in i[0].donnee_entree, false);
@@ -87,7 +96,16 @@ test('toEngine : sans ecsExtra, ecs reste un objet ; avec ecsExtra, une liste', 
   s.ecsExtra = [{ ...mkEcsExtra(), fam: 'gaza', modele: 60, volume: '', surface: '40' }];
   const e = toEngine(s).ecs;
   assert.equal(e.length, 2);
-  assert.deepEqual(e[1], { surface: 40, generateur: 60, energie: 2, stockage: 3, volume: 150, cop: undefined, piecesNonContigues: false, horsVolumeChauffe: false });
+  assert.deepEqual(e[1], {
+    surface: 40,
+    generateur: 60,
+    energie: 2,
+    stockage: 3,
+    volume: 150,
+    cop: undefined,
+    piecesNonContigues: false,
+    horsVolumeChauffe: false
+  });
 });
 test('validate : surface desservie obligatoire et inférieure à la surface habitable', () => {
   const s = defaultState();
@@ -97,7 +115,10 @@ test('validate : surface desservie obligatoire et inférieure à la surface habi
   assert.match(validate(s), /laisser une partie/);
   s.ecsExtra[0].surface = 40;
   assert.equal(validate(s), null);
-  s.ecsExtra = [{ ...mkEcsExtra(), surface: 40 }, { ...mkEcsExtra(), surface: 60 }];
+  s.ecsExtra = [
+    { ...mkEcsExtra(), surface: 40 },
+    { ...mkEcsExtra(), surface: 60 }
+  ];
   assert.match(validate(s), /laisser une partie/);
 });
 test('mode simple : applySimple supprime les productions d’eau chaude supplémentaires', () => {
@@ -109,7 +130,10 @@ test('mode simple : applySimple supprime les productions d’eau chaude supplém
 test('persistance : aller-retour, plafond de 2, familles invalides corrigées, ancien fichier sans ecsExtra', () => {
   const s = defaultState();
   s.mode = 'avance';
-  s.ecsExtra = [{ ...mkEcsExtra(), surface: 30 }, { ...mkEcsExtra(), fam: 'cet', modele: 6, surface: 20 }];
+  s.ecsExtra = [
+    { ...mkEcsExtra(), surface: 30 },
+    { ...mkEcsExtra(), fam: 'cet', modele: 6, surface: 20 }
+  ];
   assert.deepEqual(parseState(serialize(s)).ecsExtra, s.ecsExtra);
   s.ecsExtra = Array.from({ length: 5 }, () => ({ ...mkEcsExtra(), surface: 10 }));
   assert.equal(parseState(serialize(s)).ecsExtra.length, MAX_ECS_EXTRA);
@@ -127,16 +151,29 @@ test('persistance : aller-retour, plafond de 2, familles invalides corrigées, a
 // ---------- interface
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 async function ouvrir() {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   const erreurs = [];
   dom.window.addEventListener('error', (e) => erreurs.push(e.message));
   await attendre(500);
   const d = dom.window.document;
   return {
-    dom, d, erreurs,
+    dom,
+    d,
+    erreurs,
     ep: () => Number(/(\d+) kWh/.exec(d.querySelector('.final').textContent.replace(/\s+/g, ' '))[1]),
     stocke: () => JSON.parse(dom.window.localStorage.getItem('dpe-maison-v1')).etat,
-    async clic(sel) { d.querySelector(sel).click(); await attendre(500); },
+    async clic(sel) {
+      d.querySelector(sel).click();
+      await attendre(500);
+    },
     async saisir(id, v) {
       const el = d.getElementById(id);
       el.value = v;

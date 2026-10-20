@@ -27,7 +27,11 @@ test('lireStockage : absent, ok, illisible (avec cause et texte brut), indisponi
   st.setItem(STORAGE_KEY, futur);
   assert.equal(lireStockage(st).statut, 'illisible', 'format d’une version future');
   assert.match(lireStockage(st).cause, /version/i);
-  const interdit = { getItem() { throw new Error('SecurityError'); } };
+  const interdit = {
+    getItem() {
+      throw new Error('SecurityError');
+    }
+  };
   assert.equal(lireStockage(interdit).statut, 'indisponible');
   assert.equal(lireStockage(interdit).cause, 'SecurityError');
 });
@@ -40,7 +44,14 @@ test('copie de secours : conservée, relue, supprimée ; échec d’écriture si
   assert.ok(st._m.has(STORAGE_KEY_COPIE));
   assert.equal(supprimerCopie(st), true);
   assert.equal(lireCopie(st), null);
-  const plein = { setItem() { throw new Error('QuotaExceededError'); }, getItem() { return null; } };
+  const plein = {
+    setItem() {
+      throw new Error('QuotaExceededError');
+    },
+    getItem() {
+      return null;
+    }
+  };
   assert.equal(conserverCopie(plein, 'x'), false);
 });
 
@@ -52,7 +63,8 @@ test('fourchette : la cause d’un calcul impossible est conservée au lieu d’
   assert.equal(invalide.res, null);
   assert.equal(invalide.cause, undefined, 'saisie invalide : pas une erreur de calcul');
   assert.equal(evaluer(S, {}).ep, bon.res.ep, 'evaluer garde son contrat');
-  const casse = structuredClone(S); casse.pbs = null;
+  const casse = structuredClone(S);
+  casse.pbs = null;
   const e = evaluerAvecCause(casse, {});
   assert.equal(e.res, null);
   assert.ok(e.cause, 'cause renseignée');
@@ -62,13 +74,21 @@ const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 async function ouvrir(stockage) {
   const telechargements = [];
   const dom = new JSDOM(html, {
-    runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/',
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
     beforeParse(w) {
-      w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20';
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
       for (const [k, v] of Object.entries(stockage ?? {})) w.localStorage.setItem(k, v);
-      w.URL.createObjectURL = (b) => { telechargements.push(b); return 'blob:test'; };
+      w.URL.createObjectURL = (b) => {
+        telechargements.push(b);
+        return 'blob:test';
+      };
       w.URL.revokeObjectURL = () => {};
-      w.HTMLAnchorElement.prototype.click = function () { telechargements.push(this.download); };
+      w.HTMLAnchorElement.prototype.click = function () {
+        telechargements.push(this.download);
+      };
     }
   });
   await attendre(600);

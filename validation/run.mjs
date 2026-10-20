@@ -35,7 +35,10 @@ if (maj) {
 }
 
 // ---- 2. mode simple sur l'open data ADEME
-const lignes = readFileSync(ECHANTILLON_ADEME, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
+const lignes = readFileSync(ECHANTILLON_ADEME, 'utf8')
+  .trim()
+  .split('\n')
+  .map((l) => JSON.parse(l));
 const resume = resumer(lignes.length, await evaluer(lignes));
 console.log('\n' + formater(resume, 'Mode simple / open data ADEME'));
 if (maj) {

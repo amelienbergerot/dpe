@@ -36,7 +36,13 @@ test('compute sans date : résultat principal au coefficient du moteur (1,9), in
   assert.equal(r.energie.classe, r.energie.classe2026);
 });
 
-const jalons = [['2025-12-31', 2.3], ['2026-01-01', 1.9], ['2026-12-31', 1.9], ['2027-01-01', 1.7], ['2030-06-15', 1.7]];
+const jalons = [
+  ['2025-12-31', 2.3],
+  ['2026-01-01', 1.9],
+  ['2026-12-31', 1.9],
+  ['2027-01-01', 1.7],
+  ['2030-06-15', 1.7]
+];
 for (const [date, coef] of jalons) {
   test(`compute à la date ${date} : coefficient ${coef}, EP et étiquettes cohérents avec la frise`, () => {
     const S = electrique();
@@ -66,10 +72,23 @@ test('logement au gaz : les jalons ne changent presque rien', () => {
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 async function ouvrir(date) {
-  const dom = new JSDOM(html, { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = date; } });
+  const dom = new JSDOM(html, {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = date;
+    }
+  });
   await attendre(500);
   const d = dom.window.document;
-  const saisir = async (id, v) => { const el = d.getElementById(id); el.value = v; el.dispatchEvent(new dom.window.Event('change', { bubbles: true })); await attendre(500); };
+  const saisir = async (id, v) => {
+    const el = d.getElementById(id);
+    el.value = v;
+    el.dispatchEvent(new dom.window.Event('change', { bubbles: true }));
+    await attendre(500);
+  };
   await saisir('f-ch-0-fam', 'joule');
   return d;
 }
@@ -77,7 +96,10 @@ const lettre = (d) => d.querySelector('.final .big').textContent.trim();
 const texte = (d) => d.querySelector('.final').textContent.replace(/\s+/g, ' ');
 const ligneVigueur = (d) => [...d.querySelectorAll('#reg tbody tr')].find((tr) => /en vigueur/.test(tr.textContent));
 
-for (const [date, coef] of [['2026-12-31', '1,9'], ['2027-01-01', '1,7']]) {
+for (const [date, coef] of [
+  ['2026-12-31', '1,9'],
+  ['2027-01-01', '1,7']
+]) {
   test(`interface au ${date} : étiquette principale au coefficient ${coef}, identique à la ligne « en vigueur » du panneau`, async () => {
     const d = await ouvrir(date);
     assert.match(texte(d), new RegExp(`coef[.] électricité ${coef}`));

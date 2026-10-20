@@ -77,19 +77,43 @@ test('summarize : agrégation des usages depuis une sortie moteur', () => {
       caracteristique_generale: { surface_habitable_logement: 50 },
       sortie: {
         ep_conso: {
-          ep_conso_5_usages_m2: 120, classe_bilan_dpe: 'C', ep_conso_5_usages: 6000,
-          ep_conso_5_usages_2027_m2: 110, classe_bilan_dpe_2027: 'C', coeff_2_3_classe_bilan_dpe: 'D', coeff_2_3_ep_conso_5_usages_m2: 130,
-          ep_conso_ch: 4000, ep_conso_ecs: 1000, ep_conso_fr: 0, ep_conso_eclairage: 500, ep_conso_totale_auxiliaire: 500
+          ep_conso_5_usages_m2: 120,
+          classe_bilan_dpe: 'C',
+          ep_conso_5_usages: 6000,
+          ep_conso_5_usages_2027_m2: 110,
+          classe_bilan_dpe_2027: 'C',
+          coeff_2_3_classe_bilan_dpe: 'D',
+          coeff_2_3_ep_conso_5_usages_m2: 130,
+          ep_conso_ch: 4000,
+          ep_conso_ecs: 1000,
+          ep_conso_fr: 0,
+          ep_conso_eclairage: 500,
+          ep_conso_totale_auxiliaire: 500
         },
         ef_conso: {
-          conso_5_usages: 3000, conso_5_usages_m2: 60, conso_ch: 2000, conso_ecs: 500, conso_fr: 0, conso_eclairage: 250,
-          conso_auxiliaire_generation_ch: 100, conso_auxiliaire_distribution_ch: 20, conso_auxiliaire_ventilation: 30
+          conso_5_usages: 3000,
+          conso_5_usages_m2: 60,
+          conso_ch: 2000,
+          conso_ecs: 500,
+          conso_fr: 0,
+          conso_eclairage: 250,
+          conso_auxiliaire_generation_ch: 100,
+          conso_auxiliaire_distribution_ch: 20,
+          conso_auxiliaire_ventilation: 30
         },
         emission_ges: {
-          emission_ges_5_usages_m2: 8, classe_emission_ges: 'B', emission_ges_5_usages: 400,
-          emission_ges_ch: 300, emission_ges_ecs: 80, emission_ges_fr: 0, emission_ges_eclairage: 20
+          emission_ges_5_usages_m2: 8,
+          classe_emission_ges: 'B',
+          emission_ges_5_usages: 400,
+          emission_ges_ch: 300,
+          emission_ges_ecs: 80,
+          emission_ges_fr: 0,
+          emission_ges_eclairage: 20
         },
-        cout: { total: 1 }, deperdition: { x: 1 }, confort_ete: 'a', qualite_isolation: 'q'
+        cout: { total: 1 },
+        deperdition: { x: 1 },
+        confort_ete: 'a',
+        qualite_isolation: 'q'
       }
     }
   };

@@ -35,7 +35,10 @@ test('builder : la surface du reste du logement ne devient jamais négative', ()
   const dpe = buildDpe(st);
   const inst = Object.values(dpe.logement.installation_chauffage_collection)[0];
   const surfaces = (Array.isArray(inst) ? inst : [inst]).map((i) => i.donnee_entree.surface_chauffee);
-  assert.ok(surfaces.every((v) => v >= 0), surfaces.join());
+  assert.ok(
+    surfaces.every((v) => v >= 0),
+    surfaces.join()
+  );
 });
 test('calcul : une configuration valide ne double pas les surfaces (EP proche de la maison à une installation)', () => {
   const une = compute(toEngine(SAMPLE())).result.energie.kwhEpM2;
@@ -48,7 +51,15 @@ test('calcul : une configuration valide ne double pas les surfaces (EP proche de
 import { readFileSync } from 'node:fs';
 import { JSDOM, attendre } from './ui_helpers.mjs';
 test('interface : « Ajouter une installation » partage la surface (première = moitié, seconde = reste) et le calcul reste valide', async () => {
-  const dom = new JSDOM(readFileSync('dist/estimateur-dpe.html', 'utf8'), { runScripts: 'dangerously', pretendToBeVisual: true, url: 'http://localhost/', beforeParse: (w) => { w.structuredClone = structuredClone; w.__DPE_DATE__ = '2026-10-20'; } });
+  const dom = new JSDOM(readFileSync('dist/estimateur-dpe.html', 'utf8'), {
+    runScripts: 'dangerously',
+    pretendToBeVisual: true,
+    url: 'http://localhost/',
+    beforeParse: (w) => {
+      w.structuredClone = structuredClone;
+      w.__DPE_DATE__ = '2026-10-20';
+    }
+  });
   await attendre(500);
   const d = dom.window.document;
   d.querySelector('[data-act="mode-avance"]').click();

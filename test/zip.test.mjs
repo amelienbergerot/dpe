@@ -31,11 +31,13 @@ function lire(zip) {
 
 test('createZip : aller-retour de plusieurs fichiers (texte, binaire, UTF-8)', () => {
   const bin = Buffer.from(Array.from({ length: 5000 }, (_, i) => i % 251));
-  const f = lire(createZip([
-    { name: 'a/index.html', data: '<html>é à ü — ok</html>' },
-    { name: 'a/données.bin', data: bin },
-    { name: 'a/vide.txt', data: '' }
-  ]));
+  const f = lire(
+    createZip([
+      { name: 'a/index.html', data: '<html>é à ü — ok</html>' },
+      { name: 'a/données.bin', data: bin },
+      { name: 'a/vide.txt', data: '' }
+    ])
+  );
   assert.deepEqual(Object.keys(f), ['a/index.html', 'a/données.bin', 'a/vide.txt']);
   assert.equal(f['a/index.html'].toString('utf8'), '<html>é à ü — ok</html>');
   assert.deepEqual(f['a/données.bin'], bin);

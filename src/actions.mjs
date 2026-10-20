@@ -12,14 +12,49 @@ const ajouts = {
   mur: (S) => S.murs.push(mkMur('Mur ' + (S.murs.length + 1), 'sud', 10, (+S.hsp || 2.5) * (+S.niveaux || 1))),
   pb: (S) => S.pbs.push({ nom: 'Plancher bas ' + (S.pbs.length + 1), adj: 3, surface: 20, perimetre: 18, type: 10, iso: isoParDefaut() }),
   ph: (S) => S.phs.push({ nom: 'Toiture ' + (S.phs.length + 1), adj: 1, surface: 20, type: 12, iso: isoParDefaut() }),
-  baie: (S) => S.baies.push({ nom: 'Fenêtres ' + (S.baies.length + 1), mur: 0, largeur: 1.2, hauteur: 1.2, nombre: 1, vitrage: 2, menuiserie: 5, type: 4, fermeture: 4, pose: 2, gaz: 1, lame: 16, vir: false, joints: 'oui' }),
+  baie: (S) =>
+    S.baies.push({
+      nom: 'Fenêtres ' + (S.baies.length + 1),
+      mur: 0,
+      largeur: 1.2,
+      hauteur: 1.2,
+      nombre: 1,
+      vitrage: 2,
+      menuiserie: 5,
+      type: 4,
+      fermeture: 4,
+      pose: 2,
+      gaz: 1,
+      lame: 16,
+      vir: false,
+      joints: 'oui'
+    }),
   porte: (S) => S.portes.push({ nom: 'Porte ' + (S.portes.length + 1), mur: 0, surface: 2, nombre: 1, type: 1, pose: 2, joints: 'oui', u: '' }),
-  ecs: (S) => { if ((S.ecsExtra || []).length < MAX_ECS_EXTRA) (S.ecsExtra = S.ecsExtra || []).push(mkEcsExtra()); },
+  ecs: (S) => {
+    if ((S.ecsExtra || []).length < MAX_ECS_EXTRA) (S.ecsExtra = S.ecsExtra || []).push(mkEcsExtra());
+  },
   ch: (S) => {
     if (S.ch.length >= MAX_INSTALLATIONS_CHAUFFAGE) return;
     // la première installation, sans surface, chauffe encore toute la maison : on la ramène à la moitié pour que l'état reste valide
     if (S.ch.length === 1 && S.ch[0].surface === '' && +S.sh > 0) S.ch[0].surface = Math.round(+S.sh / 2);
-    S.ch.push({ fam: 'joule', modele: 0, surface: '', emIdx: 0, haute: false, reg: true, interm: 1, per: 3, puissance: '', scop: '', ventouse: false, hors: false, appoint: { on: false, gen: 34 }, sdb: { on: false, modele: 1, surface: 5 }, releve: { on: false, fam: 'gaz', modele: 93 }, ecsMixte: false });
+    S.ch.push({
+      fam: 'joule',
+      modele: 0,
+      surface: '',
+      emIdx: 0,
+      haute: false,
+      reg: true,
+      interm: 1,
+      per: 3,
+      puissance: '',
+      scop: '',
+      ventouse: false,
+      hors: false,
+      appoint: { on: false, gen: 34 },
+      sdb: { on: false, modele: 1, surface: 5 },
+      releve: { on: false, fam: 'gaz', modele: 93 },
+      ecsMixte: false
+    });
   }
 };
 
@@ -36,10 +71,18 @@ const suppressions = {
     S.phs.splice(i, 1);
     for (const m of S.murs) m.ph = apresSuppression(m.ph ?? 0, i);
   },
-  baie: (S, i) => { S.baies.splice(i, 1); },
-  porte: (S, i) => { S.portes.splice(i, 1); },
-  ecs: (S, i) => { S.ecsExtra.splice(i, 1); },
-  ch: (S, i) => { S.ch.splice(i, 1); }
+  baie: (S, i) => {
+    S.baies.splice(i, 1);
+  },
+  porte: (S, i) => {
+    S.portes.splice(i, 1);
+  },
+  ecs: (S, i) => {
+    S.ecsExtra.splice(i, 1);
+  },
+  ch: (S, i) => {
+    S.ch.splice(i, 1);
+  }
 };
 
 // préfixe des chemins d'incertitude à élaguer quand la liste change
@@ -70,7 +113,8 @@ export function appliquerAction(S, action, i) {
 export function appliquerChangement(S, chemin) {
   let m = /^ch\.(\d+)\.fam$/.exec(chemin);
   if (m) {
-    const c = S.ch[+m[1]], f = famCh(c.fam);
+    const c = S.ch[+m[1]],
+      f = famCh(c.fam);
     c.modele = f.em === 'joule' ? 0 : milieu(f);
     c.emIdx = 0;
     c.interm = f.em === 'eau' ? 3 : 1;
@@ -79,14 +123,16 @@ export function appliquerChangement(S, chemin) {
   }
   m = /^ecsExtra\.(\d+)\.fam$/.exec(chemin);
   if (m) {
-    const x = S.ecsExtra[+m[1]], f = famEcs(x.fam);
+    const x = S.ecsExtra[+m[1]],
+      f = famEcs(x.fam);
     x.modele = f.ids[0];
     x.volume = f.vol;
     return false;
   }
   m = /^ch\.(\d+)\.releve\.fam$/.exec(chemin);
   if (m) {
-    const r = S.ch[+m[1]].releve, f = famCh(r.fam);
+    const r = S.ch[+m[1]].releve,
+      f = famCh(r.fam);
     r.modele = milieu(f);
     return false;
   }
