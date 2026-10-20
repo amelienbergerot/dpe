@@ -6,7 +6,6 @@ Prochain identifiant libre : **T-0057**
 |----|--------|------|-------|
 | [T-0047](T-0047-docs-a-jour.md) | TODO | P2 | Documentation : chiffres périmés, BACKLOG et architecture |
 | [T-0050](T-0050-formatage-lint.md) | TODO | P3 | Prettier et ESLint (commit isolé) |
-| [T-0052](T-0052-polices-csp.md) | TODO | P3 | Polices auto-hébergées et politique de sécurité de contenu |
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
 | [T-0031](T-0031-arrete-11-juin-2026.md) | IDEA | P3 | Suivre l'arrêté du 11 juin 2026 (A0, renouvelables) |
 | [T-0022](T-0022-suivi-assouplissement-location.md) | IDEA | P3 | Suivre le projet d'assouplissement des interdictions de location |
@@ -15,6 +14,7 @@ Prochain identifiant libre : **T-0057**
 (rien)
 
 ## Terminé
+- T-0052 — Polices intégrées (plus aucune requête externe) et politique de sécurité de contenu avec empreintes des scripts ; en-têtes recommandés dans le LISEZMOI — 2026-10-20
 - T-0051 — scratch_debug nettoyé : 5 scripts cassés supprimés, index README, test des imports — 2026-10-20
 - T-0056 — Correspondances d'identifiants du moteur documentées dans form.mjs (décalages chauffage -> ECS, plages, énergies) — 2026-10-20
 - T-0055 — Test de contrat avec le moteur : version épinglée, modules importables, champs de sortie lus par l'application — 2026-10-20

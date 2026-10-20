@@ -1,9 +1,11 @@
-// Assemble app/app.html + bundle du moteur -> dist/estimateur-dpe.html (fichier unique)
+// Assemble app/app.html + bundle du moteur + polices -> dist/estimateur-dpe.html (fichier unique, aucune requête externe à l'ouverture)
 import { execSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 mkdirSync('dist', { recursive: true });
 execSync(`npx esbuild src/engine-entry.mjs --bundle --platform=browser --format=iife --global-name=Open3CL --minify --define:import.meta.url='"file:///open3cl/engine.js"' --outfile=dist/engine.bundle.js`, { stdio: 'inherit' });
 const bundle = readFileSync('dist/engine.bundle.js', 'utf8').replace(/<\/script/gi, '<\\/script');
+
 // chiffres de validation du pied de page : lus dans les fichiers de validation versionnés (jamais écrits à la main)
 const lire = (f) => JSON.parse(readFileSync(f, 'utf8'));
 const xml = lire('validation/baseline.json'), ademe = lire('validation/ademe_hors_echantillon.json');
@@ -17,8 +19,25 @@ const jetons = {
   ADEME_N: ademe.resume.convertibles, ADEME_CL: pct(ademe.resume.memeClasse, ademe.resume.convertibles), ADEME_UNE: pct(ademe.resume.uneClasse, ademe.resume.convertibles),
   ADEME_EP20: pct(ademe.resume.ep20, ademe.resume.convertibles), ADEME_BIAIS: fr(ademe.resume.biaisMedianPct.toFixed(1)).replace('-', '−'), MOTEUR: ademe.moteur
 };
-let page = readFileSync('app/app.html', 'utf8').replace('/*__BUNDLE__*/', () => bundle);
+
+// polices : app/fonts/*.woff2 (tools/fetch_fonts.mjs, licence SIL OFL 1.1) intégrées en data: URI
+const polices = lire('app/fonts/polices.json');
+const cssPolices = polices.map((p) => {
+  const donnees = readFileSync(`app/fonts/${p.fichier}`).toString('base64');
+  return `@font-face{font-family:'${p.famille}';font-style:normal;font-weight:${p.poids};${p.stretch ? `font-stretch:${p.stretch};` : ''}font-display:swap;src:url(data:font/woff2;base64,${donnees}) format('woff2');unicode-range:${p.plage}}`;
+}).join('\n');
+
+let page = readFileSync('app/app.html', 'utf8')
+  .replace('/*__POLICES__*/', () => cssPolices)
+  .replace('/*__BUNDLE__*/', () => bundle);
 page = page.replace(/\{\{([A-Z0-9_]+)\}\}/g, (m, k) => { if (!(k in jetons)) throw new Error('jeton inconnu : ' + m); return String(jetons[k]); });
-const html = page;
-writeFileSync('dist/estimateur-dpe.html', html);
-console.log('dist/estimateur-dpe.html', (html.length / 1e6).toFixed(2), 'Mo');
+
+// politique de sécurité de contenu : aucun chargement externe, scripts limités aux deux scripts de la page (empreintes SHA-256 de leur texte, fins de ligne normalisées comme le fait l'analyseur HTML)
+const empreintes = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map((m) => `'sha256-${createHash('sha256').update(m[1].replace(/\r\n?/g, '\n'), 'utf8').digest('base64')}'`);
+if (!empreintes.length) throw new Error('aucun script en ligne trouvé pour la politique de sécurité');
+if (/<script\s[^>]*src=/i.test(page)) throw new Error('script externe interdit par la politique de sécurité');
+const csp = `default-src 'none'; script-src ${empreintes.join(' ')}; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
+page = page.replace('__CSP__', () => csp);
+
+writeFileSync('dist/estimateur-dpe.html', page);
+console.log('dist/estimateur-dpe.html', (page.length / 1e6).toFixed(2), 'Mo');
