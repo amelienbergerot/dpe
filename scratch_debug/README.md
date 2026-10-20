@@ -5,7 +5,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 - Lancer depuis la racine du dépôt : `node scratch_debug/<script>.mjs [arguments]` (les imports sont relatifs à ce dossier : `../src/…`).
 - Beaucoup lisent des fichiers non versionnés : fixtures Open3CL (`refs/open3cl-engine/test/fixtures`), échantillons ADEME (`refs/*.jsonl`, voir `validation/README.md`).
 - Un script qui ne sert plus se supprime : l'historique Git et le ticket qui le cite gardent la trace.
-- Les scripts cassés (imports introuvables) ont été retirés au ticket T-0051 ; `test/scratch_imports.test.mjs` vérifie que les imports relatifs de ce dossier résolvent.
+- Cet index est généré : `node tools/indexer_scratch.mjs`. `test/scratch_imports.test.mjs` vérifie que les imports relatifs résolvent et que chaque script est indexé.
 
 | Script | Rôle (première ligne de commentaire) | Tickets |
 |---|---|---|
@@ -28,6 +28,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `dump_textes.mjs` | Texte visible de l'interface (mode simple puis avancé, avec fourchette et sections ouvertes) pour relecture des déclarations. | — |
 | `enums_ids.mjs` | (sans commentaire) | T-0056 |
 | `err_summary.mjs` | (sans commentaire) | — |
+| `etat_utilisateur.mjs` | Calcule un export JSON de l'application (argument) et liste les ponts thermiques par mur : vérifie qu'un mur donnant sur un local non chauffé en a. | — |
 | `exports_inutilises.mjs` | Exports de src/ référencés nulle part ailleurs (hors engine-entry.mjs, qui ré-exporte tout pour le navigateur) et jamais utilisés en interne. | T-0027 |
 | `fenetres_nord.mjs` | (sans commentaire) | — |
 | `fuzz_viz.mjs` | (sans commentaire) | — |
@@ -37,6 +38,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `plancher_incoh.mjs` | (sans commentaire) | — |
 | `plancher_incoh2.mjs` | (sans commentaire) | — |
 | `ponts_diag.mjs` | Diagnostic T-0017 : ponts thermiques du DPE d'origine vs ceux générés par le builder, par type de liaison. | T-0017 |
+| `ponts_par_adjacence.mjs` | Les ponts thermiques sont-ils déclarés sur les murs qui donnent sur un local non chauffé (adjacence ≠ extérieur) dans les DPE réels ? | — |
 | `ponts_rules.mjs` | T-0017 : quelles liaisons plancher/mur le DPE réel déclare-t-il, selon le type de plancher et d'isolation du mur ? | T-0017 |
 | `ponts_rules2.mjs` | T-0017 : probabilité qu'une liaison plancher/mur soit déclarée, selon la lourdeur du plancher et l'adjacence. | T-0017 |
 | `ratio_baies.mjs` | (sans commentaire) | — |

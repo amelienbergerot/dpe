@@ -11,11 +11,11 @@ reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et 
 ## Résultat de référence (2026-10-20, moteur 1.9.0)
 | | EP ±5 % | ±10 % | ±20 % | même classe | à une classe près | biais médian |
 |--|--|--|--|--|--|--|
-| A (toutes les entrées du DPE) | 72/102 | 92/102 | 98/102 | 76/102 | 100/102 | +0,4 % |
+| A (toutes les entrées du DPE) | 73/102 | 90/102 | 99/102 | 74/102 | 100/102 | +1,3 % |
 | B (ponts du DPE) | 85/102 | 97/102 | 101/102 | 74/102 | 100/102 | +0,5 % |
-| **C (entrées du formulaire)** | 49/102 | **80/102** | 98/102 | 74/102 | 100/102 | −3,1 % |
+| **C (entrées du formulaire)** | 47/102 | **84/102** | 98/102 | 76/102 | 100/102 | −2,3 % |
 
-À retenir : la précision que l'interface peut atteindre est celle de C (80/102 à ±10 %), pas de A. Ablation (`scratch_debug/ablation_formulaire.mjs`) : l'écart A → C vient surtout de la surface opaque exacte des murs (92 → 82) puis de l'année de construction approchée par la période ; les masques, dormants et retours d'isolation pèsent peu.
+À retenir : la précision que l'interface peut atteindre est celle de C (84/102 à ±10 %), pas de A. Ablation (`scratch_debug/ablation_formulaire.mjs`) : l'écart A → C vient surtout de la surface opaque exacte des murs (mesuré à l'époque : 92 → 82) puis de l'année de construction approchée par la période ; les masques, dormants et retours d'isolation pèsent peu.
 
 ## Écarts résiduels
 Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait 34/50 à ±5 %, 46/50 à ±10 %, biais +1,8 %. Après T-0017 : 49/50 à ±10 %, le dernier écart (2187E0982013C, +25 %) venait de l'enduit isolant sur mur ancien (T-0020) : corrigé, plus aucune maison au-delà de 10 %. Le drapeau `paroi_ancienne` des XML est résolu par maison (appliqué ou non selon la déperdition des murs du DPE, voir `resoudreEnduit` dans `roundtrip.mjs`).
@@ -53,3 +53,6 @@ La climatisation (T-0024) ajoute 8 maisons : 6 à ±10 %, 2 à −16 % (2264E057
 
 ## Maisons reproductibles : 97 -> 102
 Les vérandas et loggias fermées (T-0025) ajoutent 5 maisons : 3 à ±10 % environ, 2 à −21 / −22 % (écarts de ponts thermiques et de saisie des baies). Restent exclus : générateurs génériques (20), ECS en configuration complexe (6), chauffage complexe restant (7).
+
+## Ponts thermiques des murs donnant sur un local non chauffé (T-0058)
+Les DPE réels déclarent des ponts thermiques sur les murs qui donnent sur un garage, un cellier, un local non résidentiel, un sous-sol ou un local non accessible (liaison plancher bas / mur et menuiseries, à pleine valeur : `scratch_debug/ponts_par_adjacence.mjs`) ; le builder les ignorait (seuls les murs extérieurs en avaient). Seuls les murs contre un logement chauffé voisin (adjacence 22) n'en ont pas. Effet sur la validation : variante C 80 → 84 maisons à ±10 % (biais −3,1 → −2,3 %), variante A 92 → 90 (biais +0,4 → +1,3 %) : amélioration de ce que l'interface peut atteindre, léger recul quand on suppose en plus toutes les entrées du DPE (une maison passe de +10 % à +18 %, `2362E0595026C`).

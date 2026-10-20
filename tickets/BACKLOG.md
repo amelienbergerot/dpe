@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0058**
+Prochain identifiant libre : **T-0059**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
@@ -11,6 +11,7 @@ Prochain identifiant libre : **T-0058**
 (rien)
 
 ## Terminé
+- T-0058 — Ponts thermiques sur les murs donnant sur un local non chauffé (garage, cellier, sous-sol, local non accessible…) comme dans les DPE réels — 2026-10-20
 - T-0057 — CSP : unsafe-eval autorisé quand le moteur utilise eval (calcul impossible pour certains logements, régression de T-0052) ; tests Chrome réels — 2026-10-20
 - T-0001 — Interface mobile (feuille de résultats, cibles tactiles, pincement 3D) et thème sombre contrôlés en émulation Chrome ; bureau identique au pixel — 2026-10-20
 - T-0050 — ESLint et Prettier (npm run check) ; code reformaté dans un commit sans changement fonctionnel — 2026-10-20

@@ -221,7 +221,9 @@ export function buildDpe(st) {
       donnee_intermediaire: {}
     });
   };
-  const murExt = (m) => (m.adjacence ?? '1') === '1';
+  // Ponts thermiques : tout mur sauf celui qui donne sur un logement chauffé voisin (adjacence 22 : aucune déperdition). Les DPE réels en déclarent aussi sur les murs donnant sur
+  // un local non chauffé (garage, cellier, bâtiment non résidentiel, sous-sol…) : liaison plancher bas / mur et menuiseries, à pleine valeur (voir scratch_debug/ponts_par_adjacence.mjs).
+  const murExt = (m) => String(m.adjacence ?? '1') !== '22';
   const niveaux = Number(st.niveaux ?? 1);
   for (const m of murs.filter(murExt)) {
     const L = Number(m.longueur);

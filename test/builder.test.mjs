@@ -297,14 +297,35 @@ test('ponts : longueur plancher = longueur du mur ; baie = périmètre × nombre
   const baie = p.find((x) => x.reference_2 === 'baie_vitree_0');
   assert.equal(baie.l, round(2 * (1.2 + 1.2) * 4));
 });
-test('ponts : un mur non extérieur n’en génère pas', () => {
+test('ponts : un mur donnant sur un logement chauffé voisin (adjacence 22) n’en génère pas', () => {
   const st = clone(maisonSynth);
-  st.murs[3].adjacence = '8';
+  st.murs[3].adjacence = '22';
   const p = ponts(buildDpe(st));
   assert.equal(
     p.some((x) => x.reference_1 === 'mur_3'),
     false
   );
+});
+test('ponts : un mur donnant sur un local non chauffé (garage, cellier, local non accessible…) en génère, comme dans les DPE réels', () => {
+  for (const adj of ['2', '4', '6', '7', '8', '9', '21']) {
+    const st = clone(maisonSynth);
+    st.murs[3].adjacence = adj;
+    const p = ponts(buildDpe(st)).filter((x) => x.reference_1 === 'mur_3');
+    assert.ok(
+      p.some((x) => x.enum_type_liaison_id === '1' || x.enum_type_liaison_id === 1),
+      `liaison plancher bas / mur absente pour l’adjacence ${adj}`
+    );
+  }
+});
+test('ponts : mêmes liaisons sur un mur donnant sur un local non chauffé que sur un mur extérieur de même géométrie', () => {
+  const ext = clone(maisonSynth);
+  const lnc = clone(maisonSynth);
+  lnc.murs[3].adjacence = '8';
+  const types = (st) =>
+    ponts(buildDpe(st))
+      .filter((x) => x.reference_1 === 'mur_3')
+      .map((x) => x.enum_type_liaison_id);
+  assert.deepEqual(types(lnc), types(ext));
 });
 test('ponts : sansPtBas / sansPtHaut', () => {
   const st = clone(maisonSynth);
