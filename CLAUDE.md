@@ -3,12 +3,15 @@
 Application web (fichier HTML unique) qui estime le DPE d'une maison individuelle avec le moteur Open3CL
 (`@open3cl/engine`, méthode 3CL-DPE 2021, coefficient élec 1,9 depuis le 01/01/2026, 1,7 au 01/01/2027). Estimation indicative, sans valeur légale.
 Présentation et usage : `README.md`. Règles de travail (tickets, commits, tests) : `cadre.txt` et `tickets/README.md`.
+**Aucun chiffre (nombre de tests, précision, versions) n'est recopié dans ce fichier** : ils se lisent dans la sortie de `npm test`, `npm run validate`,
+`package.json` et `validation/README.md` (un test de `test/docs.test.mjs` veille à ce qu'ils ne reviennent pas).
 
-## Démarrage (Node ≥ 22.2)
-    npm install
-    npm run build                 # -> dist/estimateur-dpe.html (bundle esbuild + app/app.html), dist/ n'est pas versionné
-    npm test                      # 427 tests (unitaires + UI jsdom, node:test) ; reconstruit dist/ avant ; npm run test:coverage pour la couverture
+## Démarrage (Node : voir `engines` de `package.json`)
+    npm install                   # (npm ci en procédure de livraison : le lockfile fige esbuild et jsdom)
+    npm run build                 # -> dist/estimateur-dpe.html (bundle esbuild + app/app.html + polices), dist/ n'est pas versionné
+    npm test                      # unitaires + interface jsdom (node:test) ; reconstruit dist/ avant ; npm run test:coverage pour la couverture
     npm run validate              # DPE réels : XML Open3CL (fixtures dans refs/) + mode simple sur l'open data ADEME ; npm run validate:update pour changer les baselines
+    npm run validate:hors-echantillon   # rejoue par numéros 1000 maisons ADEME hors calibration (réseau)
     npm run deploy                # tests + build + archive releases/estimateur-dpe-<version>-<date>.zip
     git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine   # fixtures de validation (non versionnées)
 
@@ -16,34 +19,42 @@ Présentation et usage : `README.md`. Règles de travail (tickets, commits, test
 - `src/zones.mjs` : code postal / département -> zone climatique H1a..H3 ; `altitudesPossibles(zone)` (pas de « > 800 m » en H1a, H2a, H2b).
 - `src/builder.mjs` : état « moteur » (vocabulaire simple) -> objet DPE ADEME attendu par le moteur (parois, baies, ponts thermiques générés depuis la géométrie,
   ventilation, chauffage multi-installations et générateurs secondaires, ECS multiples, photovoltaïque, climatisation, U saisis).
-- `src/form.mjs` : logique du formulaire sans DOM : catalogues `FAM` / `ECS_FAM` / `JOULE` / `EAU_EM`, état par défaut `SAMPLE()` (maison détaillée, mode avancé) et `defaultState()` (exemple en mode simple), `toEngine(S)`, `validate(S)`.
+- `src/form.mjs` : logique du formulaire sans DOM : catalogues `FAM` / `ECS_FAM` / `JOULE` / `EAU_EM` (légende des ids en tête de fichier), état par défaut `SAMPLE()` (maison détaillée, mode avancé) et `defaultState()` (exemple en mode simple), `toEngine(S)`, `validate(S)` (dont les `BORNES` de plausibilité).
 - `src/simple.mjs` : mode simple : réponses simples (`S.simple`) -> murs, planchers, toiture, fenêtres par façade, ventilation, mitoyenneté (`applySimple`).
-- `src/compute.mjs` : `compute(state)` (mode `set_bug_for_bug_compat`, inertie, `calcul_3cl`, erreurs explicites) et `summarize()`.
+- `src/actions.mjs` : actions de l'interface sur l'état (ajout / suppression d'éléments avec décalage des rattachements, effets d'un changement de liste) : fonctions pures testées.
+- `src/compute.mjs` : `compute(state, {date})` (mode `set_bug_for_bug_compat`, inertie, `calcul_3cl`, erreurs explicites) et `summarize(dpe, date)` : avec une date, l'EP et l'étiquette principaux suivent le coefficient de l'électricité en vigueur ; sans date, coefficient du moteur (1,9), indépendant de l'horloge.
+- `src/horloge.mjs` : **seul** point de lecture de la date du jour (locale, pas UTC), remplaçable par `globalThis.__DPE_DATE__` (tests, simulations). Ne jamais appeler `new Date()` ailleurs.
+- `src/deperditions.mjs` : déperditions (W/K) par élément = b × U × surface, k × longueur pour les ponts ; leur somme égale celle du moteur (test). `src/maison3d.mjs` : maquette 3D (faces, éclaté, projection, arêtes des ponts) sans DOM.
 - `src/uncertainty.mjs` : champs incertains (`S.incertitudes`, bouton ≈) -> fourchette d'EP / GES, probabilités d'étiquette, champs influents.
-- `src/reglementation.mjs` : jalons datés du coefficient électricité (2,3 / 1,9 / 1,7) et interdictions de location (G 2025, F 2028, E 2034), avec sources.
-- `src/persist.mjs` : localStorage, export / import JSON défensif et versionné.
+- `src/reglementation.mjs` : jalons datés du coefficient électricité (2,3 / 1,9 / 1,7), interdictions de location (G 2025, F 2028, E 2034), `pire(a, b)` ; sources citées en tête.
+- `src/persist.mjs` : localStorage (`lireStockage` distingue absent / ok / illisible / indisponible ; une sauvegarde illisible est copiée sous une clé de secours), export / import JSON défensif et versionné.
 - `src/engine-entry.mjs` : point d'entrée du bundle navigateur (global `Open3CL`) : tout ce que l'UI utilise doit y être ré-exporté.
-- `app/app.html` : interface (rendu, événements, panneaux de résultats). Marqueur `/*__BUNDLE__*/` remplacé au build.
-- `roundtrip.mjs` + `roundtrip_lib.mjs` : rejouent de vrais DPE (XML) en les convertissant en état builder (`dpeToState`) ; `validation/` compare à des baselines.
-- `validation/` : `run.mjs`, `compare.mjs` (seuils), `ademe.mjs` / `ademe_lib.mjs` / `ademe_run.mjs` (mode simple vs open data ADEME), `couverture.mjs` (fourchettes), README = résultats et analyse.
-- `tools/` : `zip.mjs` (écriture ZIP sans dépendance), `engine_checks/` (contrôles du moteur seul, hors formulaire).
-- `dpe_reels/` : corpus (README = sources, licences, limites). `node fetch_ademe_opendata.mjs [n] [depuis]` récupère des maisons de l'open data ADEME (ordre de l'API stable).
-- `scratch_debug/` : scripts de diagnostic jetables (analyses citées dans les tickets).
+- `app/app.html` : interface (rendu, événements, panneaux de résultats). Marqueurs remplacés au build : `/*__BUNDLE__*/` (moteur), `/*__POLICES__*/` (`app/fonts/`), `{{JETONS}}` (chiffres du pied de page lus dans `validation/`), `__CSP__` (politique de sécurité avec empreintes des scripts).
+- `roundtrip.mjs` + `roundtrip_lib.mjs` : rejouent de vrais DPE (XML) en les convertissant en état builder (`dpeToState`) ; variantes A (toutes les entrées du DPE), B (ponts du DPE), **C (entrées que le formulaire peut produire : `projeterSurFormulaire`)** ; `validation/` compare à des baselines.
+- `validation/` : `run.mjs`, `compare.mjs` (seuils), `ademe.mjs` / `ademe_lib.mjs` / `ademe_run.mjs` (mode simple vs open data ADEME), `hors_echantillon.mjs` (rejeu par identifiants), `couverture.mjs` (fourchettes), README = résultats et analyse.
+- `tools/` : `zip.mjs` (écriture ZIP sans dépendance), `engine_checks/` (contrôles du moteur seul), `minimiser_ademe.mjs` et `fetch_ademe_ids.mjs` (données ADEME), `fetch_fonts.mjs` (polices).
+- `dpe_reels/` : corpus (README = sources, licences, limites, minimisation). `node fetch_ademe_opendata.mjs [n] [depuis]` récupère des maisons de l'open data ADEME.
+- `scratch_debug/` : scripts de diagnostic jetables (README = index ; analyses citées dans les tickets).
+- `audit/` : rapport d'audit technique du 2026-10-20 ; chaque recommandation a un ticket (T-0036 à T-0056).
 - `tickets/` : `BACKLOG.md` (index), un fichier par ticket (décisions, mesures, tests).
 
-## Résultats de validation (102 maisons reproductibles sur 130, XML Open3CL ; moteur 1.9.0)
-EP à ±10 % : 92/102 ; même étiquette énergie 76/102, à une étiquette près 100/102 ; biais médian ≈ +0,4 %.
-Mode simple sur l'open data ADEME (646 maisons hors échantillon) : même étiquette 49 %, à une étiquette près 88 %, EP à ±20 % 58 %. Ces chiffres alimentent le pied de page de l'appli au build (`validation/baseline.json`, `validation/ademe_hors_echantillon.json`). Détails : `validation/README.md`.
-Exclus de la validation XML : générateurs génériques (20), ECS en configuration complexe (6), chauffage complexe restant (7). Solaire thermique non géré (2 % des maisons).
+## Résultats de validation
+Voir `validation/README.md` (tableau des variantes A / B / C sur les DPE XML d'Open3CL, mode simple sur l'open data ADEME). La précision que l'interface peut réellement atteindre est celle de la **variante C**. Les chiffres du pied de page de l'appli sont lus au build dans `validation/baseline.json` et `validation/ademe_hors_echantillon.json`.
+Exclus de la validation XML : générateurs génériques, ECS et chauffage en configuration complexe. Solaire thermique non géré.
 
 ## Pièges connus
 - Moteur : `presence_joint` non défini = « sans joints » ; `tv_rendement_distribution_ch_id` requis pour émetteurs « sans réseau » ; `pn` par défaut = 1,2·GV·(19−tbase)/0,95³ ; la méthode de saisie 2 (puissance) ne change rien si `pn` est déjà fourni.
+- Le moteur change presque chaque jour : version **exacte** épinglée ; `test/contrat_moteur.test.mjs` échoue en nommant le champ manquant si une mise à jour déplace une sortie lue par l'application.
+- Inertie : plancher bas « non isolé » ou ITE = lourd, « inconnu » = jamais lourd (donc « non isolé » peut battre « je ne sais pas ») ; plancher « ITE » = isolant en sous-face (libellés de l'interface alignés).
 - Drapeau XML `paroi_ancienne` (enduit isolant) : pas toujours appliqué par le logiciel d'origine ; le roundtrip choisit la variante la plus proche du DPE (`resoudreEnduit`). Valeur par défaut du formulaire : pas d'enduit.
 - Altitude « > 800 m » impossible en H1a, H2a, H2b ; ids d'énergie / de générateurs : toujours vérifier dans `enums.js` (`test/catalogues.test.mjs`).
-- Windows : les fichiers sont en CRLF dans l'arbre de travail (avertissements git « LF will be replaced » sans conséquence).
-- Les tests d'interface lisent `dist/estimateur-dpe.html` : `npm test` le reconstruit (`pretest`) ; pour lancer un seul fichier, faire `npm run build` avant.
+- Windows : les fichiers sont en CRLF dans l'arbre de travail (avertissements git « LF will be replaced » sans conséquence). Les scripts écrits par heredoc shell perdent les antislashs : utiliser l'outil d'écriture de fichiers.
+- Les tests d'interface lisent `dist/estimateur-dpe.html` : `npm test` le reconstruit (`pretest`) ; pour lancer un seul fichier, faire `npm run build` avant. Ils attendent le repos de la page (`<html data-occupe>`, `test/ui_helpers.mjs`), jamais un délai fixe ; leur date est fixée par `window.__DPE_DATE__`.
+- La CSP de la page autorise uniquement les scripts dont l'empreinte est calculée au build : pas de gestionnaire d'événement en ligne (`onclick=`…), pas de ressource externe.
+- Ajouter un champ à l'interface : il doit exister dans `toEngine` ET être pris en compte par la validation (variante C : retirer de `HORS_FORMULAIRE` si le formulaire sait désormais le produire).
 
 ## Pistes (voir `tickets/BACKLOG.md`)
 - Générateurs « génériques » et PAC hybrides non proposés dans l'interface (décision T-0016). Les ponts thermiques du mode simple ont été analysés (T-0023) : rien à corriger par défaut.
 - Interface mobile (barre de résultat fixe en bas sous 960 px) et thème sombre (T-0001) : jamais testés sur de vrais écrans.
-- Suivi du projet d'assouplissement des interdictions de location (T-0022) ; vérifier le texte de l'arrêté du 19 août 2026 (coefficient 1,7) sur Légifrance.
+- Suivi du projet d'assouplissement des interdictions de location (T-0022) et de l'arrêté du 11 juin 2026 (T-0031).
+- Historique Git : le premier commit contient des coordonnées GPS du corpus ADEME (retirées depuis, T-0045) ; la réécriture de l'historique est une décision du porteur du projet.

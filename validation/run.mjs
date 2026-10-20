@@ -1,5 +1,5 @@
 // npm run validate         : rejoue les DPE réels et compare aux baselines
-//   1. XML Open3CL (fixtures) : reconstruction détaillée de 50 maisons -> validation/baseline.json
+//   1. XML Open3CL (fixtures) : reconstruction détaillée des maisons reproductibles (variantes A, B, C : voir validation/README.md) -> validation/baseline.json
 //   2. open data ADEME (200 maisons versionnées, dpe_reels/ademe_opendata) : mode simple -> validation/baseline_ademe.json
 // npm run validate:update  : met à jour les baselines avec le résultat courant (à commiter avec le ticket qui l'améliore)
 // Fixtures : variable OPEN3CL_FIXTURES, sinon refs/open3cl-engine/test/fixtures (git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine)

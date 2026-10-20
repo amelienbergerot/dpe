@@ -6,38 +6,40 @@ Application web **autonome** (un seul fichier HTML, aucun serveur) qui estime le
 > **Estimation indicative, sans valeur légale.** Seul un DPE établi par un diagnostiqueur certifié, sur visite, est opposable.
 
 ## Ce que fait l'outil
-- **Mode simple** (13 questions) : la maison est reconstituée avec des hypothèses courantes. Précision attendue : étiquette exacte une fois sur deux, à une étiquette près 9 fois sur 10 (EP à ±20 % environ), mesurée sur 646 DPE réels de l'ADEME hors échantillon.
-- **Mode avancé** : murs, planchers, toitures, fenêtres, portes, ponts thermiques, chauffage (plusieurs installations, appoint bois, salle de bain électrique, relève de PAC), eau chaude (plusieurs productions), photovoltaïque, climatisation, véranda, U saisis. Précision : EP à ±10 % pour 93 des 102 DPE détaillés rejoués.
+- **Mode simple** (13 questions) : la maison est reconstituée avec des hypothèses courantes. Précision : étiquette exacte une fois sur deux, à une étiquette près 9 fois sur 10 (EP à ±20 % environ), mesurée sur des DPE réels de l'ADEME hors échantillon (chiffres et protocole : `validation/README.md` ; ils sont aussi affichés au pied de l'application).
+- **Mode avancé** : murs, planchers, toitures, fenêtres, portes, ponts thermiques, chauffage (plusieurs installations, appoint bois, salle de bain électrique, relève de PAC), eau chaude (plusieurs productions), photovoltaïque, climatisation, véranda, U saisis. Précision mesurée sur les DPE détaillés d'Open3CL rejoués avec les seules entrées que le formulaire accepte (variante C de `validation/README.md`, affichée au pied de l'application).
 - **Champs incertains (≈)** : cocher plusieurs valeurs possibles ou un intervalle donne une fourchette de résultats, la probabilité de chaque étiquette et les champs qui pèsent le plus.
 - **Évolutions réglementaires** : le même logement avec les coefficients de conversion de l'électricité 2,3 (avant 2026), 1,9 (2026) et 1,7 (2027), et son sort face aux interdictions de location (G 2025, F 2028, E 2034).
 - **Sauvegarde** : enregistrement automatique dans le navigateur, export / import JSON, réinitialisation.
 
 ## Démarrage
-Prérequis : Node.js ≥ 22.2.
+Prérequis : Node.js, version minimale indiquée par `engines` dans `package.json` (le moteur Open3CL demande une version plus récente que celle testée : avertissement `EBADENGINE` sans conséquence ici).
 
     npm install
     npm run build        # -> dist/estimateur-dpe.html (à ouvrir dans un navigateur)
-    npm test             # 427 tests (node:test + jsdom)
+    npm test             # tests unitaires et d'interface (node:test + jsdom)
     npm run validate     # validation sur DPE réels (voir validation/README.md)
+    npm run validate:hors-echantillon   # rejeu de 1000 maisons ADEME hors calibration, par numéros (réseau)
     npm run deploy       # tests + build + archive releases/estimateur-dpe-<version>-<date>.zip
 
 Pour valider sur les DPE réels il faut les fixtures d'Open3CL (non versionnées) :
 `git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine`.
 
 ## Déploiement
-`npm run deploy` produit une archive contenant `estimateur-dpe/index.html`, `LISEZMOI.txt` et `SHA256SUMS.txt`.
-Copier le dossier `estimateur-dpe/` dans le répertoire web du site. La page charge ses polices depuis Google Fonts (seul appel réseau).
+`npm run deploy` produit une archive contenant `estimateur-dpe/index.html`, `LISEZMOI.txt` (dont les en-têtes HTTP recommandés), `LICENCES-POLICES.txt` et `SHA256SUMS.txt`.
+Copier le dossier `estimateur-dpe/` dans le répertoire web du site. La page ne fait aucune requête externe (polices intégrées) et déclare une politique de sécurité de contenu.
 
 ## Organisation du dépôt
 | Dossier / fichier | Rôle |
 |---|---|
-| `src/` | logique sans DOM : conversion formulaire → DPE (`builder`, `form`, `simple`), calcul (`compute`), incertitudes, réglementation, sauvegarde |
+| `src/` | logique sans DOM : conversion formulaire → DPE (`builder`, `form`, `simple`, `actions`), calcul (`compute`, `horloge`), déperditions et maquette 3D (`deperditions`, `maison3d`), incertitudes, réglementation, sauvegarde |
 | `app/app.html` | interface (assemblée avec le moteur par `build_app.mjs`) |
 | `test/` | tests unitaires, d'intégration et d'interface |
 | `validation/` | validation sur DPE réels (XML Open3CL, open data ADEME), baselines versionnées |
 | `dpe_reels/` | corpus de DPE réels (sources, licences et limites dans son README) |
 | `tickets/` | backlog et historique du travail (voir `cadre.txt`) |
-| `tools/` | outils de contrôle du moteur et d'archive de déploiement |
+| `tools/` | outils : contrôle du moteur, archive de déploiement, données ADEME, polices |
+| `audit/` | rapport d'audit technique (chaque recommandation a un ticket) |
 | `CLAUDE.md` | notes de continuité pour reprendre le projet |
 
 ## Sources et données

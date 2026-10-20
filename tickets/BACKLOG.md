@@ -4,7 +4,6 @@ Prochain identifiant libre : **T-0057**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
-| [T-0047](T-0047-docs-a-jour.md) | TODO | P2 | Documentation : chiffres périmés, BACKLOG et architecture |
 | [T-0050](T-0050-formatage-lint.md) | TODO | P3 | Prettier et ESLint (commit isolé) |
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
 | [T-0031](T-0031-arrete-11-juin-2026.md) | IDEA | P3 | Suivre l'arrêté du 11 juin 2026 (A0, renouvelables) |
@@ -14,6 +13,13 @@ Prochain identifiant libre : **T-0057**
 (rien)
 
 ## Terminé
+- T-0047 — Documentation resynchronisée : plus de chiffres recopiés (tests, précision, Node), BACKLOG complet, architecture à jour, test anti-dérive — 2026-10-20
+- T-0029 — Contrôle de l'interface : étiquettes issues du moteur, pied de page chiffré au build, libellés, sources — 2026-10-20
+- T-0030 — Moteur Open3CL 1.7.0 -> 1.9.0 (version épinglée) — 2026-10-20
+- T-0032 — Cases à cocher : régulation joule retirée (sans effet), avertissement véranda sans mur, aides — 2026-10-20
+- T-0033 — Visionneuse 3D éclatée des déperditions par élément, détail et tracé des ponts thermiques, vues, export PNG — 2026-10-20
+- T-0034 — Plancher non isolé vs inconnu : explication (inertie du moteur), aide dans l'interface — 2026-10-20
+- T-0035 — Plancher intermédiaire lourd et refends, libellés de position de l'isolant corrigés, aide combles aménagés — 2026-10-20
 - T-0052 — Polices intégrées (plus aucune requête externe) et politique de sécurité de contenu avec empreintes des scripts ; en-têtes recommandés dans le LISEZMOI — 2026-10-20
 - T-0051 — scratch_debug nettoyé : 5 scripts cassés supprimés, index README, test des imports — 2026-10-20
 - T-0056 — Correspondances d'identifiants du moteur documentées dans form.mjs (décalages chauffage -> ECS, plages, énergies) — 2026-10-20
@@ -64,4 +70,4 @@ Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; ré
 Ordre conseillé : le cœur du pitch est fait ; restent T-0018 (mode simple vs ADEME), T-0020 (DPE à +25 %), T-0001 (mobile / thème sombre) et les cas exclus T-0003..T-0006.
 
 ## Reprise
-État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 92/102, même classe 76/102 (moteur 1.9.0). Tests : `npm test` (469), `npm run validate`.
+État de référence : `npm test` et `npm run validate` (résultats de référence dans `validation/README.md`, jamais recopiés ici). Audit du 2026-10-20 : `audit/RAPPORT.md`, une recommandation = un ticket (T-0036 à T-0056).
