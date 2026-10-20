@@ -3,6 +3,7 @@
 // Sortie : dpe_reels/ademe_opendata/maisons_<depuis>_<n>.jsonl (une ligne = un DPE, champs tabulaires ADEME)
 import fs from 'node:fs';
 import path from 'node:path';
+import { minimiser } from './tools/minimiser_ademe.mjs';
 
 const n = Number(process.argv[2] ?? 200);
 const depuis = process.argv[3] ?? '2026-01-01';
@@ -20,10 +21,9 @@ while (url && rows.length < n) {
   rows.push(...page.results);
   url = page.next;
 }
-// Minimisation : on retire les champs qui identifient précisément le logement (adresse, coordonnées) ;
-// code postal et INSEE restent pour la zone climatique.
-const PRIVE = /adresse|nom_rue|numero_voie|coordonnee|nom_residence|identifiant_ban|^id_rnb|numero_(rpls|immatriculation)/;
-const propre = r => Object.fromEntries(Object.entries(r).filter(([k]) => !PRIVE.test(k)));
+// Minimisation (voir tools/minimiser_ademe.mjs) : champs techniques `_*` dont `_geopoint` (coordonnées GPS), adresse, commune en clair, identifiants de bâtiment ;
+// code postal, INSEE et numero_dpe restent (zone climatique, reproductibilité).
+const propre = minimiser;
 const kept = rows.slice(0, n);
 const out = path.join(outDir, `maisons_${depuis}_${kept.length}.jsonl`);
 fs.writeFileSync(out, kept.map(r => JSON.stringify(propre(r))).join('\n') + '\n');

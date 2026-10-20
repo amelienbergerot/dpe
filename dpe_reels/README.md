@@ -11,7 +11,8 @@ Dépôt des DPE réels servant à éprouver l'outil (ticket T-0013). Un sous-dos
 ## Limites des données ouvertes ADEME
 - Pas de XML dans le jeu ouvert : les parois, baies et ponts thermiques ne sont pas détaillés, seulement leurs déperditions agrégées et des qualités d'isolation. Les jeux ouverts servent donc surtout à contrôler les ordres de grandeur et la cohérence statistique ; la validation fine reste celle des XML.
 - Données brutes « telles que saisies » : non corrigées, non représentatives du parc (DPE faits à la vente, location, neuf).
-- Les champs identifiant le logement (adresse, coordonnées, id RNB, etc.) sont retirés par le script ; code postal et INSEE sont conservés pour la zone climatique.
+- Minimisation (`tools/minimiser_ademe.mjs`, appliquée par `fetch_ademe_opendata.mjs`) : sont retirés tous les champs techniques de l'API commençant par « _ » (dont `_geopoint`, **coordonnées GPS**), l'adresse, le nom de la commune, le score et le statut du géocodage, les identifiants de bâtiment (BAN, RNB…). Sont conservés : code postal, INSEE, département et région (zone climatique) et `numero_dpe` (identifiant public du registre, nécessaire pour rejouer l'échantillon). Un test (`test/minimisation_ademe.test.mjs`) relit les clés du corpus versionné. Un fichier déjà récupéré se nettoie avec `node tools/minimiser_ademe.mjs <fichier.jsonl>`.
+- Historique Git : la première version du corpus (commit initial) contenait `_geopoint` pour 186 lignes ; l'historique n'a **pas** été réécrit (décision laissée au porteur du projet, voir le ticket T-0045).
 
 ## Récupérer ou rafraîchir l'échantillon
     node fetch_ademe_opendata.mjs 200 2026-01-01     # n DPE aléatoires de maisons, 3CL 2021, depuis la date
