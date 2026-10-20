@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0033**
+Prochain identifiant libre : **T-0034**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
@@ -43,4 +43,4 @@ Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; ré
 Ordre conseillé : le cœur du pitch est fait ; restent T-0018 (mode simple vs ADEME), T-0020 (DPE à +25 %), T-0001 (mobile / thème sombre) et les cas exclus T-0003..T-0006.
 
 ## Reprise
-État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 92/102, même classe 76/102 (moteur 1.9.0). Tests : `npm test` (448), `npm run validate`.
+État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 92/102, même classe 76/102 (moteur 1.9.0). Tests : `npm test` (458), `npm run validate`.

@@ -43,6 +43,25 @@ header .row{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;justify-co
 .unc-hint{flex:1 1 100%;color:var(--muted);font-size:.76rem}
 .rng{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;margin-top:12px}
 .rng h3{margin:0;font-size:.95rem}
+#viz canvas{width:100%;height:440px;display:block;background:var(--sunken);border-radius:6px;touch-action:none;cursor:grab}
+#viz canvas.drag{cursor:grabbing}
+#viz .vz-ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:.84rem;color:var(--muted)}
+#viz .vz-ctl input[type=range]{width:150px}
+#viz .vz-info{min-height:2.6em;font-size:.86rem}
+#viz .vz-list{display:flex;flex-direction:column;gap:2px;margin:0;padding:0;list-style:none}
+#viz .vz-list li{display:grid;grid-template-columns:14px minmax(0,1fr) 78px 52px;gap:8px;align-items:center;padding:3px 6px;border-radius:5px;font-size:.84rem;cursor:pointer}
+#viz .vz-list li:hover,#viz .vz-list li.on{background:var(--accent-soft)}
+#viz .vz-list .sw{width:12px;height:12px;border-radius:3px;border:1px solid var(--line)}
+#viz .vz-list .n{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#viz .vz-list .v{text-align:right;font-family:var(--f-mono);font-size:.8rem}
+#viz details.vz-ponts{border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:.84rem}
+#viz details.vz-ponts summary{cursor:pointer;font-weight:600}
+#viz .vz-ponts table{width:100%;border-collapse:collapse;margin-top:6px}
+#viz .vz-ponts th{text-align:left;font-weight:500;color:var(--muted);font-size:.78rem}
+#viz .vz-ponts th:not(:first-child),#viz .vz-ponts td:not(:first-child){text-align:right;font-family:var(--f-mono);font-size:.8rem}
+#viz .vz-ponts td,#viz .vz-ponts th{padding:2px 4px;border-top:1px solid var(--line)}
+#viz .vz-leg{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted)}
+#viz .vz-leg i{display:block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(250,224,170),rgb(178,34,42))}
 .rng .big-range{font-family:var(--f-mono);font-size:1.05rem}
 .rng .probas{display:flex;flex-wrap:wrap;gap:6px}
 .rng .probas span{font-size:.82rem}
@@ -164,6 +183,7 @@ footer a{color:var(--accent)}
 
   <aside id="resultats" aria-live="polite">
     <div class="res" id="res"></div>
+    <div class="rng" id="viz" hidden></div>
     <div class="rng" id="reg" hidden></div>
     <div class="rng" id="rng" hidden></div>
     <p class="small-print">Chaque champ correspond à une donnée du formulaire officiel : le moteur retrouve lui-même les valeurs forfaitaires (U des parois, rendements, ponts thermiques) à partir de vos choix.</p>
@@ -621,6 +641,120 @@ function renderReg(r){
    +'<div><b>Location (loi Climat et Résilience, métropole, nouveaux baux)</b></div><ul>'+loc+'</ul>'
    +'<div class="small-print">Coefficient 1,9 : arrêté du 13 août 2025 ; 1,7 : arrêté du 19 août 2026 (JO du 26 août 2026), applicable au 1er janvier 2027. Un DPE déjà établi reste valable jusqu’à sa date de fin (10 ans) ; l’arrêté prévoit la délivrance, par l’ADEME, d’une attestation indiquant la nouvelle étiquette des DPE existants. L’arrêté du 11 juin 2026 (mention « A0 », affichage des énergies renouvelables, déperditions de renouvellement d’air détaillées, en vigueur le 1er janvier 2027) n’est pas pris en compte. Un projet d’assouplissement des interdictions de location annoncé en 2026 n’est pas voté et n’est pas pris en compte. Estimation indicative, sans valeur légale.</div>';
 }
+/* ---------- maison 3D : déperditions par élément ---------- */
+const VZ={yaw:0.65,pitch:0.5,zoom:1,eclate:0.6,mode:'tot',sel:null,surv:null,model:null,dep:null,traces:[],drag:null};
+const VZ_PALE=[250,224,170], VZ_FONCE=[178,34,42];
+const vzCouleur=t=>'rgb('+VZ_PALE.map((c,i)=>Math.round(c+(VZ_FONCE[i]-c)*Math.max(0,Math.min(1,t)))).join(',')+')';
+const vzEl=id=>VZ.dep.elements.find(e=>e.id===id);
+const vzValeur=e=>VZ.mode==='m2'?(e.surface>0?e.wk/e.surface:0):e.wk;
+const vzMax=()=>Math.max(1e-9,...VZ.dep.elements.filter(e=>VZ.model.faces.some(f=>f.id===e.id)).map(vzValeur));
+const projeter3=(p,v)=>Open3CL.projeter(p,v);
+const vzActif=()=>VZ.surv!==null?VZ.surv:VZ.sel;
+function vzDecrit(e){
+  if(!e)return 'Toiture (représentation seulement : la déperdition du toit est portée par le plancher haut).';
+  const base='<b>'+esc(e.nom)+'</b> : '+fmt(e.wk,1)+' W/K ('+fmt(100*e.part,1)+' % du total)';
+  if(e.type==='air')return base+'. Pas de surface : ces déperditions concernent tout le volume chauffé (ventilation et défauts d’étanchéité).';
+  if(e.type==='ponts'){const d=document.getElementById('vz-ponts');if(d)d.open=true;return base+'. '+e.detail.length+' liaisons (plancher / mur, refends, menuiseries…), détaillées ci-dessous ; les parois sont surlignées en traits épais.'}
+  return base+' = '+fmt(e.surface,1)+' m² × U '+fmt(e.u,2)+' W/m²·K'+(e.b<1?' × coefficient de réduction b '+fmt(e.b,2):'')+'.';
+}
+function vzListe(){
+  const l=[...VZ.dep.elements].sort((a,b)=>b.wk-a.wk), mx=vzMax();
+  document.getElementById('vz-list').innerHTML=l.map(e=>{
+    const dessine=VZ.model.faces.some(f=>f.id===e.id);
+    const col=dessine?vzCouleur(vzValeur(e)/mx):'var(--sunken)';
+    return '<li data-id="'+esc(e.id)+'"'+(VZ.sel===e.id?' class="on"':'')+'><span class="sw" style="background:'+col+'"></span><span class="n" title="'+esc(e.nom)+'">'+esc(e.nom)+'</span><span class="v">'+fmt(e.wk,1)+' W/K</span><span class="v">'+fmt(100*e.part,1)+' %</span></li>';
+  }).join('');
+}
+function vzPonts(){
+  const p=vzEl('ponts'), det=document.getElementById('vz-ponts'); if(!p||!det)return;
+  const l=[...p.detail].sort((a,b)=>b.wk-a.wk);
+  det.querySelector('summary').textContent='Détail des ponts thermiques ('+l.length+' liaisons, '+fmt(p.wk,1)+' W/K)';
+  document.getElementById('vz-ponts-tab').innerHTML=l.length?'<table><thead><tr><th>Liaison</th><th>Longueur</th><th>k (W/m·K)</th><th>W/K</th></tr></thead><tbody>'
+    +l.map(x=>'<tr><td>'+esc(x.nom)+'</td><td>'+fmt(x.longueur,1)+' m</td><td>'+fmt(x.k,2)+'</td><td>'+fmt(x.wk,1)+'</td></tr>').join('')+'</tbody></table><div class="small-print">Déperdition d’une liaison = k × longueur. Les valeurs de k sont les valeurs forfaitaires de la méthode selon le type de liaison et l’isolation des parois.</div>':'<div class="small-print">Aucun pont thermique.</div>';
+}
+function vzInfo(){
+  const a=vzActif();
+  document.getElementById('vz-info').innerHTML=a==null||a===''?'Survolez ou cliquez un élément pour voir sa déperdition. Glisser : tourner · molette : zoom.':vzDecrit(vzEl(a));
+}
+function vzDessine(){
+  const cv=document.getElementById('vz-cv'); if(!cv||!VZ.model)return;
+  const dpr=window.devicePixelRatio||1, w=cv.clientWidth, h=cv.clientHeight; if(!w||!h)return;
+  if(cv.width!==Math.round(w*dpr)||cv.height!==Math.round(h*dpr)){cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr)}
+  const g=cv.getContext('2d'); if(!g)return;
+  g.setTransform(dpr,0,0,dpr,0,0); g.clearRect(0,0,w,h);
+  const M=VZ.model, vue={yaw:VZ.yaw,pitch:VZ.pitch,centre:[M.X/2,M.Y/2,M.H/2]};
+  const R=Math.hypot(M.X,M.Y,M.H)/2+6*VZ.eclate, k=Math.min(w,h)/(1.55*R)*VZ.zoom, mx=vzMax();
+  const st=getComputedStyle(document.documentElement), ligne=st.getPropertyValue('--line').trim()||'#888', ink=st.getPropertyValue('--ink').trim()||'#000', acc=st.getPropertyValue('--accent').trim()||'#06c';
+  VZ.traces=M.faces.map(f=>{
+    const pts=f.pts.map(p=>{const q=projeter3(p.map((c,i)=>c+f.dir[i]*VZ.eclate),vue);return {x:w/2+q.x*k,y:h/2-q.y*k,d:q.profondeur}});
+    return {f,pts,d:pts.reduce((a,p)=>a+p.d,0)/pts.length};
+  }).sort((a,b)=>b.d-a.d);
+  const actif=vzActif(), pontsActifs=actif==='ponts';
+  for(const t of VZ.traces){
+    const f=t.f, e=f.id?vzEl(f.id):null, ouv=f.kind==='baie'||f.kind==='porte';
+    const fond=f.kind==='toit'?'rgba(140,150,160,.22)':(e&&e.wk>0?vzCouleur(vzValeur(e)/mx):'rgba(140,150,160,.35)');
+    const choisi=!!f.id&&actif===f.id, estompe=actif!==undefined&&actif!==null&&actif!==''&&!pontsActifs&&actif!=='air'&&!choisi;
+    const surlignePont=pontsActifs&&!ouv&&f.kind!=='toit';
+    g.globalAlpha=estompe?.25:(ouv?1:.9);
+    g.beginPath(); t.pts.forEach((p,i)=>i?g.lineTo(p.x,p.y):g.moveTo(p.x,p.y)); g.closePath();
+    g.fillStyle=fond; g.fill();
+    g.lineWidth=choisi||surlignePont?3:1; g.strokeStyle=choisi||surlignePont?acc:ligne; g.stroke();
+    if(f.kind==='baie'){g.globalAlpha=.5;g.beginPath();g.moveTo(t.pts[0].x,t.pts[0].y);g.lineTo(t.pts[2].x,t.pts[2].y);g.strokeStyle=ink;g.lineWidth=.6;g.stroke()}
+  }
+  g.globalAlpha=1;
+  // repère du nord
+  const n=projeter3([0,1,0],{...vue,centre:[0,0,0]}), ny=Math.max(.3,Math.sin(vue.pitch));
+  g.strokeStyle=ink; g.fillStyle=ink; g.font='12px sans-serif'; g.textAlign='center'; g.textBaseline='middle';
+  g.beginPath(); g.moveTo(34,h-34); g.lineTo(34+n.x*14,h-34-n.y*14*ny); g.stroke();
+  g.fillText('N',34+n.x*24,h-34-n.y*24*ny);
+}
+function vzTouche(ev){
+  const cv=document.getElementById('vz-cv'), r=cv.getBoundingClientRect(), x=ev.clientX-r.left, y=ev.clientY-r.top;
+  for(let i=VZ.traces.length-1;i>=0;i--){
+    const t=VZ.traces[i]; let dedans=false;
+    for(let a=0,b=t.pts.length-1;a<t.pts.length;b=a++){const p=t.pts[a],q=t.pts[b];if((p.y>y)!==(q.y>y)&&x<(q.x-p.x)*(y-p.y)/(q.y-p.y)+p.x)dedans=!dedans}
+    if(dedans)return t.f.id===null?'toit':t.f.id;
+  }
+  return undefined;
+}
+function vzInit(box){
+  box.innerHTML='<h3>Maison en 3D : déperditions par élément</h3>'
+   +'<div class="vz-ctl"><label>Éclaté <input type="range" id="vz-ecl" min="0" max="1" step="0.01" value="'+VZ.eclate+'"></label>'
+   +'<label>Couleur selon <select id="vz-mode"><option value="tot">la déperdition totale (W/K)</option><option value="m2">la déperdition par m² (W/K·m²)</option></select></label>'
+   +'<button type="button" class="btn small" id="vz-reset">Réinitialiser la vue</button><span class="vz-leg">faible <i></i> forte</span></div>'
+   +'<canvas id="vz-cv" role="img" aria-label="Maquette 3D de la maison avec ses déperditions par élément ; la liste ci-dessous donne les mêmes valeurs"></canvas>'
+   +'<div class="vz-info" id="vz-info"></div><ul class="vz-list" id="vz-list"></ul>'
+   +'<details class="vz-ponts" id="vz-ponts"><summary>Détail des ponts thermiques</summary><div id="vz-ponts-tab"></div></details>'
+   +'<div class="small-print">Maquette schématique : un volume rectangulaire d’après les longueurs et hauteurs saisies, ouvertures réparties sur leur mur. Les déperditions sont celles du calcul (b × U × surface ; k × longueur pour les ponts thermiques).</div>';
+  const cv=box.querySelector('#vz-cv'), liste=box.querySelector('#vz-list');
+  const rafraichit=()=>{vzInfo();vzDessine()};
+  box.querySelector('#vz-ecl').addEventListener('input',e=>{VZ.eclate=+e.target.value;vzDessine()});
+  box.querySelector('#vz-mode').addEventListener('change',e=>{VZ.mode=e.target.value;vzListe();vzDessine()});
+  box.querySelector('#vz-reset').addEventListener('click',()=>{Object.assign(VZ,{yaw:0.65,pitch:0.5,zoom:1,eclate:0.6});box.querySelector('#vz-ecl').value=0.6;vzDessine()});
+  cv.addEventListener('pointerdown',e=>{VZ.drag={x:e.clientX,y:e.clientY,bouge:false};cv.setPointerCapture?.(e.pointerId);cv.classList.add('drag')});
+  cv.addEventListener('pointermove',e=>{
+    if(VZ.drag){const dx=e.clientX-VZ.drag.x, dy=e.clientY-VZ.drag.y; if(Math.abs(dx)+Math.abs(dy)>2)VZ.drag.bouge=true; VZ.yaw+=dx*0.01; VZ.pitch=Math.max(-0.2,Math.min(1.45,VZ.pitch+dy*0.01)); VZ.drag.x=e.clientX; VZ.drag.y=e.clientY; vzDessine(); return}
+    const id=vzTouche(e), nv=id===undefined?null:id;
+    if(nv!==VZ.surv){VZ.surv=nv;rafraichit()}
+  });
+  const fin=e=>{const bouge=VZ.drag&&VZ.drag.bouge; VZ.drag=null; cv.classList.remove('drag');
+    if(e.type==='pointerup'&&!bouge){const id=vzTouche(e); VZ.sel=(id===undefined||id===VZ.sel)?null:id; vzListe(); rafraichit()}};
+  cv.addEventListener('pointerup',fin); cv.addEventListener('pointercancel',fin);
+  cv.addEventListener('pointerleave',()=>{if(!VZ.drag&&VZ.surv!==null){VZ.surv=null;rafraichit()}});
+  cv.addEventListener('wheel',e=>{e.preventDefault();VZ.zoom=Math.max(.4,Math.min(3,VZ.zoom*(e.deltaY<0?1.1:1/1.1)));vzDessine()},{passive:false});
+  liste.addEventListener('click',e=>{const li=e.target.closest('li');if(!li)return;VZ.sel=VZ.sel===li.dataset.id?null:li.dataset.id;vzListe();rafraichit()});
+  liste.addEventListener('mouseover',e=>{const li=e.target.closest('li');if(!li||VZ.surv===li.dataset.id)return;VZ.surv=li.dataset.id;rafraichit()});
+  liste.addEventListener('mouseleave',()=>{VZ.surv=null;rafraichit()});
+  window.addEventListener('resize',vzDessine);
+}
+function renderViz(st,dpe){
+  const box=document.getElementById('viz');
+  if(!st||!dpe){box.hidden=true;return}
+  VZ.dep=Open3CL.deperditionsParElement(dpe); VZ.model=Open3CL.construireMaison(st,VZ.dep);
+  if(VZ.sel&&!VZ.dep.elements.some(e=>e.id===VZ.sel))VZ.sel=null;
+  if(!box.dataset.init){vzInit(box);box.dataset.init='1'}
+  box.hidden=false; vzListe(); vzPonts(); vzInfo(); vzDessine();
+}
 function launchRange(){
   clearTimeout(rangeTimer);
   const id=++rangeRun;
@@ -733,9 +867,9 @@ function recalc(){
   updateInfos();
   if(!ls||!Open3CL.saveToStorage(ls,S))tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
   const bad=validate();
-  if(bad){renderError(bad);renderRange(null);renderReg(null);return}
-  try{const {result,messages}=Open3CL.compute(toEngine());renderResult(result,messages);showPv(result);renderReg(result);launchRange()}
-  catch(e){renderError(e.message||String(e));renderReg(null)}
+  if(bad){renderError(bad);renderRange(null);renderReg(null);renderViz(null);return}
+  try{const st=toEngine();const {result,messages,dpe}=Open3CL.compute(st);renderResult(result,messages);showPv(result);renderReg(result);renderViz(st,dpe);launchRange()}
+  catch(e){renderError(e.message||String(e));renderReg(null);renderViz(null)}
 }
 const schedule=()=>{clearTimeout(timer);timer=setTimeout(recalc,120)};
 

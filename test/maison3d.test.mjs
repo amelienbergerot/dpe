@@ -1,0 +1,57 @@
+// T-0033 : déperditions par élément et maquette 3D.
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { SAMPLE, defaultState, toEngine } from '../src/form.mjs';
+import { compute } from '../src/compute.mjs';
+import { deperditionsParElement } from '../src/deperditions.mjs';
+import { construireMaison, emprise } from '../src/maison3d.mjs';
+
+const cas = [['détaillé', SAMPLE()], ['simple', defaultState()]];
+for (const [nom, S] of cas) {
+  const st = toEngine(S);
+  const c = compute(st);
+  const dep = deperditionsParElement(c.dpe);
+  const d = c.result.deperditions;
+  const somme = (t) => dep.elements.filter((e) => e.type === t).reduce((a, e) => a + e.wk, 0);
+
+  test(`déperditions par élément (${nom}) : la somme par famille égale celle du moteur`, () => {
+    assert.ok(Math.abs(somme('mur') - d.deperdition_mur) < 1e-6);
+    assert.ok(Math.abs(somme('plancher_bas') - d.deperdition_plancher_bas) < 1e-6);
+    assert.ok(Math.abs(somme('plancher_haut') - d.deperdition_plancher_haut) < 1e-6);
+    assert.ok(Math.abs(somme('baie') - d.deperdition_baie_vitree) < 1e-6);
+    assert.ok(Math.abs(somme('porte') - d.deperdition_porte) < 1e-6);
+    assert.ok(Math.abs(somme('ponts') - d.deperdition_pont_thermique) < 1e-6);
+    assert.ok(Math.abs(somme('air') - d.deperdition_renouvellement_air) < 1e-6);
+    assert.ok(Math.abs(dep.elements.reduce((a, e) => a + e.part, 0) - 1) < 1e-9);
+  });
+
+  test(`maquette 3D (${nom}) : chaque face est reliée à un élément du calcul, géométrie cohérente`, () => {
+    const m = construireMaison(st, dep);
+    const ids = new Set(dep.elements.map((e) => e.id));
+    for (const f of m.faces) {
+      assert.ok(f.id === null || ids.has(f.id), `référence inconnue ${f.id}`);
+      assert.ok(f.pts.length >= 3 && f.pts.every((p) => p.length === 3 && p.every(Number.isFinite)));
+    }
+    for (const e of dep.elements.filter((x) => ['mur', 'baie', 'porte', 'plancher_bas', 'plancher_haut'].includes(x.type))) {
+      assert.ok(m.faces.some((f) => f.id === e.id), `${e.id} non dessiné`);
+    }
+    assert.ok(m.faces.filter((f) => f.id === null).every((f) => f.kind === 'toit'));
+  });
+}
+
+test('emprise : dimensions depuis les murs, repli sur la surface', () => {
+  const st = toEngine(SAMPLE());
+  assert.deepEqual(emprise(st), { X: 10, Y: 5 });
+  const e = emprise({ murs: [], planchersBas: [{ surface: 60 }], niveaux: 1 });
+  assert.ok(Math.abs(e.X * e.Y - 60) < 1e-6);
+});
+
+import { projeter } from '../src/maison3d.mjs';
+test('projection : l’observateur est au sud, au-dessus ; l’est est à droite', () => {
+  const vue = { yaw: 0, pitch: 0.5, centre: [5, 2.5, 2.5] };
+  assert.ok(projeter([5, 0, 0], vue).profondeur < projeter([5, 5, 0], vue).profondeur, 'le sud est plus proche que le nord');
+  assert.ok(projeter([5, 2.5, 5], vue).y > projeter([5, 2.5, 0], vue).y, 'le haut est en haut');
+  assert.ok(projeter([10, 2.5, 2.5], vue).x > projeter([0, 2.5, 2.5], vue).x, 'l’est est à droite');
+  const t = { ...vue, pitch: 0 };
+  assert.ok(Math.abs(projeter([5, 0, 2.5], t).y) < 1e-9);
+});

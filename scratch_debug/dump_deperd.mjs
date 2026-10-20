@@ -1,0 +1,15 @@
+import { SAMPLE, toEngine } from '../src/form.mjs';
+import { compute } from '../src/compute.mjs';
+const c = compute(toEngine(SAMPLE())); const e = c.dpe.logement.enveloppe, d = c.dpe.logement.sortie.deperdition;
+const arr = (col) => { const v = Object.values(col ?? {})[0]; return Array.isArray(v) ? v : v ? [v] : []; };
+const num = (x) => Number(x ?? 0);
+let mur = 0, pb = 0, ph = 0, baie = 0, porte = 0, pt = 0;
+for (const m of arr(e.mur_collection)) mur += num(m.donnee_intermediaire.b) * num(m.donnee_intermediaire.umur) * num(m.donnee_entree.surface_paroi_opaque);
+for (const m of arr(e.plancher_bas_collection)) pb += num(m.donnee_intermediaire.b) * num(m.donnee_intermediaire.upb_final) * num(m.donnee_entree.surface_paroi_opaque);
+for (const m of arr(e.plancher_haut_collection)) ph += num(m.donnee_intermediaire.b) * num(m.donnee_intermediaire.uph) * num(m.donnee_entree.surface_paroi_opaque);
+for (const m of arr(e.baie_vitree_collection)) baie += num(m.donnee_intermediaire.b) * num(m.donnee_intermediaire.ujn) * num(m.donnee_entree.surface_totale_baie);
+for (const m of arr(e.porte_collection)) porte += num(m.donnee_intermediaire.b) * num(m.donnee_intermediaire.uporte) * num(m.donnee_entree.surface_porte) * num(m.donnee_entree.nb_porte ?? 1);
+for (const m of arr(e.pont_thermique_collection)) pt += num(m.donnee_intermediaire.k) * num(m.donnee_entree.l);
+console.log({ mur, pb, ph, baie, porte, pt }); console.log(d);
+console.log(JSON.stringify(arr(e.baie_vitree_collection)[0].donnee_entree));
+console.log(JSON.stringify(arr(e.plancher_haut_collection)[0].donnee_entree).slice(0,500));
