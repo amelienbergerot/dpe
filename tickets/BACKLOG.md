@@ -1,11 +1,10 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0016**
+Prochain identifiant libre : **T-0017**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
 | [T-0013](T-0013-validation-dpe-reels.md) | TODO | P1 | Validation sur DPE réels automatisée (baseline) |
-| [T-0002](T-0002-verif-familles-generateurs.md) | TODO | P1 | Vérifier FAM/ECS_FAM contre enums.js |
 | [T-0008](T-0008-mode-simple-avance.md) | TODO | P1 | Mode simple / avancé |
 | [T-0009](T-0009-fourchettes-incertitude.md) | TODO | P1 | Fourchettes / valeurs multiples → fourchette de résultats |
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
@@ -15,12 +14,14 @@ Prochain identifiant libre : **T-0016**
 | [T-0005](T-0005-clim-pv-solaire.md) | IDEA | P3 | Climatisation, PV, solaire |
 | [T-0006](T-0006-verandas-u-saisis.md) | IDEA | P3 | Vérandas, U saisis |
 | [T-0007](T-0007-geometrie-fine.md) | IDEA | P3 | Masques solaires, mitoyens, plafonds/planchers multiples |
+| [T-0016](T-0016-completer-catalogue-generateurs.md) | IDEA | P3 | Compléter le catalogue de générateurs (PAC hybrides, etc.) |
 | [T-0011](T-0011-projections.md) | IDEA | P3 | Résultats actualisés avec les réglementations à venir |
 
 ## En cours
 (rien)
 
 ## Terminé
+- T-0002 — Catalogues FAM/ECS_FAM contrôlés contre enums.js (37 tests) — 2026-10-20
 - T-0015 — Logique du formulaire extraite dans `src/form.mjs` et testée (124 tests) — 2026-10-20
 - T-0014 — Script d'archive de déploiement (`node package_deploy.mjs`) — 2026-10-20
 - T-0012 — Tests unitaires de `src/` (68 tests, `npm test`) — 2026-10-20
