@@ -1,7 +1,7 @@
 // Test de bout en bout : vrai DPE ADEME -> état du formulaire -> builder -> moteur, comparé au DPE d'origine.
 // Variante A : ponts thermiques générés depuis la géométrie (expérience utilisateur réelle).
 // Variante B : ponts thermiques repris du DPE (isole les erreurs de conversion hors géométrie).
-import { readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { xmlParser, set_bug_for_bug_compat } from '@open3cl/engine/utils.js';
 import { calcul_3cl } from '@open3cl/engine';
@@ -138,6 +138,7 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.xml'))) {
 }
 console.log(`maisons : ${total}, reproductibles par le formulaire : ${supported}`);
 console.log('exclues (une même maison peut cumuler plusieurs raisons) :', JSON.stringify(excluded));
+const resume = {};
 for (const v of ['A', 'B']) {
   const ok = stats[v].filter((r) => !r.err); const e = stats[v].length - ok.length;
   const w = (t) => ok.filter((r) => rel(r.ref, r.new) <= t).length;
@@ -146,4 +147,12 @@ for (const v of ['A', 'B']) {
   const sameCl = ok.filter((r) => r.refCl === r.newCl).length;
   const ordre = 'ABCDEFG'; const withinOne = ok.filter((r) => Math.abs(ordre.indexOf(r.refCl) - ordre.indexOf(r.newCl)) <= 1).length;
   console.log(`variante ${v} : n=${ok.length} (erreurs ${e}) | EP ±5 % ${w(0.05)} | ±10 % ${w(0.1)} | ±20 % ${w(0.2)} | même classe ${sameCl} | à une classe près ${withinOne} | biais médian ${(med * 100).toFixed(1)} %`);
+  resume[v] = { n: ok.length, erreurs: e, ep5: w(0.05), ep10: w(0.1), ep20: w(0.2), memeClasse: sameCl, uneClasse: withinOne, biaisMedianPct: Number((med * 100).toFixed(2)) };
+}
+// --json=<fichier> : rapport machine (résumé + détail par maison) pour comparaison à la baseline (voir check_baseline.mjs)
+const jsonArg = process.argv.find((a) => a.startsWith('--json='));
+if (jsonArg) {
+  const detail = Object.fromEntries(['A', 'B'].map((v) => [v, stats[v].map((r) => ({ f: r.f, ref: r.ref, new: r.new, refCl: r.refCl, newCl: r.newCl, err: r.err }))]));
+  writeFileSync(jsonArg.slice(7), JSON.stringify({ total, reproductibles: supported, exclues: excluded, resume, detail }, null, 1) + '\n');
+  console.log('rapport :', jsonArg.slice(7));
 }

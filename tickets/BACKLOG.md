@@ -1,12 +1,12 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0017**
+Prochain identifiant libre : **T-0019**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
-| [T-0013](T-0013-validation-dpe-reels.md) | TODO | P1 | Validation sur DPE réels automatisée (baseline) |
 | [T-0008](T-0008-mode-simple-avance.md) | TODO | P1 | Mode simple / avancé |
 | [T-0009](T-0009-fourchettes-incertitude.md) | TODO | P1 | Fourchettes / valeurs multiples → fourchette de résultats |
+| [T-0017](T-0017-ecarts-residuels.md) | TODO | P2 | Réduire les écarts résiduels sur DPE réels |
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
 | [T-0010](T-0010-historique-annuel.md) | IDEA | P2 | Résultats par année réglementaire |
 | [T-0003](T-0003-ecs-multiples.md) | IDEA | P2 | ECS multiples |
@@ -15,12 +15,14 @@ Prochain identifiant libre : **T-0017**
 | [T-0006](T-0006-verandas-u-saisis.md) | IDEA | P3 | Vérandas, U saisis |
 | [T-0007](T-0007-geometrie-fine.md) | IDEA | P3 | Masques solaires, mitoyens, plafonds/planchers multiples |
 | [T-0016](T-0016-completer-catalogue-generateurs.md) | IDEA | P3 | Compléter le catalogue de générateurs (PAC hybrides, etc.) |
+| [T-0018](T-0018-valider-mode-simple-ademe.md) | IDEA | P2 | Valider le mode simple sur les DPE ADEME open data |
 | [T-0011](T-0011-projections.md) | IDEA | P3 | Résultats actualisés avec les réglementations à venir |
 
 ## En cours
 (rien)
 
 ## Terminé
+- T-0013 — Validation DPE réels automatisée (`npm run validate`, baseline, analyse des écarts) — 2026-10-20
 - T-0002 — Catalogues FAM/ECS_FAM contrôlés contre enums.js (37 tests) — 2026-10-20
 - T-0015 — Logique du formulaire extraite dans `src/form.mjs` et testée (124 tests) — 2026-10-20
 - T-0014 — Script d'archive de déploiement (`node package_deploy.mjs`) — 2026-10-20
@@ -28,7 +30,7 @@ Prochain identifiant libre : **T-0017**
 
 ## Pitch produit (2026-10-20)
 Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; résultats par année réglementaire (T-0010) et réglementations à venir (T-0011) ; robustesse : fonctions testées (T-0012) et éprouvées sur DPE réels (T-0013).
-Ordre conseillé : T-0012 (fait) → T-0015 → T-0013 → T-0008 → T-0009 → T-0010 → T-0011 (T-0002 et les cas exclus T-0003..T-0006 s'intercalent selon les écarts mesurés par T-0013).
+Ordre conseillé : T-0017 → T-0008 → T-0009 → T-0010 → T-0011 (T-0012, T-0015, T-0002, T-0013 faits ; les cas exclus T-0003..T-0006 s'intercalent selon les écarts mesurés).
 
 ## Reprise
-État de référence : 50 maisons reproductibles, EP ±10 % : 46/50. Tests actuels : `node test_synth.mjs`, `node validate_maisons.mjs`, `node smoke_ui.mjs`.
+État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 46/50, même classe 39/50. Tests : `npm test` (169), `npm run validate`.
