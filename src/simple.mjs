@@ -15,6 +15,20 @@ export const COMBLES = [['perdu', 'Combles perdus (non aménagés)'], ['amenage'
 export const VITRAGES = [[2, 'Double vitrage'], [1, 'Simple vitrage'], [3, 'Triple vitrage']];
 export const VENTILATIONS = [['fenetres', 'Ouverture des fenêtres, sans bouches d’extraction'], ['naturelle', 'Entrées d’air et extraction naturelle'], ['vmc1', 'VMC simple flux'], ['vmc2', 'VMC double flux']];
 
+// Surface vitrée moyenne des maisons des 50 DPE réels reproductibles (fixtures Open3CL) : médiane 12,8 % de la surface habitable
+// (quartiles 10,5 % - 16,1 %), répartie 33 % sud, 23 % nord, 23 % est, 20 % ouest (scratch_debug/ratio_baies.mjs).
+export const RATIO_VITRE = 0.128;
+export const REPARTITION_VITRE = { sud: 0.33, nord: 0.23, est: 0.23, ouest: 0.2 };
+
+/** Nombre de fenêtres par façade usuel pour une maison de cette surface (aide à la saisie, valeur de repli des validations). */
+export function fenetresSuggerees(sh) {
+  const surface = nombre(sh, 100);
+  const total = (RATIO_VITRE * Math.max(surface, 0)) / (SURFACE_FENETRE.largeur * SURFACE_FENETRE.hauteur);
+  const f = Object.fromEntries(FACADES.map((o) => [o, Math.round(total * REPARTITION_VITRE[o])]));
+  if (surface > 0 && FACADES.every((o) => f[o] === 0)) f.sud = 1;
+  return f;
+}
+
 export const DEFAULT_SIMPLE = () => ({
   isoMurs: 'inconnue',
   comble: 'perdu',

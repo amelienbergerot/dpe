@@ -438,6 +438,7 @@ function secMode(){
   return `<div class="modebar" role="group" aria-label="Niveau de détail"><div class="seg">${btn('mode-simple','Simple','', `aria-pressed="${simple}"`)}${btn('mode-avance','Avancé','', `aria-pressed="${!simple}"`)}</div>
     <small>${simple?'Quelques questions : la maison est reconstituée avec des hypothèses courantes (4 façades, plancher sur terre-plein).':'Tous les détails : murs, planchers, fenêtres, portes, émetteurs… Partez de la maison reconstituée en mode simple, puis affinez.'}</small></div>`;
 }
+function fenHint(){const s=Open3CL.fenetresSuggerees(S.sh);return +S.sh>0?'Pour '+esc(S.sh)+' m², on compte en général environ '+Object.values(s).reduce((a,b)=>a+b,0)+' fenêtres (sud '+s.sud+', nord '+s.nord+', est '+s.est+', ouest '+s.ouest+').':''}
 function secSimple(){
   const z=Open3CL.zoneFromCode(S.cp);const zl=z?Open3CL.ZONE_LABEL[z]:null;
   const f=famCh(S.ch[0].fam);
@@ -462,7 +463,7 @@ function secSimple(){
   +sec('Fenêtres et ventilation',`<div class="grid">
     ${F('Vitrage',sel('simple.vitrage',VITRAGES))}
     ${F('Ventilation',sel('simple.ventilation',VENTILATIONS),null,'wide')}
-  </div><p class="help">Nombre de fenêtres par façade (fenêtres standard 1,2 m × 1,2 m ; portes-fenêtres comptées pour une fenêtre).</p><div class="grid">${fen}</div>`)
+  </div><p class="help">Nombre de fenêtres par façade (fenêtres standard 1,2 m × 1,2 m ; portes-fenêtres comptées pour une fenêtre). <span id="fen-hint">${fenHint()}</span></p><div class="grid">${fen}</div>`)
   +sec('Chauffage et eau chaude',`<div class="grid">
     ${F('Chauffage principal',sel('ch.0.fam',FAM.map(x=>[x.k,x.nom]),{t:'s',r:1}),null,'wide')}
     ${F(f.em==='joule'?'Émetteurs':'Modèle et année d’installation',sel('ch.0.modele',modeles,{t:'i',r:1}),null,'wide')}
@@ -664,6 +665,7 @@ function renderError(msg){
 }
 const validate=()=>Open3CL.validate(S);
 function updateInfos(){
+  const fh=document.getElementById('fen-hint');if(fh)fh.textContent=fenHint();
   S.murs.forEach((m,i)=>{const el=document.getElementById('wi-'+i);if(!el)return;const w=wallInfo(i);
     el.textContent=`Surface brute ${w.brut.toFixed(1)} m², ouvertures ${w.o.toFixed(1)} m², opaque ${w.opaque.toFixed(1)} m²`;
     el.classList.toggle('bad',w.opaque<=0);if(w.opaque<=0)el.textContent+=' : les ouvertures dépassent le mur.';});

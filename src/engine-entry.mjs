@@ -12,3 +12,4 @@ export { calculerFourchette, specsActives, valeursCandidates, nbCombinaisons, ch
 export { nettoyerIncertitudes } from './persist.mjs';
 export { JALONS, INTERDICTIONS_LOCATION, frise, echeancesLocation, locationInterdite, jalonA, statutJalon } from './reglementation.mjs';
 export { altitudesPossibles } from './zones.mjs';
+export { fenetresSuggerees } from './simple.mjs';

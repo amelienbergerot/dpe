@@ -33,3 +33,27 @@ export function compare(baseline, courant, seuils = SEUILS) {
   if (c.ep10 > b.ep10 || c.memeClasse > b.memeClasse) infos.push('amélioration par rapport à la baseline : pensez à la mettre à jour (npm run validate:update)');
   return { ok: echecs.length === 0, echecs, infos };
 }
+
+// Seuils de régression pour la validation du mode simple sur l'open data ADEME (échantillon versionné de 200 maisons).
+export const SEUILS_ADEME = {
+  tolConvertibles: 2, // maisons convertibles de moins
+  tolEp20: 3, // maisons de moins dans « EP à ±20 % »
+  tolClasse: 3, // idem pour « à une étiquette près »
+  tolBiaisPts: 3, // aggravation tolérée de |biais médian|, en points de %
+  tolCouverture: 4 // maisons de moins dans la fourchette élargie de ±20 %
+};
+
+/** Compare un résumé `resumer()` du mode simple à la baseline ADEME. @returns {{ ok: boolean, echecs: string[], infos: string[] }} */
+export function compareAdeme(baseline, courant, seuils = SEUILS_ADEME) {
+  const echecs = [];
+  const infos = [];
+  if (courant.convertibles < baseline.convertibles - seuils.tolConvertibles) echecs.push(`maisons convertibles : ${courant.convertibles} < ${baseline.convertibles}`);
+  if (courant.ep20 < baseline.ep20 - seuils.tolEp20) echecs.push(`EP à ±20 % : ${courant.ep20} < ${baseline.ep20} (tolérance ${seuils.tolEp20})`);
+  if (courant.uneClasse < baseline.uneClasse - seuils.tolClasse) echecs.push(`à une étiquette près : ${courant.uneClasse} < ${baseline.uneClasse} (tolérance ${seuils.tolClasse})`);
+  if (Math.abs(courant.biaisMedianPct) - Math.abs(baseline.biaisMedianPct) > seuils.tolBiaisPts) echecs.push(`biais médian : ${courant.biaisMedianPct} % contre ${baseline.biaisMedianPct} %`);
+  const cb = baseline.couverture.at(-1);
+  const cc = courant.couverture.at(-1);
+  if (cc < cb - seuils.tolCouverture) echecs.push(`fourchette élargie de ±20 % : ${cc} < ${cb} (tolérance ${seuils.tolCouverture})`);
+  if (courant.ep20 > baseline.ep20 || courant.uneClasse > baseline.uneClasse) infos.push('amélioration du mode simple : pensez à mettre à jour la baseline ADEME (npm run validate:update)');
+  return { ok: echecs.length === 0, echecs, infos };
+}

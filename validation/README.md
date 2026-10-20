@@ -19,3 +19,13 @@ Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait
 
 ## Couverture des fourchettes (T-0009)
 `node validation/couverture.mjs` : pour chaque maison reproductible, l'isolation des murs est déclarée incertaine (non isolé, 6 cm, 12 cm, selon l'année) ; on regarde si l'EP réel du DPE tombe dans la fourchette calculée. Résultat (2026-10-20) : 29/50 sans marge, **47/50 avec ±5 %** (marge propre du modèle), 50/50 avec ±10 %. Largeur médiane de la fourchette : 171 kWh/m²/an.
+
+## Mode simple sur l'open data ADEME (T-0018)
+`npm run validate` (partie 2) convertit les 200 maisons ADEME versionnées (`dpe_reels/ademe_opendata/`) en réponses du mode simple (`ademe.mjs`), calcule, et compare à `baseline_ademe.json`. `node validation/ademe_run.mjs <fichier.jsonl>` évalue un autre échantillon (`node fetch_ademe_opendata.mjs 2000` puis découper ; l'ordre de l'API est stable).
+
+| Échantillon | Maisons | EP ±20 % | Même étiquette | À une étiquette près | Biais médian |
+|---|---|---|---|---|---|
+| 200 (calibration) | 129 | 52 % | 47 % | 84 % | −7,2 % |
+| 1 000 hors échantillon | 641 | 57 % | 47 % | 88 % | −4,5 % |
+
+À retenir : le mode simple donne une estimation à ±20 % environ (étiquette exacte une fois sur deux, à une étiquette près 9 fois sur 10) ; le mode avancé est nécessaire pour la précision. Détail et analyse par poste : `tickets/T-0018-valider-mode-simple-ademe.md`.

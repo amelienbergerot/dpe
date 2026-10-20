@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0023**
+Prochain identifiant libre : **T-0024**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
@@ -10,14 +10,15 @@ Prochain identifiant libre : **T-0023**
 | [T-0005](T-0005-clim-pv-solaire.md) | IDEA | P3 | Climatisation, PV, solaire |
 | [T-0006](T-0006-verandas-u-saisis.md) | IDEA | P3 | Vérandas, U saisis |
 | [T-0007](T-0007-geometrie-fine.md) | IDEA | P3 | Masques solaires, mitoyens, plafonds/planchers multiples |
+| [T-0023](T-0023-ponts-mode-simple.md) | IDEA | P3 | Ponts thermiques et isolation « très bonne » du mode simple |
 | [T-0016](T-0016-completer-catalogue-generateurs.md) | IDEA | P3 | Compléter le catalogue de générateurs (PAC hybrides, etc.) |
 | [T-0022](T-0022-suivi-assouplissement-location.md) | IDEA | P3 | Suivre le projet d'assouplissement des interdictions de location |
-| [T-0018](T-0018-valider-mode-simple-ademe.md) | IDEA | P2 | Valider le mode simple sur les DPE ADEME open data |
 
 ## En cours
 (rien)
 
 ## Terminé
+- T-0018 — Mode simple validé sur l'open data ADEME : étiquette à ±1 classe pour 88 % de 641 maisons hors échantillon (309 tests) — 2026-10-20
 - T-0020 — Enduit isolant sur mur ancien : EP à ±10 % 49 -> 50/50 sur DPE réels (295 tests) — 2026-10-20
 - T-0021 — Altitude > 800 m : choix filtré selon la zone, message clair, test exhaustif (292 tests) — 2026-10-20
 - T-0010 + T-0011 — Panneau « Évolutions réglementaires » : coefficients 2,3 / 1,9 / 1,7 datés et échéances de location G 2025, F 2028, E 2034 (284 tests) — 2026-10-20
@@ -36,4 +37,4 @@ Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; ré
 Ordre conseillé : le cœur du pitch est fait ; restent T-0018 (mode simple vs ADEME), T-0020 (DPE à +25 %), T-0001 (mobile / thème sombre) et les cas exclus T-0003..T-0006.
 
 ## Reprise
-État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 50/50, même classe 39/50. Tests : `npm test` (295), `npm run validate`.
+État de référence : `npm run validate` (voir `validation/README.md`) : EP ±10 % 50/50, même classe 39/50. Tests : `npm test` (309), `npm run validate`.

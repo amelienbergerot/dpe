@@ -156,3 +156,10 @@ test('mode avancé : case « enduit isolant sur mur ancien » par mur, qui recal
   assert.notEqual(p.ep(), ep);
   assert.equal(p.stocke().etat.murs[0].enduit, true);
 });
+
+test('mode simple : aide à la saisie du nombre de fenêtres selon la surface', async () => {
+  const p = await ouvrir();
+  assert.match(p.d.getElementById('form').textContent, /Pour 100 m², on compte en général environ \d+ fenêtres \(sud \d+, nord \d+, est \d+, ouest \d+\)/);
+  await p.saisir('f-sh', '60');
+  assert.match(p.d.getElementById('form').textContent, /Pour 60 m²/);
+});
