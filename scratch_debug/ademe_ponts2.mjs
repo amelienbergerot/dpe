@@ -1,0 +1,11 @@
+import { readFileSync } from 'node:fs';
+import { ligneVersSimple } from '../validation/ademe.mjs';
+import { toEngine } from '../src/form.mjs';
+import { compute } from '../src/compute.mjs';
+const rows = readFileSync('refs/ademe_holdout.jsonl', 'utf8').trim().split('\n').map(JSON.parse);
+const row = rows.find((r) => r.qualite_isolation_murs === 'bonne' && r.periode_construction === '2006-2012' && ligneVersSimple(r).etat);
+const { etat } = ligneVersSimple(row);
+const { dpe, result } = compute(toEngine(etat));
+console.log('sh', row.surface_habitable_logement, 'niv', row.nombre_niveau_logement, 'ADEME ponts', row.deperditions_ponts_thermiques, 'ours', result.deperditions.deperdition_pont_thermique);
+for (const p of dpe.logement.enveloppe.pont_thermique_collection.pont_thermique) console.log(p.donnee_entree.description.padEnd(40), 'liaison', p.donnee_entree.enum_type_liaison_id, 'l', p.donnee_entree.l, 'k', p.donnee_intermediaire.k);
+console.log(JSON.stringify(etat.murs[0].iso), JSON.stringify(etat.pbs[0].iso));
