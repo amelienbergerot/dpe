@@ -17,7 +17,7 @@ Prérequis : Node.js ≥ 22.2.
 
     npm install
     npm run build        # -> dist/estimateur-dpe.html (à ouvrir dans un navigateur)
-    npm test             # 412 tests (node:test + jsdom)
+    npm test             # 418 tests (node:test + jsdom)
     npm run validate     # validation sur DPE réels (voir validation/README.md)
     npm run deploy       # tests + build + archive releases/estimateur-dpe-<version>-<date>.zip
 

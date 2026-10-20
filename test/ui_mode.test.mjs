@@ -126,7 +126,7 @@ test('mode simple : le changement de chauffage met à jour les modèles proposé
   await p.saisir('f-ch-0-fam', 'joule');
   assert.notEqual(p.ep(), ep);
   assert.ok(p.d.querySelector('#f-ch-0-modele option[value="0"]'), 'liste des émetteurs électriques');
-  assert.equal(p.d.getElementById('f-ch-0-modele').options.length, 7);
+  assert.equal(p.d.getElementById('f-ch-0-modele').options.length, 10);
   assert.deepEqual(p.erreurs, []);
 });
 

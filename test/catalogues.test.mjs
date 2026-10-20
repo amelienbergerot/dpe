@@ -9,7 +9,7 @@ const MOT_CH = {
   gaz: /^chaudière gaz/, fioul: /^chaudière fioul/, gpl: /^chaudière gpl/, buche: /^chaudière bois bûche/, granule: /^chaudière bois granulés/,
   plaq: /^chaudière bois plaquette/, charbon: /^chaudière charbon/, celec: /^chaudière électrique/, pacae: /^pac air\/eau/, pacee: /^pac eau\/eau/,
   pacgeo: /^pac géothermique/, pacaa: /^pac air\/air/, poele: /^(cuisinière|foyer fermé|poêle bûche|insert)/, poeleg: /^poêle à granulés/,
-  reseau: /^réseau de chaleur/, bouilleurb: /^poêle à bois bouilleur bûche/, bouilleurg: /^poêle à bois bouilleur granulés/, poelef: /^poêle fioul ou gpl ou charbon/, poelegpl: /^poêle fioul ou gpl ou charbon/, poelec: /^poêle fioul ou gpl ou charbon/
+  reseau: /^réseau de chaleur/, pacglyc: /^pac eau glycolée\/eau/, airchaud: /^générateur à air chaud à combustion/, radgaz: /^radiateur à gaz indépendant/, bouilleurb: /^poêle à bois bouilleur bûche/, bouilleurg: /^poêle à bois bouilleur granulés/, poelef: /^poêle fioul ou gpl ou charbon/, poelegpl: /^poêle fioul ou gpl ou charbon/, poelec: /^poêle fioul ou gpl ou charbon/
 };
 const MOT_ECS = {
   ballon: /^ballon électrique/, instant: /^chauffe-eau électrique instantané/, cet: /^cet /, pacds: /^pac double service/,
@@ -51,7 +51,7 @@ test('JOULE : générateurs et émetteurs existants et cohérents', () => {
   for (const j of JOULE) {
     assert.ok(E.type_generateur_ch[j.g], `générateur ${j.g}`);
     assert.ok(E.type_emission_distribution[j.em], `émetteur ${j.em}`);
-    assert.match(E.type_generateur_ch[j.g], /électrique|effet joule|rayonnant/, `${j.l}`);
+    assert.match(E.type_generateur_ch[j.g], /électrique|effet joule|rayonnant|bi-jonction/, `${j.l}`);
   }
 });
 

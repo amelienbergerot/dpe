@@ -7,7 +7,7 @@ Présentation et usage : `README.md`. Règles de travail (tickets, commits, test
 ## Démarrage (Node ≥ 22.2)
     npm install
     npm run build                 # -> dist/estimateur-dpe.html (bundle esbuild + app/app.html), dist/ n'est pas versionné
-    npm test                      # 412 tests (unitaires + UI jsdom, node:test) ; reconstruit dist/ avant ; npm run test:coverage pour la couverture
+    npm test                      # 418 tests (unitaires + UI jsdom, node:test) ; reconstruit dist/ avant ; npm run test:coverage pour la couverture
     npm run validate              # DPE réels : XML Open3CL (fixtures dans refs/) + mode simple sur l'open data ADEME ; npm run validate:update pour changer les baselines
     npm run deploy                # tests + build + archive releases/estimateur-dpe-<version>-<date>.zip
     git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine   # fixtures de validation (non versionnées)
@@ -44,6 +44,6 @@ Exclus de la validation XML : générateurs génériques (20), ECS en configurat
 - Les tests d'interface lisent `dist/estimateur-dpe.html` : `npm test` le reconstruit (`pretest`) ; pour lancer un seul fichier, faire `npm run build` avant.
 
 ## Pistes (voir `tickets/BACKLOG.md`)
-- Générateurs génériques, PAC hybrides, PAC eau glycolée, air chaud (T-0016). Les ponts thermiques du mode simple ont été analysés (T-0023) : rien à corriger par défaut.
+- Générateurs « génériques » et PAC hybrides non proposés dans l'interface (décision T-0016). Les ponts thermiques du mode simple ont été analysés (T-0023) : rien à corriger par défaut.
 - Interface mobile (barre de résultat fixe en bas sous 960 px) et thème sombre (T-0001) : jamais testés sur de vrais écrans.
 - Suivi du projet d'assouplissement des interdictions de location (T-0022) ; vérifier le texte de l'arrêté du 19 août 2026 (coefficient 1,7) sur Légifrance.

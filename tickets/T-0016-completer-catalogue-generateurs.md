@@ -1,6 +1,6 @@
-# T-0016 — Compléter le catalogue de générateurs (reste : PAC hybrides, PAC eau glycolée, air chaud, radiateurs gaz, génériques)
+# T-0016 — Compléter le catalogue de générateurs de chauffage
 
-- **Statut :** IDEA
+- **Statut :** DONE
 - **Priorité :** P3
 - **Dépendances :** T-0002 (fait), T-0013 (mesurer l'intérêt sur DPE réels)
 
@@ -20,6 +20,10 @@ Les 20 maisons exclues pour « générateur générique » utilisent les ids 113
 ## Fait le 2026-10-20 (à la demande de l'utilisateur)
 Ajoutés au catalogue du formulaire (`src/form.mjs`, `FAM`) : **poêles à bois bouilleurs** bûches (ids 48, 49) et granulés (140, 141), alimentant des radiateurs, avec production d'eau chaude mixte possible (ECS 13, 14, 115, 116 : même libellé que le générateur de chauffage, vérifié par test) ; **poêle fioul, poêle GPL, poêle charbon** (id 47 partagé, l'énergie distingue les trois familles ; émission du poêle selon le combustible : charbon 20, fioul 22, GPL 23). Tests : le calcul de l'exemple pour chaque famille, les ids et libellés contre `enums.js` (398 tests).
 Restent : PAC eau glycolée/eau (12-15), générateurs à air chaud (50-52), radiateurs gaz (53, 54), plancher/plafond rayonnant (103), convecteur bi-jonction (105), PAC hybrides (143-170), systèmes génériques / multi-bâtiment (109-119, 142, 171) et leurs paramètres techniques.
+
+## Suite et clôture (2026-10-20)
+Ajoutés ensuite : **PAC eau glycolée/eau** (ids 12-15), **générateurs d'air chaud à gaz** (50-52, émission par soufflage d'air), **radiateurs à gaz indépendants** (53, 54, émission « radiateur gaz »), et trois émetteurs électriques en fin de liste (les états enregistrés mémorisent l'indice) : **plafond rayonnant sans régulation**, **plancher rayonnant sans régulation** (id 103) et **convecteurs bi-jonction** (id 105). Chaque famille est contrôlée contre `enums.js` (ids, libellés) et calculée dans les tests (418 tests).
+**Non retenus** (décision documentée) : les 20 maisons à générateur « générique » demandent `pn`, `rpn`, `rpint`, `qp0` (fiche constructeur), saisie lourde pour un cas marginal ; les **PAC hybrides** (ids 143-170) fonctionnent dans le calcul (3 maisons rejouées, dont une à −27 % : répartition forfaitaire propre aux PAC hybrides) mais leur interface (matériel unique PAC + chaudière) n'est pas proposée ; les systèmes « multi-bâtiment » (109-112, 171) et « collectif par défaut » (119) concernent les immeubles, hors périmètre maison individuelle.
 
 ## Journal
 - 2026-10-20 : ticket créé en clôturant T-0002.

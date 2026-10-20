@@ -18,8 +18,11 @@ const FAM=[
  {k:'pacae',nom:'Pompe à chaleur air/eau',e:1,em:'eau',ids:gen(4,7)},
  {k:'pacee',nom:'Pompe à chaleur eau/eau',e:1,em:'eau',ids:gen(8,11)},
  {k:'pacgeo',nom:'Pompe à chaleur géothermique',e:1,em:'eau',ids:gen(16,19)},
+ {k:'pacglyc',nom:'Pompe à chaleur eau glycolée/eau (sondes)',e:1,em:'eau',ids:gen(12,15)},
  {k:'pacaa',nom:'Pompe à chaleur air/air (split)',e:1,em:'aa',ids:gen(1,3)},
  {k:'joule',nom:'Chauffage électrique direct (effet Joule)',e:1,em:'joule'},
+ {k:'airchaud',nom:'Générateur d’air chaud à gaz (air soufflé)',e:2,em:'air',ids:gen(50,52),emission:5,comb:true},
+ {k:'radgaz',nom:'Radiateurs à gaz indépendants',e:2,em:'gazrad',ids:[53,54],emission:19},
  {k:'poele',nom:'Poêle, insert ou foyer bois (chauffage principal)',e:4,em:'poele',ids:[...gen(20,43)]},
  {k:'poeleg',nom:'Poêle à granulés (chauffage principal)',e:5,em:'poele',ids:gen(44,46)},
  {k:'bouilleurb',nom:'Poêle bouilleur bûches (alimente des radiateurs)',e:4,em:'eau',ids:[48,49],ecs:{48:13,49:14}},
@@ -32,7 +35,8 @@ const FAM=[
 const JOULE=[
  {l:'Convecteurs électriques',g:98,em:1},{l:'Panneaux rayonnants',g:99,em:2},{l:'Radiateurs électriques (NF, à inertie)',g:100,em:3},
  {l:'Autres émetteurs à effet Joule (anciens)',g:101,em:4},{l:'Plafond rayonnant électrique',g:102,em:6},{l:'Plancher rayonnant électrique',g:102,em:8},
- {l:'Radiateurs à accumulation',g:104,em:10}
+ {l:'Radiateurs à accumulation',g:104,em:10},
+ {l:'Plafond rayonnant électrique sans régulation',g:103,em:7},{l:'Plancher rayonnant électrique sans régulation',g:103,em:9},{l:'Convecteurs bi-jonction',g:105,em:40}
 ];
 const EAU_EM=[
  {l:'Radiateurs bitube avec robinets thermostatiques',b:39,h:38,reg:2},{l:'Radiateurs bitube sans robinets thermostatiques',b:35,h:34,reg:1},
@@ -126,7 +130,7 @@ export function toEngine(S){
     if(f.em==='joule'){const j=JOULE[+c.modele]||JOULE[0];o.generateur=j.g;o.emission=j.em;o.typeChauffage=1;o.temperature=1;o.regulation=c.reg===false?1:2}
     else if(f.em==='eau'){const e=EAU_EM[+c.emIdx]||EAU_EM[0];o.generateur=+c.modele;o.emission=c.haute?e.h:e.b;o.typeChauffage=2;o.temperature=c.haute?4:3;o.regulation=e.reg}
     else if(f.em==='aa'){o.generateur=+c.modele;o.emission=42;o.typeChauffage=1;o.temperature=1;o.regulation=2}
-    else {o.generateur=+c.modele;o.emission=EMISSION_POELE[f.e]??21;o.typeChauffage=1;o.temperature=1;o.regulation=2}
+    else {o.generateur=+c.modele;o.emission=f.emission??EMISSION_POELE[f.e]??21;o.typeChauffage=1;o.temperature=1;o.regulation=2}
     const ecsId=ecsIdFor(f,+c.modele);
     if(i===0&&f.em!=='joule'&&ecsId!=null&&c.ecsMixte){o.ecsMixte=true;o.generateurEcs=ecsId}
     if(c.appoint.on){const g=+c.appoint.gen;o.appoint={generateur:g,energie:g>=44?5:4,emission:21,regulation:2}}
