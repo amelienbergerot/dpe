@@ -4,10 +4,11 @@
 import { toEngine, validate } from './form.mjs';
 import { applySimple } from './simple.mjs';
 import { compute } from './compute.mjs';
+import { pire, LETTRES as LETTRES_DPE } from './reglementation.mjs';
 
 export const MAX_COMBINAISONS = 300;
 export const MAX_VALEURS = 12;
-const LETTRES = 'ABCDEFG';
+const LETTRES = LETTRES_DPE;
 
 /** Générateur pseudo-aléatoire reproductible (mulberry32). */
 export function prng(graine) {
@@ -105,7 +106,7 @@ export function evaluerAvecCause(etat, affectation, date) {
     const e = result.energie;
     const c = result.climat;
     if (!Number.isFinite(e.kwhEpM2) || !Number.isFinite(c.kgCo2M2)) return { res: null, cause: 'résultat non fini' };
-    const finale = LETTRES[Math.max(LETTRES.indexOf(e.classe), LETTRES.indexOf(c.classe))];
+    const finale = pire(e.classe, c.classe);
     return { res: { ep: e.kwhEpM2, ges: c.kgCo2M2, classe: e.classe, classeGes: c.classe, finale } };
   } catch (e) {
     return { res: null, cause: e?.message ?? String(e) };

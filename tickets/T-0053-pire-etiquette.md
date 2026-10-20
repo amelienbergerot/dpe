@@ -1,6 +1,6 @@
 # T-0053 — Une seule fonction « pire étiquette »
 
-- **Statut :** TODO
+- **Statut :** DONE
 - **Priorité :** P3
 - **Origine :** audit technique du 2026-10-20 (`audit/RAPPORT.md`), recommandation R-18 (Q-6)
 - **Dépendances :** aucune
@@ -15,4 +15,4 @@ La « pire étiquette » est écrite à trois endroits.
 - 2026-10-20 : ticket créé depuis l'audit.
 
 ## Décisions / tests / problèmes
-(à compléter)
+- `compute.mjs` utilisait déjà `pire` depuis T-0038 ; `uncertainty.mjs` recalculait à la main : remplacé. Le test vérifie la fonction sur toutes les paires et qu'aucun module ne recalcule la comparaison. Les seuils recopiés du moteur restent couverts par `test/etiquettes.test.mjs`.
