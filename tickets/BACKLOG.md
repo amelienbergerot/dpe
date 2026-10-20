@@ -4,7 +4,6 @@ Prochain identifiant libre : **T-0057**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
-| [T-0041](T-0041-suppression-plancher.md) | TODO | P1 | Suppression d'un plancher : décaler les rattachements des murs |
 | [T-0042](T-0042-sauvegarde-illisible.md) | TODO | P1 | Sauvegarde locale illisible : ne pas l'écraser en silence |
 | [T-0043](T-0043-fourchette-annulee.md) | TODO | P2 | Annuler la fourchette en cours sur saisie invalide ou erreur de calcul |
 | [T-0044](T-0044-validation-chemin-interface.md) | TODO | P1 | Mesurer la précision par le chemin réel de l'interface |
@@ -17,7 +16,6 @@ Prochain identifiant libre : **T-0057**
 | [T-0051](T-0051-nettoyage-scratch.md) | TODO | P3 | Nettoyer `scratch_debug/` |
 | [T-0052](T-0052-polices-csp.md) | TODO | P3 | Polices auto-hébergées et politique de sécurité de contenu |
 | [T-0053](T-0053-pire-etiquette.md) | TODO | P3 | Une seule fonction « pire étiquette » |
-| [T-0054](T-0054-reducteurs-actions.md) | TODO | P2 | Extraire les actions de l'interface (ajout, suppression, listes dépendantes) en fonctions pures testées |
 | [T-0055](T-0055-contrat-moteur.md) | TODO | P3 | Test de contrat sur les champs du moteur lus par `summarize` |
 | [T-0056](T-0056-commentaires-ids.md) | TODO | P3 | Commenter la source des correspondances d'identifiants du moteur |
 | [T-0001](T-0001-mobile-theme-sombre.md) | TODO | P2 | UI mobile et thème sombre |
@@ -28,6 +26,8 @@ Prochain identifiant libre : **T-0057**
 (rien)
 
 ## Terminé
+- T-0041 — Suppression d'un plancher ou d'une toiture : rattachements des murs décalés comme pour un mur (plus de ponts thermiques rattachés au mauvais élément) — 2026-10-20
+- T-0054 — Actions de l'interface extraites en fonctions pures (src/actions.mjs) et testées (13 tests, dont suite aléatoire de 300 ajouts / suppressions) — 2026-10-20
 - T-0040 — En-tête HTML complet (doctype, lang=fr, charset, viewport) : mise en page mobile activable — 2026-10-20
 - T-0039 — Bornes de validation et d'import (surfaces, année, niveaux, ouvertures, modèles cohérents avec leur famille), maquette 3D bornée — 2026-10-20
 - T-0038 — Étiquette principale selon le coefficient en vigueur à la date du jour (1,9 puis 1,7 dès le 01/01/2027) — 2026-10-20

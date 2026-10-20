@@ -933,18 +933,10 @@ function onChange(ev){
   const el=ev.target;if(!el.dataset||!el.dataset.p)return;
   const p=el.dataset.p;set(S,p,coerce(el));
   const simple=S.mode==='simple';
-  /* effets de bord sur les listes dépendantes */
-  const m=p.match(/^ch\.(\d+)\.fam$/);
-  if(m){const c=S.ch[+m[1]],f=famCh(c.fam);c.modele=f.em==='joule'?0:f.ids[Math.min(f.ids.length-1,Math.floor(f.ids.length/2))];c.emIdx=0;c.interm=f.em==='eau'?3:1;c.ecsMixte=!!f.comb||f.k==='celec'}
-  const m3=p.match(/^ecsExtra\.(\d+)\.fam$/);
-  if(m3){const x=S.ecsExtra[+m3[1]],f=famEcs(x.fam);x.modele=f.ids[0];x.volume=f.vol}
-  const m4=p.match(/^ch\.(\d+)\.releve\.fam$/);
-  if(m4){const r=S.ch[+m4[1]].releve,f=famCh(r.fam);r.modele=f.ids[Math.min(f.ids.length-1,Math.floor(f.ids.length/2))]}
-  if(p==='clim.type'&&S.clim.type==='airair'&&+S.clim.periode>3)S.clim.periode=3;
-  const m2=p.match(/^ecs\.fam$/);
-  if(m2){const f=famEcs(S.ecs.fam);S.ecs.modele=f.ids[0];S.ecs.volume=f.vol}
+  /* effets de bord sur les listes dépendantes (src/actions.mjs) */
+  const refait=Open3CL.appliquerChangement(S,p);
   if(simple)S=Open3CL.applySimple(S);
-  if(p==='cp'||ev.target.dataset.r||m||m2){
+  if(p==='cp'||ev.target.dataset.r||refait){
     if(ev.type==='change'||el.tagName==='SELECT'||el.type==='checkbox'){renderForm(el.id);}
   }
   schedule();
@@ -956,22 +948,8 @@ form.addEventListener('click',e=>{
   const a=b.dataset.act,i=+b.dataset.i;
   if(a==='mode-avance'&&S.mode!=='avance'){S.mode='avance';renderForm();schedule();return}
   if(a==='mode-simple'&&S.mode!=='simple'){ask('Revenir au mode simple ? Les réglages détaillés (murs, planchers, fenêtres, portes, installations de chauffage supplémentaires) seront remplacés par vos réponses simples.',()=>{S=Open3CL.applySimple({...S,mode:'simple'});elaguerIncertitudes(['murs.','pbs.','phs.','baies.','portes.']);renderForm();recalc();tbMsg('Mode simple.')});return}
-  const iso=()=>({mode:'construction',type:3,epaisseur:10,resistance:2,periode:3,u:0.5});
-  if(a==='add-mur')S.murs.push(mkMur('Mur '+(S.murs.length+1),'sud',10,(+S.hsp||2.5)*(+S.niveaux||1)));
-  if(a==='del-mur'){S.murs.splice(i,1);S.baies.forEach(x=>{x.mur=+x.mur===i?0:(+x.mur>i?x.mur-1:x.mur)});S.portes.forEach(x=>{x.mur=+x.mur===i?0:(+x.mur>i?x.mur-1:x.mur)})}
-  if(a==='add-pb')S.pbs.push({nom:'Plancher bas '+(S.pbs.length+1),adj:3,surface:20,perimetre:18,type:10,iso:iso()});
-  if(a==='del-pb'){S.pbs.splice(i,1);S.murs.forEach(m=>{if(+m.pb>=S.pbs.length)m.pb=0})}
-  if(a==='add-ph')S.phs.push({nom:'Toiture '+(S.phs.length+1),adj:1,surface:20,type:12,iso:iso()});
-  if(a==='del-ph'){S.phs.splice(i,1);S.murs.forEach(m=>{if(+m.ph>=S.phs.length)m.ph=0})}
-  if(a==='add-baie')S.baies.push({nom:'Fenêtres '+(S.baies.length+1),mur:0,largeur:1.2,hauteur:1.2,nombre:1,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'});
-  if(a==='del-baie')S.baies.splice(i,1);
-  if(a==='add-porte')S.portes.push({nom:'Porte '+(S.portes.length+1),mur:0,surface:2,nombre:1,type:1,pose:2,joints:'oui',u:''});
-  if(a==='del-porte')S.portes.splice(i,1);
-  if(a==='add-ecs'&&(S.ecsExtra||[]).length<MAX_ECS_EXTRA)(S.ecsExtra=S.ecsExtra||[]).push(mkEcsExtra());
-  if(a==='del-ecs')S.ecsExtra.splice(i,1);
-  if(a==='add-ch'){if(S.ch.length===1&&S.ch[0].surface===''&&+S.sh>0)S.ch[0].surface=Math.round(+S.sh/2);S.ch.push({fam:'joule',modele:0,surface:'',emIdx:0,haute:false,reg:true,interm:1,per:3,puissance:'',scop:'',ventouse:false,hors:false,appoint:{on:false,gen:34},sdb:{on:false,modele:1,surface:5},releve:{on:false,fam:'gaz',modele:93},ecsMixte:false})}
-  if(a==='del-ch')S.ch.splice(i,1);
-  if(/^(add|del)-/.test(a)){const pre={mur:'murs.',pb:'pbs.',ph:'phs.',baie:'baies.',porte:'portes.',ch:'ch.',ecs:'ecsExtra.'}[a.replace(/^(add|del)-/,'')];if(pre)elaguerIncertitudes([pre])}
+  const pre=Open3CL.appliquerAction(S,a,i);
+  if(pre)elaguerIncertitudes([pre]);
   renderForm();schedule();
 });
 
