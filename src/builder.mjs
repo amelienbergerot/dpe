@@ -26,7 +26,7 @@ export function periodeFromAnnee(a) {
 }
 
 /** Isolation d'une paroi opaque : champs communs murs / planchers. */
-function isolationFields(iso, kind) {
+export function isolationFields(iso, kind) {
   // iso = { type: id enum_type_isolation, methode: 'aucune'|'inconnue'|'epaisseur'|'resistance'|'periode'|'construction', epaisseur, resistance, periode }
   const out = {};
   const type = iso?.type ?? '2';
@@ -60,7 +60,7 @@ function isolationFields(iso, kind) {
   return out;
 }
 
-function adjFields(e) {
+export function adjFields(e) {
   const adj = s(e.adjacence ?? '1');
   const out = { enum_type_adjacence_id: adj };
   if (ADJ_LNC.includes(adj)) {
@@ -436,6 +436,6 @@ export function buildDpe(st) {
   return dpe;
 }
 
-function round(x) {
+export function round(x) {
   return Math.round(x * 1000) / 1000;
 }

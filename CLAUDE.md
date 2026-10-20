@@ -7,7 +7,8 @@ Application web (fichier HTML unique) qui estime le DPE d'une maison individuell
     npm install
     node build_app.mjs            # -> dist/estimateur-dpe.html (bundle esbuild + app/app.html)
     node test_synth.mjs           # maison synthétique, calcul en Node
-    node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'import de playwright)
+    npm test                      # 68 tests unitaires (node:test) sur src/ ; npm run test:coverage pour la couverture
+node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'import de playwright)
 
 ## Architecture
 - `src/zones.mjs` : code postal / département -> zone climatique H1a..H3.

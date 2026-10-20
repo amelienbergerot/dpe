@@ -1,10 +1,10 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0014**
+Prochain identifiant libre : **T-0016**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
-| [T-0012](T-0012-tests-unitaires.md) | TODO | P1 | Tests unitaires de chaque fonction + `npm test` |
+| [T-0015](T-0015-logique-formulaire-testable.md) | TODO | P1 | Extraire la logique du formulaire dans src/ (testable) |
 | [T-0013](T-0013-validation-dpe-reels.md) | TODO | P1 | Validation sur DPE réels automatisée (baseline) |
 | [T-0002](T-0002-verif-familles-generateurs.md) | TODO | P1 | Vérifier FAM/ECS_FAM contre enums.js |
 | [T-0008](T-0008-mode-simple-avance.md) | TODO | P1 | Mode simple / avancé |
@@ -22,11 +22,11 @@ Prochain identifiant libre : **T-0014**
 (rien)
 
 ## Terminé
-(rien)
+- T-0012 — Tests unitaires de `src/` (68 tests, `npm test`) — 2026-10-20
 
 ## Pitch produit (2026-10-20)
 Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; résultats par année réglementaire (T-0010) et réglementations à venir (T-0011) ; robustesse : fonctions testées (T-0012) et éprouvées sur DPE réels (T-0013).
-Ordre conseillé : T-0012 → T-0013 → T-0008 → T-0009 → T-0010 → T-0011 (T-0002 et les cas exclus T-0003..T-0006 s'intercalent selon les écarts mesurés par T-0013).
+Ordre conseillé : T-0012 (fait) → T-0015 → T-0013 → T-0008 → T-0009 → T-0010 → T-0011 (T-0002 et les cas exclus T-0003..T-0006 s'intercalent selon les écarts mesurés par T-0013).
 
 ## Reprise
 État de référence : 50 maisons reproductibles, EP ±10 % : 46/50. Tests actuels : `node test_synth.mjs`, `node validate_maisons.mjs`, `node smoke_ui.mjs`.

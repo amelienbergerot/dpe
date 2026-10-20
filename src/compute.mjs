@@ -21,11 +21,17 @@ export function compute(state, { silent = true } = {}) {
   let out;
   try {
     out = calcul_3cl(dpe);
+  } catch (e) {
+    throw new Error(`Le moteur n’a pas pu calculer ce logement (données incomplètes) : ${e.message}`, { cause: e });
   } finally {
     Object.assign(console, log);
   }
-  if (!out) throw new Error('Le moteur n’a pas pu calculer ce logement (données incomplètes).');
-  return { dpe: out, result: summarize(out), messages };
+  if (!out?.logement?.sortie) throw new Error('Le moteur n’a pas pu calculer ce logement (données incomplètes).');
+  const result = summarize(out);
+  if (!Number.isFinite(result.energie.kwhEpM2)) {
+    throw new Error('Résultat non calculable : vérifiez la surface habitable et les générateurs de chauffage.');
+  }
+  return { dpe: out, result, messages };
 }
 
 export function summarize(dpe) {
