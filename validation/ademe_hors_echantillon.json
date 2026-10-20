@@ -4,17 +4,17 @@
  "protocole": "Maisons de l'open data ADEME désignées par validation/ademe_hors_echantillon_ids.json (1000 numero_dpe, lignes 1000 à 1999 de l'ordre sort=_rand au 2026-10-20), jamais utilisées pour régler les hypothèses du mode simple. L'ordre _rand est stable à requête identique (vérifié) mais de nouveaux DPE s'intercalent avec le temps : le rejeu se fait par identifiants. Rejouer : npm run validate:hors-echantillon (réseau).",
  "resume": {
   "lignes": 1000,
-  "convertibles": 646,
-  "ep10": 201,
-  "ep20": 374,
-  "memeClasse": 316,
-  "uneClasse": 571,
-  "memeGes": 423,
-  "biaisMedianPct": -3.17,
+  "convertibles": 893,
+  "ep10": 274,
+  "ep20": 524,
+  "memeClasse": 442,
+  "uneClasse": 799,
+  "memeGes": 598,
+  "biaisMedianPct": -4.34,
   "couverture": [
-   343,
-   463,
-   558
+   483,
+   649,
+   779
   ]
  }
 }

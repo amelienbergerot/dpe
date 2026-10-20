@@ -1,6 +1,7 @@
 // Mode simple : quelques réponses -> description détaillée de la maison (murs, planchers, toiture, fenêtres, ventilation).
 // L'état du formulaire reste unique : `applySimple` regénère les parties détaillées à partir de `S.simple`
 // et des champs communs (code postal, année, surface, niveaux, chauffage, eau chaude).
+import { mkInstallation } from './installations.mjs';
 
 export const FACADES = ['sud', 'nord', 'est', 'ouest'];
 export const RATIO_FACADES = 1.5; // maison rectangulaire : côté long (sud/nord) = 1,5 × côté court
@@ -68,7 +69,8 @@ export const DEFAULT_SIMPLE = () => ({
   vitrage: 2,
   fenetres: { sud: 4, nord: 2, est: 1, ouest: 1 },
   ventilation: 'fenetres',
-  mitoyen: 'non'
+  mitoyen: 'non',
+  deuxiemeInstallation: false // une partie de la maison est chauffée par une autre installation (S.ch[1], surface saisie)
 });
 
 const nombre = (v, def) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Number(v) : def);
@@ -168,7 +170,17 @@ export function applySimple(S) {
     }));
   const portes = [{ nom: 'Porte d’entrée', mur: 1, surface: 2, nombre: 1, type: 1, pose: 2, joints: 'oui', u: '' }];
   const per = annee < 1981 ? 1 : annee <= 2000 ? 2 : 3;
-  const ch = S.ch.slice(0, 1).map((c) => ({ ...c, per, sdb: { ...c.sdb, on: false }, releve: { ...c.releve, on: false } }));
+  // une ou deux installations : la seconde garde ses réponses (famille, modèle, surface) ; la première chauffe le reste du logement
+  const deux = sm.deuxiemeInstallation === true;
+  const ch = S.ch
+    .slice(0, deux ? 2 : 1)
+    .map((c, i) => ({ ...c, per, surface: i === 0 ? '' : c.surface, sdb: { ...c.sdb, on: false }, releve: { ...c.releve, on: false } }));
+  if (deux) {
+    if (ch.length < 2) ch.push({ ...mkInstallation(), per });
+    const s2 = Number(ch[1].surface);
+    const sh = nombre(S.sh, 100);
+    ch[0].surface = s2 > 0 && s2 < sh ? Math.round((sh - s2) * 100) / 100 : '';
+  }
   const ecsExtra = [];
   const veranda = { ...S.veranda, on: false };
   return {
@@ -189,6 +201,10 @@ export function applySimple(S) {
 
 /** Message d'erreur sur les réponses simples, ou null. */
 export function validateSimple(S) {
+  if (S.simple?.deuxiemeInstallation === true) {
+    const s2 = Number(S.ch?.[1]?.surface);
+    if (!(s2 > 0 && s2 < Number(S.sh))) return 'Deuxième installation de chauffage : indiquez la surface qu’elle chauffe (inférieure à la surface habitable).';
+  }
   const f = S.simple?.fenetres ?? {};
   for (const o of FACADES) {
     const v = f[o];

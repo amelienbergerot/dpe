@@ -1,22 +1,23 @@
 {
  "lignes": 200,
- "convertibles": 130,
+ "convertibles": 183,
  "exclusions": {
-  "deux installations de chauffage": 62,
   "générateur d’eau chaude non proposé": 1,
-  "second générateur non bois": 6,
+  "second générateur non bois": 9,
+  "second générateur de la deuxième installation": 5,
+  "qualité d’isolation de la toiture absente": 1,
   "générateur de chauffage non proposé": 1
  },
- "ep10": 45,
- "ep20": 69,
- "memeClasse": 61,
- "uneClasse": 111,
- "memeGes": 83,
- "biaisMedianPct": -6.12,
+ "ep10": 58,
+ "ep20": 95,
+ "memeClasse": 81,
+ "uneClasse": 159,
+ "memeGes": 117,
+ "biaisMedianPct": -7.77,
  "couverture": [
-  71,
-  100,
-  117
+  96,
+  135,
+  162
  ],
- "largeurMedianeFourchette": 121
+ "largeurMedianeFourchette": 113
 }

@@ -29,8 +29,9 @@ Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait
 
 | Échantillon | Maisons | EP ±20 % | Même étiquette | À une étiquette près | Biais médian |
 |---|---|---|---|---|---|
-| 200 (calibration) | 129 | 52 % | 47 % | 84 % | −7,2 % |
-| 1 000 hors échantillon (moteur 1.9.0) | 646 | 58 % | 49 % | 88 % | −3,2 % |
+| 200 (calibration) | 183 | 52 % | 44 % | 87 % | −7,8 % |
+| 1 000 hors échantillon (moteur 1.9.0, avec deuxième installation) | 893 | 59 % | 49 % | 89 % | −4,3 % |
+| *(même échantillon sans les maisons à deux installations)* | 646 | 58 % | 49 % | 88 % | −3,2 % |
 | *(même échantillon, moteur 1.7.0)* | 641 | 57 % | 47 % | 88 % | −4,5 % |
 
 **Rejouer l'échantillon hors calibration** : `npm run validate:hors-echantillon` récupère par numéros (`validation/ademe_hors_echantillon_ids.json`, 1000 DPE) les maisons dans l'open data, recalcule le mode simple et compare au résultat publié (`ademe_hors_echantillon.json`, repris dans le pied de page de l'interface). L'ordre aléatoire de l'API (`sort=_rand`) est stable à requête identique (vérifié le 2026-10-20) mais de nouveaux DPE s'intercalent avec le temps : d'où le rejeu par identifiants. Un DPE ensuite remplacé ou retiré par l'ADEME serait compté comme introuvable. `-- --update` met à jour le résultat publié.
@@ -63,3 +64,6 @@ La surface opaque exacte des murs coûtait ≈ 10 maisons à ±10 % entre la var
 
 ## Ponts thermiques saisissables (T-0060)
 Le formulaire permet de remplacer les ponts déduits de la géométrie par une liste saisie (liaison, mur, élément de l'autre côté, longueur, valeur k justifiée ou forfaitaire). Variante D : les 102 maisons rejouées avec la liste exacte des ponts de leur DPE — ±5 % **63 → 78**, ±10 % **89 → 96**, biais +2,1 → +1,2 % (`scratch_debug/ponts_variante_d.mjs` : 96 maisons sur 102 retrouvent la déperdition de ponts du DPE à 5 % près ; les 5 autres ont des ponts sans référence ni description exploitable). Avec les seules valeurs forfaitaires de k (sans reprendre les k du DPE), la liste exacte ne suffisait pas (±10 % : 83/102) : **la valeur k pèse autant que la longueur et le type de liaison**, d'où le champ k.
+
+## Mode simple : deuxième installation de chauffage (T-0061)
+Sur l'open data ADEME, 306 maisons sur 1000 (31 %) ont deux installations de chauffage (autre partie de la maison) : elles étaient hors du champ du mode simple. La question « Une partie de la maison est chauffée par une autre installation » (type, modèle, surface chauffée ; la première chauffe le reste) les couvre : **646 → 893 maisons convertibles sur 1000 (65 → 89 %)** sans dégrader la précision (±20 % 58 → 59 %, même étiquette 49 → 49 %, à une étiquette près 88 → 89 %, biais −3,2 → −4,3 %). Restent exclues : trois installations, second générateur d'une installation (hors bois en appoint), générateurs non proposés. Les chiffres du pied de page (`validation/ademe_hors_echantillon.json`) portent désormais sur ces 893 maisons.

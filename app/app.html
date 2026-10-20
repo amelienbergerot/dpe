@@ -623,6 +623,18 @@ function secMode(){
     <small>${simple?'Quelques questions : la maison est reconstituée avec des hypothèses courantes (4 façades, plancher sur terre-plein).':'Tous les détails : murs, planchers, fenêtres, portes, émetteurs… Partez de la maison reconstituée en mode simple, puis affinez.'}</small></div>`;
 }
 function fenHint(){const s=Open3CL.fenetresSuggerees(S.sh);return +S.sh>0?'Pour '+esc(S.sh)+' m², on compte en général environ '+Object.values(s).reduce((a,b)=>a+b,0)+' fenêtres (sud '+s.sud+', nord '+s.nord+', est '+s.est+', ouest '+s.ouest+').':''}
+// mode simple : deuxième installation de chauffage (autre partie de la maison) ; la première chauffe le reste du logement
+function resteChauffage(){const c=S.ch[1];return c&&+S.sh>0&&+c.surface>0&&+c.surface<+S.sh?'Le chauffage principal chauffe le reste : '+fmt(+S.sh-+c.surface,1)+' m²':'Obligatoire, inférieure à la surface habitable'}
+function secondeInstallation(){
+  const c=S.ch[1],f=famCh(c.fam);
+  const modeles=f.em==='joule'?JOULE.map((j,k)=>[k,j.l]):f.ids.map(id=>[id,lab('type_generateur_ch',id)]);
+  return '<div class="grid">'
+    +F('Deuxième installation',sel('ch.1.fam',FAM.map(x=>[x.k,x.nom]),{t:'s',r:1}),null,'wide')
+    +F(f.em==='joule'?'Émetteurs':'Modèle et année d’installation',sel('ch.1.modele',modeles,{t:'i'}),null,'wide')
+    +(f.em==='eau'?F('Émetteurs',sel('ch.1.emIdx',EAU_EM.map((e,k)=>[k,e.l]),{t:'i'}),null,'wide'):'')
+    +F('Surface chauffée par cette installation (m²)',num('ch.1.surface'),'<span id="ch-reste">'+resteChauffage()+'</span>')
+    +'</div>';
+}
 function secSimple(){
   const z=Open3CL.zoneFromCode(S.cp);const zl=z?Open3CL.ZONE_LABEL[z]:null;
   const f=famCh(S.ch[0].fam);
@@ -665,6 +677,8 @@ function secSimple(){
   ${chk('ch.0.appoint.on','Appoint bois (poêle, insert, foyer)',{r:1})}
   ${S.ch[0].appoint.on?F('Appareil d’appoint',sel('ch.0.appoint.gen',APPOINT_IDS.map(id=>[id,lab('type_generateur_ch',id)]),{t:'i'}),null,'wide'):''}
   ${sep?chk('ecs.pieces','Pièces d’eau éloignées du chauffe-eau (réseau long)')+'<div class="help">'+AIDE_RESEAU+'</div>':''}
+  ${chk('simple.deuxiemeInstallation','Une partie de la maison est chauffée par une autre installation',{r:1})}
+  ${S.simple.deuxiemeInstallation&&S.ch[1]?secondeInstallation():''}
   ${climChamps()}
   ${pvChamps()}
   </div></details>`;
@@ -998,6 +1012,7 @@ function renderError(msg){
 const validate=()=>Open3CL.validate(S);
 function updateInfos(){
   const fh=document.getElementById('fen-hint');if(fh)fh.textContent=fenHint();
+  const cr=document.getElementById('ch-reste');if(cr)cr.textContent=resteChauffage();
   S.murs.forEach((m,i)=>{const el=document.getElementById('wi-'+i);if(!el)return;const w=wallInfo(i);
     const saisie=+m.opaque>0;
     el.textContent=`Surface brute ${w.brut.toFixed(1)} m², ouvertures ${w.o.toFixed(1)} m², opaque ${(saisie?+m.opaque:w.opaque).toFixed(1)} m²${saisie?' (saisie)':''}`;

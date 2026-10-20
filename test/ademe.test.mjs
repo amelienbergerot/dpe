@@ -108,7 +108,20 @@ test('conversion : électricité, ECS séparée, appoint bois', () => {
 });
 test('conversion : exclusions motivées', () => {
   const motif = (over) => ligneVersSimple(ligne(over)).exclusion;
-  assert.match(motif({ type_generateur_n1_installation_n2: 'PAC air/air installée à partir de 2015' }), /deux installations/);
+  assert.match(motif({ type_generateur_n1_installation_n2: 'PAC air/air installée à partir de 2015' }), /surface de la deuxième installation/);
+  assert.match(
+    motif({
+      type_generateur_n1_installation_n2: 'PAC air/air installée à partir de 2015',
+      surface_chauffee_installation_chauffage_n2: 20,
+      type_generateur_n2_installation_n2: 'Poêle bûche'
+    }),
+    /second générateur de la deuxième installation/
+  );
+  assert.match(
+    motif({ type_generateur_n1_installation_n2: 'générateur inconnu', surface_chauffee_installation_chauffage_n2: 20 }),
+    /deuxième installation non proposé/
+  );
+  assert.match(motif({ type_generateur_n1_installation_n3: 'PAC air/air installée à partir de 2015' }), /trois installations/);
   assert.match(motif({ periode_construction: 'inconnue' }), /période/);
   assert.match(
     motif({ type_generateur_n1_installation_n1: 'pompe à chaleur hybride : partie pompe à chaleur PAC air/eau installée entre 2015 et 2016' }),

@@ -1,6 +1,7 @@
 // Conversion d'une ligne de l'open data ADEME (dpe03existant, maisons) en état « mode simple » du formulaire.
 // Les qualités d'isolation de l'ADEME (insuffisante / moyenne / bonne / très bonne) sont des indicateurs calculés, pas des réponses
 // d'un occupant : elles sont traduites en réponses simples plausibles (`ISO_*`) et, pour les fourchettes, en plusieurs candidats.
+import { mkInstallation } from '../src/installations.mjs';
 import { FAM, ECS_FAM, JOULE, ecsIdFor, defaultState } from '../src/form.mjs';
 import { applySimple, fenetresSuggerees } from '../src/simple.mjs';
 import { enums as E } from '../src/engine-entry.mjs';
@@ -61,7 +62,7 @@ const BOIS_APPOINT = /^(cuisinière|foyer fermé|poêle|insert)/;
  * `candidats` : champs incertains au sens de T-0009 déduits des qualités (isolation des murs et de la toiture).
  */
 export function ligneVersSimple(row) {
-  if (row.type_generateur_n1_installation_n2) return { exclusion: 'deux installations de chauffage' };
+  if (row.type_generateur_n1_installation_n3) return { exclusion: 'trois installations de chauffage' };
   const annee = ANNEE_PERIODE[row.periode_construction];
   if (!annee) return { exclusion: 'période de construction inconnue' };
   const idCh = CH.get(norm(row.type_generateur_n1_installation_n1));
@@ -118,6 +119,19 @@ export function ligneVersSimple(row) {
     const ef = ECS_FAM.find((f) => f.ids.includes(idEcs));
     if (!ef) return { exclusion: 'générateur d’eau chaude non proposé' };
     S.ecs = { fam: ef.k, modele: idEcs, volume: ef.vol, pieces: false, hors: false };
+  }
+  // deuxième installation de chauffage (autre partie de la maison) : générateur et surface chauffée ; le chauffage principal chauffe le reste
+  if (row.type_generateur_n1_installation_n2) {
+    if (row.type_generateur_n2_installation_n2) return { exclusion: 'second générateur de la deuxième installation' };
+    const id2 = CH.get(norm(row.type_generateur_n1_installation_n2));
+    const fam2 = FAM.find((f) => f.ids?.includes(id2));
+    const joule2 = JOULE.findIndex((j) => j.g === id2);
+    if (id2 === undefined || (!fam2 && joule2 < 0)) return { exclusion: 'générateur de la deuxième installation non proposé' };
+    const surface2 = Number(row.surface_chauffee_installation_chauffage_n2);
+    if (!(surface2 > 0 && surface2 < S.sh)) return { exclusion: 'surface de la deuxième installation inexploitable' };
+    const f2 = fam2 ?? FAM.find((f) => f.k === 'joule');
+    S.simple.deuxiemeInstallation = true;
+    S.ch[1] = { ...mkInstallation(), fam: f2.k, modele: f2.em === 'joule' ? joule2 : id2, emIdx: 0, interm: f2.em === 'eau' ? 3 : 1, surface: surface2 };
   }
   const etat = applySimple(S);
   return { etat, candidats: { 'simple.isoMurs': { valeurs: murs[1] }, 'simple.isoToiture': { valeurs: toitureIsolee[1] } } };

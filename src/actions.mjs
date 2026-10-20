@@ -1,5 +1,6 @@
 // Actions de l'interface sur l'état du formulaire (ajouter / supprimer un élément, effets d'un changement de liste), sans DOM.
 // Elles modifient l'état passé en paramètre. L'interface les appelle puis redessine ; les tests les exercent directement.
+import { mkInstallation } from './installations.mjs';
 import { mkPont, nettoyerPonts, choixAutre, MAX_PONTS } from './ponts.mjs';
 import { famCh, famEcs, mkMur, mkEcsExtra, MAX_ECS_EXTRA, MAX_INSTALLATIONS_CHAUFFAGE } from './form.mjs';
 
@@ -41,24 +42,7 @@ const ajouts = {
     if (S.ch.length >= MAX_INSTALLATIONS_CHAUFFAGE) return;
     // la première installation, sans surface, chauffe encore toute la maison : on la ramène à la moitié pour que l'état reste valide
     if (S.ch.length === 1 && S.ch[0].surface === '' && +S.sh > 0) S.ch[0].surface = Math.round(+S.sh / 2);
-    S.ch.push({
-      fam: 'joule',
-      modele: 0,
-      surface: '',
-      emIdx: 0,
-      haute: false,
-      reg: true,
-      interm: 1,
-      per: 3,
-      puissance: '',
-      scop: '',
-      ventouse: false,
-      hors: false,
-      appoint: { on: false, gen: 34 },
-      sdb: { on: false, modele: 1, surface: 5 },
-      releve: { on: false, fam: 'gaz', modele: 93 },
-      ecsMixte: false
-    });
+    S.ch.push(mkInstallation());
   }
 };
 
