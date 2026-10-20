@@ -3,7 +3,18 @@
 import { zoneFromCode, altitudesPossibles, ZONE_LABEL } from './zones.mjs';
 import { DEFAULT_SIMPLE, applySimple, validateSimple } from './simple.mjs';
 
-/* familles de générateurs de chauffage : ids du moteur, énergie, type d'émetteurs, correspondance ECS */
+/*
+ * Familles de générateurs de chauffage (FAM) et de production d'eau chaude (ECS_FAM).
+ * Source des identifiants : `enums.type_generateur_ch` et `enums.type_generateur_ecs` du moteur (@open3cl/engine/enums.js) ; `test/catalogues.test.mjs` contrôle
+ * que chaque id existe, a le bon libellé pour sa famille et que la correspondance chauffage -> ECS désigne bien le même matériel.
+ *   k    : clé interne de la famille            e    : énergie (enums.type_energie : 1 électricité, 2 gaz, 3 fioul, 4 bois bûches, 5 granulés, 6 plaquettes, 8 réseau de chaleur, 9 GPL, 11 charbon, 13 GPL en poêle)
+ *   em   : type d'émetteurs proposé (eau, joule, aa = air/air, air, gazrad, poele)         ids : générateurs de chauffage, du plus ancien au plus récent (ex. gaz : 85 « chaudière gaz classique avant 1981 » … 97 « à condensation après 2015 »)
+ *   off  : décalage vers l'id ECS du **même appareil** quand il produit aussi l'eau chaude (id ECS = id chauffage + off) : les chaudières à combustion sont numérotées dans le même ordre
+ *          dans les deux listes, avec un décalage propre à chaque bloc (gaz 85-97 -> 45-57 ; fioul 75-84 -> 35-44 ; bois bûches 55-61 -> 15-21 ; plaquettes 62-68 -> 22-28 ; granulés 69-74 -> 29-34 : off −40 ;
+ *          charbon 120-126 -> 85-91 : off −35 ; GPL 127-139 -> 92-104 : off −35)
+ *   ecs  : correspondance explicite quand il n'y a pas de décalage régulier (chaudière électrique 106 -> 118 ; poêles bouilleurs 48-49 -> 13-14 et 140-141 -> 115-116 ; réseau de chaleur 107-108 -> 72-73)
+ *   comb : chaudière à combustion (eau chaude mixte proposée, ventouse possible)
+ */
 const range = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
 const gen = (a, b) => range(a, b);
 const FAM=[
@@ -43,6 +54,9 @@ const EAU_EM=[
  {l:'Radiateurs monotube avec robinets thermostatiques',b:31,h:30,reg:2},{l:'Radiateurs monotube sans robinets thermostatiques',b:27,h:26,reg:1},
  {l:'Plancher chauffant à eau',b:14,h:13,reg:2},{l:'Ventilo-convecteurs',b:49,h:48,reg:2}
 ];
+// Production d'eau chaude seule : ids de `enums.type_generateur_ecs`, dans l'ordre d'affichage ; stock : type de stockage (3 = ballon, 1 = instantané), vol : volume par défaut du ballon (L).
+// Électricité : ballon vertical 69 (autres ou inconnu), 70 (catégorie B), 71 (catégorie C), 68 horizontal ; 117 instantané ; CET 6/5/4 (air extérieur après 2014, 2010-2014, avant 2010),
+// 9/8/7 (air extrait), 3/2/1 (air ambiant) ; PAC double service 12/11/10 (après 2014, 2010-2014, avant 2010). Gaz : instantané 63-67, accumulation 58-62 ; GPL : instantané 110-114, accumulation 105-109.
 const ECS_FAM=[
  {k:'ballon',nom:'Ballon électrique',e:1,ids:[69,70,71,68],stock:3,vol:200},
  {k:'instant',nom:'Chauffe-eau électrique instantané',e:1,ids:[117],stock:1,vol:0},
@@ -55,7 +69,9 @@ const ECS_FAM=[
 ];
 const famCh=k=>FAM.find(f=>f.k===k);
 const famEcs=k=>ECS_FAM.find(f=>f.k===k);
+// identifiant ECS du même appareil que le générateur de chauffage `id` (voir la légende de FAM), ou null s'il ne produit pas d'eau chaude
 const ecsIdFor=(f,id)=> f.ecs? f.ecs[id] : (f.off!=null? id+f.off : null);
+// appareils d'appoint bois proposés (enums.type_generateur_ch) : cuisinières, foyers, inserts et poêles à bûches (20-43) puis poêles à granulés (44-46) ; énergie bûches (4) sous 44, granulés (5) à partir de 44
 export const APPOINT_IDS=[22,26,30,34,38,42,21,25,29,33,37,41,23,27,31,35,39,43,20,24,28,32,36,40,44,45,46];
 export { FAM, JOULE, EAU_EM, ECS_FAM, famCh, famEcs, ecsIdFor };
 
