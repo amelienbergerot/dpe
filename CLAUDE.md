@@ -29,7 +29,7 @@ node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'i
 - `scratch_debug/` : scripts de mise au point, jetables.
 
 ## Résultats de validation (50 maisons reproductibles sur 130)
-EP à ±10 % : 46/50 ; même étiquette énergie 39/50, à une étiquette près 48/50 ; biais médian ≈ +2 %.
+EP à ±10 % : 50/50 ; même étiquette énergie 39/50, à une étiquette près 48/50 ; biais médian ≈ −0,4 % (voir validation/README.md).
 Exclus : ECS multiples, chaudières saisies à la plaque, vérandas, climatisation, PV/solaire, U saisis directement, générateurs génériques.
 
 ## Pistes
