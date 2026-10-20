@@ -62,7 +62,7 @@ export { FAM, JOULE, EAU_EM, ECS_FAM, famCh, famEcs, ecsIdFor };
 /* ---------- état par défaut ---------- */
 export const mkMur=(nom,orientation,longueur,hauteur)=>({nom,orientation,longueur,hauteur,faitage:'',adjacence:1,materiau:12,epaisseur:20,doublage:3,enduit:false,iso:{mode:'epaisseur',type:3,epaisseur:6,resistance:2,periode:3,u:0.5},pb:0,ph:0});
 export const SAMPLE=()=>({
-  cp:'35000',alt:1,annee:1975,sh:100,niveaux:2,hsp:2.5,
+  cp:'35000',alt:1,annee:1975,sh:100,niveaux:2,hsp:2.5,interLourd:false,refends:'',
   murs:[mkMur('Façade sud','sud',10,5),mkMur('Façade nord','nord',10,5),mkMur('Pignon est','est',5,5),mkMur('Pignon ouest','ouest',5,5)],
   pbs:[{nom:'Dalle sur terre-plein',adj:5,surface:50,perimetre:30,type:9,iso:{mode:'construction',type:3,epaisseur:5,resistance:1.5,periode:3,u:0.5}}],
   phs:[{nom:'Combles perdus',adj:11,surface:50,type:4,iso:{mode:'epaisseur',type:3,epaisseur:20,resistance:5,periode:3,u:0.5}}],
@@ -117,6 +117,9 @@ export function isoOut(i){
 export const jn=j=>j==='oui'?true:false;
 export function toEngine(S){
   const st={codePostal:S.cp,altitude:String(S.alt),anneeConstruction:+S.annee,surfaceHabitable:+S.sh,niveaux:+S.niveaux||1,hsp:+S.hsp||2.5};
+  // liaisons internes : plancher intermédiaire lourd (dalle béton, entrevous) et refends (murs porteurs intérieurs) -> ponts thermiques
+  if(S.interLourd&&st.niveaux>1)st.plancherIntermediaireLourd=true;
+  if(+S.refends>0)st.refendsLongueur=+S.refends;
   st.murs=S.murs.map(m=>({nom:m.nom,orientation:m.orientation,longueur:+m.longueur,hauteur:hauteurMur(m),adjacence:String(m.adjacence),
     cfgLnc:+m.adjacence===10?String(cfgVeranda(S.veranda)):lncCfg(m.iso),materiau:String(m.materiau),epaisseur:+m.epaisseur||undefined,doublage:String(m.doublage),enduit:!!m.enduit,isolation:isoOut(m.iso),
     plancherBas:Math.min(+m.pb||0,S.pbs.length-1),plancherHaut:Math.min(+m.ph||0,S.phs.length-1)}));
@@ -161,6 +164,7 @@ export function validate(S){
   if(!(+S.sh>0))return 'Indiquez la surface habitable.';
   if(!(+S.annee>1000))return 'Indiquez l’année de construction.';
   if(S.mode==='simple'){const e=validateSimple(S);if(e)return e}
+  if(S.refends!==''&&S.refends!==undefined&&S.refends!==null&&!(+S.refends>=0&&+S.refends<=500))return 'La longueur de refends doit être comprise entre 0 et 500 m.';
   for(const [i,c] of S.ch.entries()){
     if(c.sdb&&c.sdb.on&&!(+c.sdb.surface>0&&+c.sdb.surface<+S.sh))return `Chauffage ${i+1} : indiquez la surface de la salle de bain (inférieure à la surface habitable).`;
     if(c.releve&&c.releve.on){const r=famCh(c.releve.fam);if(!r||!FAM_RELEVE.includes(r.k)||!r.ids.includes(+c.releve.modele))return `Chauffage ${i+1} : choisissez la chaudière en relève.`}

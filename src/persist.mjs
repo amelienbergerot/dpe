@@ -68,7 +68,7 @@ export function parseState(texte) {
 
 function normaliser(etat) {
   const def = SAMPLE();
-  const out = ajuster({ cp: def.cp, alt: def.alt, annee: def.annee, sh: def.sh, niveaux: def.niveaux, hsp: def.hsp, mode: def.mode }, etat);
+  const out = ajuster({ cp: def.cp, alt: def.alt, annee: def.annee, sh: def.sh, niveaux: def.niveaux, hsp: def.hsp, interLourd: def.interLourd, refends: def.refends, mode: def.mode }, etat);
   if (![1, 2, 3].includes(Number(out.alt))) out.alt = def.alt;
   if (!['simple', 'avance'].includes(out.mode)) out.mode = 'avance'; // sauvegardes antérieures au mode simple : mode avancé
   const liste = (cle) => etat[cle].map((it) => ajuster(def[cle][0], it));

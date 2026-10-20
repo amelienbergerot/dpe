@@ -41,8 +41,9 @@ header .row{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;justify-co
 .unc-panel label{display:inline-flex;gap:4px;align-items:center;color:var(--ink)}
 .unc-panel input[type=number]{width:5.5em}
 .unc-hint{flex:1 1 100%;color:var(--muted);font-size:.76rem}
-.rng{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;margin-top:12px}
-.rng h3{margin:0;font-size:.95rem}
+.aide{border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:.88rem;margin-bottom:10px}
+.aide>summary{cursor:pointer;font-weight:600}
+.aide ul{margin:6px 0;padding-left:20px}
 #viz canvas{width:100%;height:440px;display:block;background:var(--sunken);border-radius:6px;touch-action:none;cursor:grab}
 #viz canvas.drag{cursor:grabbing}
 #viz .vz-ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:.84rem;color:var(--muted)}
@@ -64,10 +65,6 @@ header .row{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;justify-co
 #viz .vz-ponts td,#viz .vz-ponts th{padding:2px 4px;border-top:1px solid var(--line)}
 #viz .vz-leg{display:flex;align-items:center;gap:8px;font-size:.78rem;color:var(--muted)}
 #viz .vz-leg i{display:block;width:120px;height:8px;border-radius:4px;background:linear-gradient(90deg,rgb(250,224,170),rgb(178,34,42))}
-.rng .big-range{font-family:var(--f-mono);font-size:1.05rem}
-.rng .probas{display:flex;flex-wrap:wrap;gap:6px}
-.rng .probas span{font-size:.82rem}
-.rng ul{margin:0;padding-left:18px;font-size:.84rem}
 .modebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .modebar .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .modebar .seg button{font:inherit;font-size:.9rem;font-weight:500;border:0;background:var(--surface);color:var(--ink);padding:7px 16px;min-height:36px;cursor:pointer}
@@ -252,7 +249,10 @@ const MAT=[[12,'Parpaing (blocs béton creux)'],[11,'Blocs béton pleins'],[13,'
 const DOUBL=[[2,'Aucun doublage'],[5,'Doublage connu (plâtre, brique, bois)'],[3,'Doublage indéterminé ou lame d’air < 15 mm'],[4,'Doublage indéterminé, lame d’air > 15 mm'],[1,'Inconnu']];
 const ISO_MODE=[['aucune','Non isolé'],['epaisseur','Isolé, épaisseur d’isolant connue'],['resistance','Isolé, résistance thermique R connue'],['periode','Isolé, année d’isolation connue'],['inconnue','Isolé, caractéristiques inconnues'],['construction','Je ne sais pas (valeur selon l’année de construction)'],['u','U connu (document justificatif, étude thermique)']];
 const ISO_TYPE_MUR=[[3,'Par l’intérieur (ITI)'],[4,'Par l’extérieur (ITE)'],[5,'Répartie (ITR)'],[6,'Intérieur + extérieur']];
-const ISO_TYPE_PL=[[3,'Sous la dalle / sous le plancher'],[4,'Au-dessus / sur le plancher']];
+// Position de l'isolant : la méthode parle d'isolation par l'intérieur (ITI) ou par l'extérieur (ITE). Plancher bas : « extérieur » = en sous-face
+// (le moteur considère par défaut les planchers à isolation inconnue « isolés par l'extérieur (en sous-face) ») ; toiture ou plafond : « intérieur » = côté logement.
+const ISO_TYPE_PB=[[3,'Par l’intérieur (isolant au-dessus du plancher, côté logement)'],[4,'Par l’extérieur (isolant en sous-face : sous la dalle, cave, vide sanitaire)']];
+const ISO_TYPE_PH=[[3,'Par l’intérieur (sous les rampants ou sous le plafond, côté logement)'],[4,'Par l’extérieur (au-dessus : sur le plancher des combles, sarking, toit-terrasse)']];
 const PERIODES=range(1,10).map(i=>[i,lab('periode_isolation',i)]);
 const ADJ_PB=[[5,'Terre-plein'],[3,'Vide sanitaire'],[6,'Sous-sol non chauffé'],[8,'Garage'],[9,'Cellier'],[7,'Autre local non chauffé'],[21,'Autres dépendances'],[22,'Logement chauffé en dessous (aucune déperdition)'],[1,'Extérieur (porche, passage)']];
 const TYPE_PB=[[9,'Dalle béton'],[11,'Entrevous terre cuite et poutrelles béton'],[12,'Entrevous isolant'],[10,'Plancher bois sur solives bois'],[2,'Plancher avec ou sans remplissage'],[8,'Voûtains briques ou moellons'],[1,'Je ne sais pas']];
@@ -286,7 +286,7 @@ const idof=p=>'f-'+p.replace(/\./g,'-');
 const get=(o,p)=>p.split('.').reduce((a,k)=>a==null?a:a[k],o);
 const set=(o,p,v)=>{const ks=p.split('.');const l=ks.pop();const t=ks.reduce((a,k)=>a[k],o);t[l]=v};
 const F=(label,inner,hint,cls)=>`<label class="f ${cls||''}"><span>${label}</span>${inner}${hint?`<small>${hint}</small>`:''}</label>`;
-const num=(p,o={})=>`<input id="${idof(p)}" type="number" inputmode="decimal" step="${o.step??'any'}" min="${o.min??0}" data-p="${p}" data-t="n" value="${esc(get(S,p)??'')}">`;
+const num=(p,o={})=>`<input id="${idof(p)}" type="number" inputmode="decimal" step="${o.step??'any'}" min="${o.min??0}" data-p="${p}" data-t="n"${o.r?' data-r="1"':''} value="${esc(get(S,p)??'')}">`;
 const txt=(p)=>`<input id="${idof(p)}" type="text" data-p="${p}" data-t="s" value="${esc(get(S,p)??'')}">`;
 const sel=(p,list,o={})=>`<select id="${idof(p)}" data-p="${p}" data-t="${o.t||'k'}"${o.r?' data-r="1"':''}>${list.map(([k,l])=>`<option value="${esc(k)}"${String(k)===String(get(S,p))?' selected':''}>${esc(l)}</option>`).join('')}</select>`;
 const chk=(p,label,o={})=>`<label class="chk"><input id="${idof(p)}" type="checkbox" data-p="${p}" data-t="b"${o.r?' data-r="1"':''}${get(S,p)?' checked':''}>${label}</label>`;
@@ -303,7 +303,7 @@ const btn=(act,label,cls='',extra='')=>`<button type="button" class="btn ${cls}"
 
 function isoHtml(p,kind){
   const m=get(S,p+'.mode');
-  const typeList=kind==='mur'?ISO_TYPE_MUR:ISO_TYPE_PL;
+  const typeList={mur:ISO_TYPE_MUR,pb:ISO_TYPE_PB,ph:ISO_TYPE_PH}[kind];
   let h=F('Isolation',sel(p+'.mode',ISO_MODE,{r:1}),null,'wide');
   if(m==='epaisseur'||m==='resistance'||m==='periode'||m==='u') h+=F('Position de l’isolant',sel(p+'.type',typeList));
   if(m==='u') h+=F('U de la paroi (W/m²·K)',num(p+'.u',{step:0.01}),'Coefficient de transmission thermique, tel qu’indiqué par le document');
@@ -315,6 +315,13 @@ function isoHtml(p,kind){
 const murOpts=()=>S.murs.map((m,i)=>[i,m.nom||('Mur '+(i+1))]);
 
 /* ---------- formulaire ---------- */
+function liaisonsChamps(){
+  const n=+S.niveaux>1;
+  return '<div class="grid">'
+   +'<label class="chk wide"><input id="f-interLourd" type="checkbox" data-p="interLourd" data-t="b"'+(S.interLourd&&n?' checked':'')+(n?'':' disabled')+'>Plancher intermédiaire lourd (dalle béton, entrevous terre cuite et poutrelles béton)</label>'
+   +F('Longueur de refends (m)',num('refends',{step:0.5}),'Murs porteurs intérieurs (refends) : longueur cumulée de leur jonction avec les murs extérieurs. Facultatif.','wide')
+   +'</div><p class="help">'+(n?'Un plancher intermédiaire lourd et des refends créent des ponts thermiques avec les murs extérieurs (méthode 3CL) ; un plancher en bois ou léger n’en crée pas.':'Le plancher intermédiaire n’existe qu’à partir de 2 niveaux chauffés.')+'</p>';
+}
 function secLogement(){
   const z=Open3CL.zoneFromCode(S.cp);
   const zl=z?Open3CL.ZONE_LABEL[z]:null;
@@ -324,9 +331,9 @@ function secLogement(){
     ${F('Altitude',sel('alt',altOptions()),altHint())}
     ${F('Année de construction',num('annee',{step:1}))}
     ${F('Surface habitable (m²)',num('sh'))}
-    ${F('Niveaux chauffés',num('niveaux',{step:1,min:1}))}
+    ${F('Niveaux chauffés',num('niveaux',{step:1,min:1,r:1}))}
     ${F('Hauteur sous plafond (m)',num('hsp',{step:0.05}))}
-  </div></div></details>`;
+  </div>${liaisonsChamps()}</div></details>`;
 }
 const ALTS=[[1,'Moins de 400 m'],[2,'400 à 800 m'],[3,'Plus de 800 m']];
 function altOptions(){
@@ -371,18 +378,23 @@ function secPb(){
     ${F('Surface (m²)',num(`pbs.${i}.surface`))}
     ${per?F('Périmètre (m)',num(`pbs.${i}.perimetre`),'Longueur de dalle en contact avec le sol ou le vide sanitaire'):''}
     ${F('Type de plancher',sel(`pbs.${i}.type`,TYPE_PB))}
-    ${isoHtml(`pbs.${i}.iso`,'pl')}
+    ${isoHtml(`pbs.${i}.iso`,'pb')}
     </div></div>`}).join('');
   return `<details class="sec" open><summary><h2>Plancher bas</h2><span class="sum">${S.pbs.reduce((a,p)=>a+(+p.surface||0),0).toFixed(0)} m²</span></summary><div class="body">${cards}<div class="row-actions">${btn('add-pb','Ajouter un plancher bas','small')}</div></div></details>`;
 }
+const AIDE_COMBLES='<details class="aide"><summary>Comment décrire des combles aménagés ?</summary><div class="help"><p>Décrivez la toiture en autant de parties que nécessaire (« Ajouter une toiture »), chacune avec sa propre isolation :</p><ul>'
+  +'<li><b>Les rampants</b> (partie inclinée dont les pièces sont habitées) : « Au-dessus du plafond » = <i>Toiture directement sur l’extérieur</i>, type de plafond = <i>Combles aménagés sous rampant</i>, surface = surface des rampants (mesurée suivant la pente, pas au sol), isolation <i>par l’intérieur</i> avec l’épaisseur d’isolant.</li>'
+  +'<li><b>Le plafond plat</b> sous des combles non aménagés (partie centrale ou bout de comble) : <i>Combles perdus</i> ; surface = surface au sol de ces combles.</li>'
+  +'<li><b>Les petits murs verticaux</b> (genouillères) : à ajouter dans « Murs » avec leur longueur et leur hauteur.</li></ul>'
+  +'<p>Rattachez ensuite chaque mur à la toiture voisine (champ « Toiture » du mur) : cela sert au calcul des ponts thermiques.</p></div></details>';
 function secPh(){
   const cards=S.phs.map((p,i)=>`<div class="card"><header>${F('Nom',txt(`phs.${i}.nom`))}${S.phs.length>1?btn('del-ph','Supprimer','del small',`data-i="${i}"`):''}</header><div class="grid">
     ${F('Au-dessus du plafond',sel(`phs.${i}.adj`,ADJ_PH,{r:1}),null,'wide')}
     ${F('Surface (m²)',num(`phs.${i}.surface`),[11,12,13].includes(+p.adj)?'Surface du plafond (au sol des combles)':'Surface de la toiture')}
     ${F('Type de plafond',sel(`phs.${i}.type`,TYPE_PH))}
-    ${isoHtml(`phs.${i}.iso`,'pl')}
+    ${isoHtml(`phs.${i}.iso`,'ph')}
     </div></div>`).join('');
-  return `<details class="sec" open><summary><h2>Toiture et plafond</h2><span class="sum">${S.phs.reduce((a,p)=>a+(+p.surface||0),0).toFixed(0)} m²</span></summary><div class="body">${cards}<div class="row-actions">${btn('add-ph','Ajouter une toiture','small')}</div></div></details>`;
+  return `<details class="sec" open><summary><h2>Toiture et plafond</h2><span class="sum">${S.phs.reduce((a,p)=>a+(+p.surface||0),0).toFixed(0)} m²</span></summary><div class="body">${AIDE_COMBLES}${cards}<div class="row-actions">${btn('add-ph','Ajouter une toiture','small')}</div></div></details>`;
 }
 function secBaies(){
   const cards=S.baies.map((b,i)=>`<div class="card"><header>${F('Nom',txt(`baies.${i}.nom`))}${btn('del-baie','Supprimer','del small',`data-i="${i}"`)}</header><div class="grid">
@@ -535,8 +547,8 @@ function secSimple(){
     ${F('Altitude',sel('alt',altOptions()),altHint())}
     ${F('Année de construction',num('annee',{step:1}))}
     ${F('Surface habitable (m²)',num('sh'))}
-    ${F('Niveaux chauffés',num('niveaux',{step:1,min:1}))}
-  </div>`)
+    ${F('Niveaux chauffés',num('niveaux',{step:1,min:1,r:1}))}
+  </div>${liaisonsChamps()}`)
   +sec('Isolation',`<div class="grid">
     ${F('Murs',sel('simple.isoMurs',ISO_MURS),null,'wide')}
     ${F('Type de combles',sel('simple.comble',COMBLES),null,'wide')}
