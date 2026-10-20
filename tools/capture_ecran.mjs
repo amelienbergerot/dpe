@@ -82,7 +82,11 @@ try {
     await dormir(1200);
   }
   const texte = opt('texte');
-  if (texte) console.log('texte :', await evaluer(`document.querySelector(${JSON.stringify(texte)})?.textContent.replace(/\s+/g, ' ').slice(0, 400)`));
+  if (texte)
+    console.log(
+      'texte :',
+      await evaluer(`document.querySelector(${JSON.stringify(texte)})?.textContent.split(/[ \u0009\u000a\u000d]+/).join(' ').slice(0, 400)`)
+    );
   const vers = opt('vers');
   if (vers) {
     await evaluer(`document.querySelector(${JSON.stringify(vers)})?.scrollIntoView({ block: 'start' })`);
