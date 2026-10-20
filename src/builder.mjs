@@ -48,6 +48,10 @@ export function isolationFields(iso, kind) {
       out.enum_methode_saisie_u_id = '5';
       out.resistance_isolation = Number(iso.resistance);
       break;
+    case 'u': // U saisi directement (document justificatif, étude thermique)
+      out.enum_methode_saisie_u_id = '9';
+      out[{ mur: 'umur_saisi', pb: 'upb_saisi', ph: 'uph_saisi' }[kind] ?? 'umur_saisi'] = Number(iso.u);
+      break;
     case 'periode':
       out.enum_methode_saisie_u_id = '7';
       out.enum_periode_isolation_id = s(iso.periode);
@@ -103,7 +107,9 @@ export function buildDpe(st) {
       surface_paroi_totale: round(brute),
       surface_paroi_opaque: round(opaque),
       enum_materiaux_structure_mur_id: mat,
-      enum_methode_saisie_u0_id: mat === '1' ? '1' : '2',
+      // U0 : saisi (m.u0), non demandé quand U est saisi, sinon table selon le matériau
+      enum_methode_saisie_u0_id: Number(m.u0) > 0 ? '3' : m.isolation?.methode === 'u' ? '5' : mat === '1' ? '1' : '2',
+      ...(Number(m.u0) > 0 ? { umur0_saisi: Number(m.u0) } : {}),
       paroi_ancienne: m.enduit ? 1 : 0,
       enum_type_doublage_id: s(m.doublage ?? '2'),
       ...isolationFields(m.isolation, 'mur')
@@ -183,7 +189,9 @@ export function buildDpe(st) {
       reference: `porte_${p._i}`,
       enum_type_adjacence_id: s(p.adjacence ?? '1'),
       surface_porte: Number(p.surface) * Number(p.nombre ?? 1),
-      enum_methode_saisie_uporte_id: '1',
+      // U de la porte : valeur forfaitaire selon le type, ou U justifié saisi
+      enum_methode_saisie_uporte_id: Number(p.u) > 0 ? '2' : '1',
+      ...(Number(p.u) > 0 ? { uporte_saisi: Number(p.u) } : {}),
       enum_type_porte_id: s(p.type ?? '1'),
       nb_porte: Number(p.nombre ?? 1),
       enum_type_pose_id: s(p.pose ?? '2'),

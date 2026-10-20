@@ -51,18 +51,18 @@ export const APPOINT_IDS=[22,26,30,34,38,42,21,25,29,33,37,41,23,27,31,35,39,43,
 export { FAM, JOULE, EAU_EM, ECS_FAM, famCh, famEcs, ecsIdFor };
 
 /* ---------- état par défaut ---------- */
-export const mkMur=(nom,orientation,longueur,hauteur)=>({nom,orientation,longueur,hauteur,adjacence:1,materiau:12,epaisseur:20,doublage:3,enduit:false,iso:{mode:'epaisseur',type:3,epaisseur:6,resistance:2,periode:3},pb:0,ph:0});
+export const mkMur=(nom,orientation,longueur,hauteur)=>({nom,orientation,longueur,hauteur,adjacence:1,materiau:12,epaisseur:20,doublage:3,enduit:false,iso:{mode:'epaisseur',type:3,epaisseur:6,resistance:2,periode:3,u:0.5},pb:0,ph:0});
 export const SAMPLE=()=>({
   cp:'35000',alt:1,annee:1975,sh:100,niveaux:2,hsp:2.5,
   murs:[mkMur('Façade sud','sud',10,5),mkMur('Façade nord','nord',10,5),mkMur('Pignon est','est',5,5),mkMur('Pignon ouest','ouest',5,5)],
-  pbs:[{nom:'Dalle sur terre-plein',adj:5,surface:50,perimetre:30,type:9,iso:{mode:'construction',type:3,epaisseur:5,resistance:1.5,periode:3}}],
-  phs:[{nom:'Combles perdus',adj:11,surface:50,type:4,iso:{mode:'epaisseur',type:3,epaisseur:20,resistance:5,periode:3}}],
+  pbs:[{nom:'Dalle sur terre-plein',adj:5,surface:50,perimetre:30,type:9,iso:{mode:'construction',type:3,epaisseur:5,resistance:1.5,periode:3,u:0.5}}],
+  phs:[{nom:'Combles perdus',adj:11,surface:50,type:4,iso:{mode:'epaisseur',type:3,epaisseur:20,resistance:5,periode:3,u:0.5}}],
   baies:[
     {nom:'Fenêtres sud',mur:0,largeur:1.2,hauteur:1.2,nombre:4,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'},
     {nom:'Fenêtres nord',mur:1,largeur:1,hauteur:1.2,nombre:2,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'},
     {nom:'Fenêtre est',mur:2,largeur:0.8,hauteur:1.2,nombre:1,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'},
     {nom:'Fenêtre ouest',mur:3,largeur:0.8,hauteur:1.2,nombre:1,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'}],
-  portes:[{nom:'Porte d’entrée',mur:1,surface:2,nombre:1,type:1,pose:2,joints:'oui'}],
+  portes:[{nom:'Porte d’entrée',mur:1,surface:2,nombre:1,type:1,pose:2,joints:'oui',u:''}],
   vent:{type:1,traversant:true},
   ch:[{fam:'gaz',modele:88,surface:'',emIdx:0,haute:false,reg:true,interm:3,per:3,puissance:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:true}],
   ecs:{fam:'ballon',modele:69,volume:200,pieces:false,hors:false},
@@ -84,6 +84,7 @@ export function isoOut(i){
     case 'epaisseur':return {type:String(i.type),methode:'epaisseur',epaisseur:+i.epaisseur||0};
     case 'resistance':return {type:String(i.type),methode:'resistance',resistance:+i.resistance||0};
     case 'periode':return {type:String(i.type),methode:'periode',periode:String(i.periode)};
+    case 'u':return {type:String(i.type),methode:'u',u:+i.u||0};
     case 'inconnue':return {type:'9',methode:'inconnue'};
     default:return {type:'1',methode:'construction'};
   }
@@ -99,7 +100,7 @@ export function toEngine(S){
     return {nom:p.nom,adjacence:String(p.adj),surface:+p.surface,surfaceAiu:+p.surface,surfaceAue:comble?+p.surface*1.15:+p.surface,type:String(p.type),cfgLnc:lncCfg(p.iso),isolation:isoOut(p.iso)}});
   st.baies=S.baies.map(b=>({nom:b.nom,mur:+b.mur,orientation:S.murs[+b.mur]?.orientation||'sud',largeur:+b.largeur,hauteur:+b.hauteur,nombre:+b.nombre||1,
     vitrage:String(b.vitrage),menuiserie:String(b.menuiserie),type:String(b.type),fermeture:String(b.fermeture),pose:String(b.pose),gaz:String(b.gaz),lame:+b.lame||16,vir:!!b.vir,joints:jn(b.joints)}));
-  st.portes=S.portes.map(p=>({nom:p.nom,mur:+p.mur,surface:+p.surface,nombre:+p.nombre||1,type:String(p.type),pose:String(p.pose),joints:jn(p.joints)}));
+  st.portes=S.portes.map(p=>({nom:p.nom,mur:+p.mur,surface:+p.surface,nombre:+p.nombre||1,type:String(p.type),pose:String(p.pose),joints:jn(p.joints),u:+p.u||undefined}));
   st.ventilation={type:String(S.vent.type),plusieursFacades:!!S.vent.traversant};
   st.chauffages=S.ch.map((c,i)=>{const f=famCh(c.fam);
     const o={surface:+c.surface||undefined,energie:f.e,intermittence:+c.interm||1,periodeEmetteur:+c.per||3,puissance:+c.puissance||undefined,ventouse:!!c.ventouse,horsVolumeChauffe:!!c.hors};
@@ -135,6 +136,8 @@ export function validate(S){
   }
   if(S.pv&&S.pv.on&&!(Number.isInteger(+S.pv.modules)&&+S.pv.modules>0&&+S.pv.modules<=200))return 'Photovoltaïque : indiquez un nombre de panneaux entier entre 1 et 200.';
   if(!S.murs.length||!S.pbs.length||!S.phs.length)return 'Il faut au moins un mur, un plancher bas et une toiture.';
+  for(const [nom,liste] of [['mur',S.murs],['plancher',S.pbs],['toiture',S.phs]])for(const x of liste)if(x.iso&&x.iso.mode==='u'&&!(+x.iso.u>0&&+x.iso.u<=6))return `U de « ${x.nom} » : indiquez une valeur entre 0 et 6 W/m²·K.`;
+  for(const p of S.portes)if(p.u!==''&&p.u!==undefined&&p.u!==null&&!(+p.u>0&&+p.u<=6))return `U de la porte « ${p.nom} » : indiquez une valeur entre 0 et 6 W/m²·K, ou laissez vide.`;
   for(const m of S.murs)if(!(+m.longueur>0)||!(+m.hauteur>0))return `Le mur « ${m.nom} » n’a pas de dimensions.`;
   for(const p of S.pbs)if(!(+p.surface>0))return `Le plancher « ${p.nom} » n’a pas de surface.`;
   for(const p of S.phs)if(!(+p.surface>0))return `La toiture « ${p.nom} » n’a pas de surface.`;

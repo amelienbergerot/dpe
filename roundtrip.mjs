@@ -22,7 +22,8 @@ function isoOf(de, kind) {
   if (m === '5' || m === '6') return { type, methode: 'resistance', resistance: de.resistance_isolation };
   if (m === '7') return { type, methode: 'periode', periode: de.enum_periode_isolation_id };
   if (m === '8') return { type, methode: 'construction', periode: de.enum_periode_isolation_id };
-  return null; // saisie directe de U : non exprimable
+  if (m === '9' || m === '10') return { type, methode: 'u', u: Number(de.umur_saisi ?? de.upb_saisi ?? de.uph_saisi) }; // U saisi directement
+  return null;
 }
 
 function dpeToState(d) {
@@ -41,9 +42,9 @@ function dpeToState(d) {
     st.murs.push({ nom: de.description, orientation: INV[de.enum_orientation_id], longueur: de.surface_paroi_totale / hsp, hauteur: hsp,
       surfaceOpaque: de.surface_paroi_opaque, adjacence: de.enum_type_adjacence_id, cfgLnc: de.enum_cfg_isolation_lnc_id,
       surfaceAiu: de.surface_aiu, surfaceAue: de.surface_aue, materiau: de.enum_materiaux_structure_mur_id,
-      epaisseur: de.epaisseur_structure, doublage: de.enum_type_doublage_id, enduit: !!(de.paroi_ancienne || de.enduit_isolant_paroi_ancienne), isolation: iso || { methode: 'inconnue' },
+      epaisseur: de.epaisseur_structure, doublage: de.enum_type_doublage_id, enduit: !!(de.paroi_ancienne || de.enduit_isolant_paroi_ancienne), u0: String(de.enum_methode_saisie_u0_id) === '3' ? de.umur0_saisi : undefined, isolation: iso || { methode: 'inconnue' },
       plancherBas: 0, plancherHaut: 0 });
-    if (String(de.enum_methode_saisie_u0_id) === '3' || String(de.enum_methode_saisie_u0_id) === '4') reasons.push('u0_mur_saisi');
+    if (String(de.enum_methode_saisie_u0_id) === '4') reasons.push('u0_mur_surisole_ite'); // U0 avec isolation antérieure : non géré
   });
   arr(env.plancher_bas_collection, 'plancher_bas').forEach((p) => { const de = p.donnee_entree; const iso = isoOf(de); if (!iso) reasons.push('u_pb_saisi');
     st.planchersBas.push({ nom: de.description, adjacence: de.enum_type_adjacence_id, cfgLnc: de.enum_cfg_isolation_lnc_id, surfaceAiu: de.surface_aiu, surfaceAue: de.surface_aue,
@@ -62,8 +63,7 @@ function dpeToState(d) {
       retourIsolation: !!de.presence_retour_isolation, dormant: de.largeur_dormant, joints: de.presence_joint === undefined ? undefined : !!de.presence_joint, doubleFenetre: !!de.double_fenetre, masqueProche: de.tv_coef_masque_proche_id }); });
   arr(env.porte_collection, 'porte').forEach((p) => { const de = p.donnee_entree;
     let mi = refToIdx[de.reference_paroi]; if (mi == null) mi = Math.max(0, murs.findIndex((m) => m.enum_type_adjacence_id === '1'));
-    if (String(de.enum_methode_saisie_uporte_id) !== '1') reasons.push('u_porte_saisi');
-    st.portes.push({ nom: de.description, mur: mi, surface: de.surface_porte, nombre: 1, adjacence: de.enum_type_adjacence_id, type: de.enum_type_porte_id, pose: de.enum_type_pose_id,
+    st.portes.push({ nom: de.description, mur: mi, surface: de.surface_porte, nombre: 1, u: String(de.enum_methode_saisie_uporte_id) !== '1' ? de.uporte_saisi : undefined, adjacence: de.enum_type_adjacence_id, type: de.enum_type_porte_id, pose: de.enum_type_pose_id,
       retourIsolation: !!de.presence_retour_isolation, dormant: de.largeur_dormant, joints: de.presence_joint === undefined ? undefined : !!de.presence_joint }); });
   const v = arr(L.ventilation_collection, 'ventilation'); if (v.length !== 1) reasons.push('ventilation_multiple');
   else st.ventilation = { type: v[0].donnee_entree.enum_type_ventilation_id, plusieursFacades: !!v[0].donnee_entree.plusieurs_facade_exposee };

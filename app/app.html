@@ -224,7 +224,7 @@ const ORIENT=[['sud','Sud'],['nord','Nord'],['est','Est'],['ouest','Ouest']];
 const ADJ_MUR=[[1,'Extérieur'],[8,'Garage'],[9,'Cellier'],[6,'Sous-sol non chauffé'],[7,'Autre local non chauffé'],[10,'Véranda ou loggia fermée']];
 const MAT=[[12,'Parpaing (blocs béton creux)'],[11,'Blocs béton pleins'],[13,'Béton banché'],[10,'Briques creuses'],[15,'Brique alvéolaire (monomur)'],[8,'Briques pleines'],[9,'Briques pleines doubles avec lame d’air'],[2,'Pierre (moellons, un seul matériau)'],[3,'Pierre avec remplissage tout venant'],[4,'Pisé ou terre crue'],[6,'Pan de bois avec remplissage'],[5,'Pan de bois sans remplissage'],[7,'Bois massif (rondins)'],[16,'Béton cellulaire avant 2013'],[17,'Béton cellulaire depuis 2013'],[18,'Ossature bois isolée, 2006 et après'],[24,'Ossature bois isolée, 2001-2005'],[26,'Ossature bois isolée, avant 2001'],[19,'Sandwich béton / isolant / béton'],[1,'Je ne sais pas']];
 const DOUBL=[[2,'Aucun doublage'],[5,'Doublage connu (plâtre, brique, bois)'],[3,'Doublage indéterminé ou lame d’air < 15 mm'],[4,'Doublage indéterminé, lame d’air > 15 mm'],[1,'Inconnu']];
-const ISO_MODE=[['aucune','Non isolé'],['epaisseur','Isolé, épaisseur d’isolant connue'],['resistance','Isolé, résistance thermique R connue'],['periode','Isolé, année d’isolation connue'],['inconnue','Isolé, caractéristiques inconnues'],['construction','Je ne sais pas (valeur selon l’année de construction)']];
+const ISO_MODE=[['aucune','Non isolé'],['epaisseur','Isolé, épaisseur d’isolant connue'],['resistance','Isolé, résistance thermique R connue'],['periode','Isolé, année d’isolation connue'],['inconnue','Isolé, caractéristiques inconnues'],['construction','Je ne sais pas (valeur selon l’année de construction)'],['u','U connu (document justificatif, étude thermique)']];
 const ISO_TYPE_MUR=[[3,'Par l’intérieur (ITI)'],[4,'Par l’extérieur (ITE)'],[5,'Répartie (ITR)'],[6,'Intérieur + extérieur']];
 const ISO_TYPE_PL=[[3,'Sous la dalle / sous le plancher'],[4,'Au-dessus / sur le plancher']];
 const PERIODES=range(1,10).map(i=>[i,lab('periode_isolation',i)]);
@@ -270,7 +270,8 @@ function isoHtml(p,kind){
   const m=get(S,p+'.mode');
   const typeList=kind==='mur'?ISO_TYPE_MUR:ISO_TYPE_PL;
   let h=F('Isolation',sel(p+'.mode',ISO_MODE,{r:1}),null,'wide');
-  if(m==='epaisseur'||m==='resistance'||m==='periode') h+=F('Position de l’isolant',sel(p+'.type',typeList));
+  if(m==='epaisseur'||m==='resistance'||m==='periode'||m==='u') h+=F('Position de l’isolant',sel(p+'.type',typeList));
+  if(m==='u') h+=F('U de la paroi (W/m²·K)',num(p+'.u',{step:0.01}),'Coefficient de transmission thermique, tel qu’indiqué par le document');
   if(m==='epaisseur') h+=F('Épaisseur d’isolant (cm)',num(p+'.epaisseur'));
   if(m==='resistance') h+=F('Résistance R (m²·K/W)',num(p+'.resistance',{step:0.1}));
   if(m==='periode') h+=F('Année de l’isolation',sel(p+'.periode',PERIODES));
@@ -371,6 +372,7 @@ function secPortes(){
     ${F('Surface d’une porte (m²)',num(`portes.${i}.surface`,{step:0.1}))}
     ${F('Nombre',num(`portes.${i}.nombre`,{step:1,min:1}))}
     ${F('Type',sel(`portes.${i}.type`,PORTE),null,'wide')}
+    ${F('U de la porte (W/m²·K)',num(`portes.${i}.u`,{step:0.1}),'Facultatif : valeur d’un document justificatif ; sinon valeur selon le type')}
     ${F('Pose',sel(`portes.${i}.pose`,POSE))}
     ${F('Joints d’étanchéité',sel(`portes.${i}.joints`,[['oui','Oui'],['non','Non'],['ns','Ne sait pas (traité comme non)']],{t:'s'}))}
     </div></div>`).join('');
@@ -743,7 +745,7 @@ form.addEventListener('click',e=>{
   const a=b.dataset.act,i=+b.dataset.i;
   if(a==='mode-avance'&&S.mode!=='avance'){S.mode='avance';renderForm();schedule();return}
   if(a==='mode-simple'&&S.mode!=='simple'){ask('Revenir au mode simple ? Les réglages détaillés (murs, planchers, fenêtres, portes, installations de chauffage supplémentaires) seront remplacés par vos réponses simples.',()=>{S=Open3CL.applySimple({...S,mode:'simple'});elaguerIncertitudes(['murs.','pbs.','phs.','baies.','portes.']);renderForm();recalc();tbMsg('Mode simple.')});return}
-  const iso=()=>({mode:'construction',type:3,epaisseur:10,resistance:2,periode:3});
+  const iso=()=>({mode:'construction',type:3,epaisseur:10,resistance:2,periode:3,u:0.5});
   if(a==='add-mur')S.murs.push(mkMur('Mur '+(S.murs.length+1),'sud',10,(+S.hsp||2.5)*(+S.niveaux||1)));
   if(a==='del-mur'){S.murs.splice(i,1);S.baies.forEach(x=>{x.mur=+x.mur===i?0:(+x.mur>i?x.mur-1:x.mur)});S.portes.forEach(x=>{x.mur=+x.mur===i?0:(+x.mur>i?x.mur-1:x.mur)})}
   if(a==='add-pb')S.pbs.push({nom:'Plancher bas '+(S.pbs.length+1),adj:3,surface:20,perimetre:18,type:10,iso:iso()});
@@ -752,7 +754,7 @@ form.addEventListener('click',e=>{
   if(a==='del-ph'){S.phs.splice(i,1);S.murs.forEach(m=>{if(+m.ph>=S.phs.length)m.ph=0})}
   if(a==='add-baie')S.baies.push({nom:'Fenêtres '+(S.baies.length+1),mur:0,largeur:1.2,hauteur:1.2,nombre:1,vitrage:2,menuiserie:5,type:4,fermeture:4,pose:2,gaz:1,lame:16,vir:false,joints:'oui'});
   if(a==='del-baie')S.baies.splice(i,1);
-  if(a==='add-porte')S.portes.push({nom:'Porte '+(S.portes.length+1),mur:0,surface:2,nombre:1,type:1,pose:2,joints:'oui'});
+  if(a==='add-porte')S.portes.push({nom:'Porte '+(S.portes.length+1),mur:0,surface:2,nombre:1,type:1,pose:2,joints:'oui',u:''});
   if(a==='del-porte')S.portes.splice(i,1);
   if(a==='add-ecs'&&(S.ecsExtra||[]).length<MAX_ECS_EXTRA)(S.ecsExtra=S.ecsExtra||[]).push(mkEcsExtra());
   if(a==='del-ecs')S.ecsExtra.splice(i,1);

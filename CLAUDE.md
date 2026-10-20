@@ -7,7 +7,7 @@ Application web (fichier HTML unique) qui estime le DPE d'une maison individuell
     npm install
     node build_app.mjs            # -> dist/estimateur-dpe.html (bundle esbuild + app/app.html)
     node test_synth.mjs           # maison synthétique, calcul en Node
-    npm test                      # 336 tests (unitaires + UI jsdom, node:test), reconstruit dist/ avant ; npm run test:coverage pour la couverture
+    npm test                      # 350 tests (unitaires + UI jsdom, node:test), reconstruit dist/ avant ; npm run test:coverage pour la couverture
 node package_deploy.mjs       # tests + build + archive de déploiement -> releases/estimateur-dpe-<version>-<date>.zip
 node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'import de playwright)
 
@@ -29,12 +29,12 @@ node smoke_ui.mjs             # test Chromium/Playwright de la page (adapter l'i
 - `validate_maisons.mjs`, `strip_check.mjs`, `ablate_fields.mjs`, `check_zones.mjs` : validations du moteur.
 - `scratch_debug/` : scripts de mise au point, jetables.
 
-## Résultats de validation (50 maisons reproductibles sur 130)
-EP à ±10 % : 56/56 ; même étiquette énergie 45/56, à une étiquette près 54/56 ; biais médian ≈ −0,4 % (voir validation/README.md).
+## Résultats de validation (66 maisons reproductibles sur 130)
+EP à ±10 % : 66/66 ; même étiquette énergie 51/66, à une étiquette près 64/66 ; biais médian ≈ −0,4 % (voir validation/README.md).
 Exclus : chaudières saisies à la plaque, vérandas, climatisation, solaire thermique, U saisis directement, générateurs génériques.
 
 ## Pistes
-- Gérer les cas exclus (`carac_*_saisies`, clim, solaire thermique, vérandas, U saisis) ; le photovoltaïque est géré.
+- Gérer les cas exclus (`carac_*_saisies`, clim, solaire thermique, vérandas) ; les U saisis sont gérés ; le photovoltaïque est géré.
 - Masques solaires, murs mitoyens, plusieurs plafonds/planchers avec rattachement mur par mur plus fin.
 - Tester l'UI sur mobile (barre de résultat fixe en bas sous 960 px) et en thème sombre.
 - Les familles de générateurs (`FAM`, `ECS_FAM` dans `src/form.mjs`) mappent des plages d'ids d'énumération ; contrôlées contre `enums.js` par `test/catalogues.test.mjs`.

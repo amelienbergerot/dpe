@@ -41,7 +41,7 @@ export const DEFAULT_SIMPLE = () => ({
 
 const nombre = (v, def) => (Number.isFinite(Number(v)) && v !== '' && v !== null ? Number(v) : def);
 const entier = (v) => Math.max(0, Math.min(MAX_FENETRES, Math.round(nombre(v, 0))));
-const isoBase = { type: 3, epaisseur: 6, resistance: 2, periode: 3 };
+const isoBase = { type: 3, epaisseur: 6, resistance: 2, periode: 3, u: 0.5 };
 
 const isoMur = (code) =>
   ({ aucune: { ...isoBase, mode: 'aucune' }, moins10: { ...isoBase, mode: 'epaisseur', epaisseur: 6 }, plus10: { ...isoBase, mode: 'epaisseur', epaisseur: 12 } })[code] ?? { ...isoBase, mode: 'construction' };
@@ -94,7 +94,7 @@ export function applySimple(S) {
     .map(({ o, i, n }) => ({
       nom: `Fenêtres ${o}`, mur: i, ...SURFACE_FENETRE, nombre: n, vitrage: nombre(sm.vitrage, 2), menuiserie: annee < 1990 ? 3 : 5, type: 4, fermeture: 4, pose: 2, gaz: 1, lame: 16, vir: false, joints: 'oui'
     }));
-  const portes = [{ nom: 'Porte d’entrée', mur: 1, surface: 2, nombre: 1, type: 1, pose: 2, joints: 'oui' }];
+  const portes = [{ nom: 'Porte d’entrée', mur: 1, surface: 2, nombre: 1, type: 1, pose: 2, joints: 'oui', u: '' }];
   const per = annee < 1981 ? 1 : annee <= 2000 ? 2 : 3;
   const ch = S.ch.slice(0, 1).map((c) => ({ ...c, per }));
   const ecsExtra = [];

@@ -11,7 +11,7 @@ export const MAX_TEXTE = 1_000_000;
 const MAX_CHAINE = 200;
 const LIMITES = { murs: [1, 50], pbs: [1, 20], phs: [1, 20], baies: [0, 100], portes: [0, 50], ch: [1, 10] };
 const ORIENTATIONS = ['sud', 'nord', 'est', 'ouest'];
-const MODES_ISO = ['aucune', 'epaisseur', 'resistance', 'periode', 'inconnue', 'construction'];
+const MODES_ISO = ['aucune', 'epaisseur', 'resistance', 'periode', 'inconnue', 'construction', 'u'];
 
 const estObjet = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
 
