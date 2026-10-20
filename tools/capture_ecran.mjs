@@ -1,5 +1,5 @@
 // Capture d'écran de la page construite dans Chrome (émulation d'un écran de téléphone ou de bureau, thème clair ou sombre), par le protocole DevTools.
-//   node tools/capture_ecran.mjs [--largeur=390] [--hauteur=844] [--mobile] [--sombre] [--pleine-page] [--clic=<sélecteur>]... [--vers=<sélecteur à faire défiler>] [--mesure] [--sortie=refs/capture.png] [fichier.html]
+//   node tools/capture_ecran.mjs [--largeur=390] [--hauteur=844] [--mobile] [--sombre] [--pleine-page] [--clic=<sélecteur>]... [--vers=<sélecteur à faire défiler>] [--stockage=<export .json à charger comme sauvegarde locale>] [--texte=<sélecteur> : affiche son texte] [--mesure] [--sortie=refs/capture.png] [fichier.html]
 // --mesure : affiche la largeur de défilement du document (un débordement horizontal est un défaut) et la liste des éléments qui dépassent à droite.
 // Dépend de Chrome installé (variable CHROME pour le chemin) ; sert au contrôle visuel de l'interface, pas aux tests automatiques.
 import { spawn } from 'node:child_process';
@@ -69,6 +69,11 @@ try {
   await cdp('Emulation.setDeviceMetricsOverride', { width: largeur, height: hauteur, deviceScaleFactor: drapeau('mobile') ? 2 : 1, mobile: drapeau('mobile') });
   if (drapeau('mobile')) await cdp('Emulation.setTouchEmulationEnabled', { enabled: true });
   await cdp('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-color-scheme', value: drapeau('sombre') ? 'dark' : 'light' }] });
+  const stockage = opt('stockage');
+  if (stockage) {
+    const brut = fs.readFileSync(stockage, 'utf8');
+    await cdp('Page.addScriptToEvaluateOnNewDocument', { source: `try { localStorage.setItem('dpe-maison-v1', ${JSON.stringify(brut)}); } catch (e) {}` });
+  }
   await cdp('Page.navigate', { url: pathToFileURL(path.resolve(fichier)).href });
   await dormir(2500);
   const evaluer = async (expression) => (await cdp('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true })).result.value;
@@ -76,6 +81,8 @@ try {
     await evaluer(`document.querySelector(${JSON.stringify(clic)})?.click()`);
     await dormir(1200);
   }
+  const texte = opt('texte');
+  if (texte) console.log('texte :', await evaluer(`document.querySelector(${JSON.stringify(texte)})?.textContent.replace(/\s+/g, ' ').slice(0, 400)`));
   const vers = opt('vers');
   if (vers) {
     await evaluer(`document.querySelector(${JSON.stringify(vers)})?.scrollIntoView({ block: 'start' })`);

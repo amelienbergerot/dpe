@@ -15,8 +15,20 @@ test('politique de sécurité de contenu : déclarée, restrictive, sans « unsa
   assert.match(csp, /form-action 'none'/);
   assert.match(csp, /base-uri 'none'/);
   const script = /script-src ([^;]+)/.exec(csp)[1];
-  assert.doesNotMatch(script, /unsafe-inline|unsafe-eval|https?:|\*/);
+  assert.doesNotMatch(script, /unsafe-inline|https?:|\*/);
   assert.doesNotMatch(csp, /https?:\/\//);
+});
+
+// Le moteur évalue par eval des critères de ses tables (« ≥ 150 », « Pn ≤ 70 ») : la politique doit autoriser eval si et seulement si le moteur l'utilise.
+// (Un oubli donnait « call to eval() blocked by CSP » : « Calcul impossible » pour certains logements, invisible dans jsdom qui n'applique pas les CSP.)
+test('unsafe-eval autorisé si et seulement si le bundle du moteur utilise eval', () => {
+  const bundle = readFileSync('dist/engine.bundle.js', 'utf8');
+  const utiliseEval = /[^\w.$]eval\(|new Function\(/.test(bundle);
+  assert.equal(
+    utiliseEval,
+    /script-src [^;]*'unsafe-eval'/.test(csp),
+    utiliseEval ? 'le moteur utilise eval : script-src doit contenir unsafe-eval' : 'le moteur n’utilise plus eval : retirer unsafe-eval'
+  );
 });
 
 test('chaque script en ligne a son empreinte SHA-256 dans la politique (fins de ligne normalisées comme le fait le navigateur)', () => {

@@ -55,7 +55,10 @@ const empreintes = [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].map(
 );
 if (!empreintes.length) throw new Error('aucun script en ligne trouvé pour la politique de sécurité');
 if (/<script\s[^>]*src=/i.test(page)) throw new Error('script externe interdit par la politique de sécurité');
-const csp = `default-src 'none'; script-src ${empreintes.join(' ')}; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
+// Le moteur Open3CL évalue par `eval` des critères de ses tables (« ≥ 150 », « Pn ≤ 70 ») : sans 'unsafe-eval' les calculs qui touchent ces lignes échouent.
+// Le risque reste limité : les scripts en ligne sont verrouillés par empreinte, et les textes évalués viennent des tables du moteur, jamais de la saisie.
+const utiliseEval = /[^\w.$]eval\(|new Function\(/.test(bundle);
+const csp = `default-src 'none'; script-src ${empreintes.join(' ')}${utiliseEval ? " 'unsafe-eval'" : ''}; style-src 'unsafe-inline'; font-src data:; img-src data:; connect-src 'none'; form-action 'none'; base-uri 'none'`;
 page = page.replace('__CSP__', () => csp);
 
 writeFileSync('dist/estimateur-dpe.html', page);

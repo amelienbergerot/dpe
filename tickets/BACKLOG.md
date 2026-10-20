@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0057**
+Prochain identifiant libre : **T-0058**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
@@ -11,6 +11,7 @@ Prochain identifiant libre : **T-0057**
 (rien)
 
 ## Terminé
+- T-0057 — CSP : unsafe-eval autorisé quand le moteur utilise eval (calcul impossible pour certains logements, régression de T-0052) ; tests Chrome réels — 2026-10-20
 - T-0001 — Interface mobile (feuille de résultats, cibles tactiles, pincement 3D) et thème sombre contrôlés en émulation Chrome ; bureau identique au pixel — 2026-10-20
 - T-0050 — ESLint et Prettier (npm run check) ; code reformaté dans un commit sans changement fonctionnel — 2026-10-20
 - T-0047 — Documentation resynchronisée : plus de chiffres recopiés (tests, précision, Node), BACKLOG complet, architecture à jour, test anti-dérive — 2026-10-20
