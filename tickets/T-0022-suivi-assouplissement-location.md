@@ -18,4 +18,5 @@ Quand un texte est promulgué : mettre à jour `INTERDICTIONS_LOCATION` dans `sr
 - 2026-10-20 : ticket créé en clôturant T-0011.
 
 ## Décisions / tests / problèmes
-(à compléter)
+- 2026-10-20 — vérification faite (recherche web, sources de presse) : le projet de loi « Relance logement » annoncé le 23 avril 2026 (location des logements F et G maintenue contre un engagement de travaux, sursis de 3 à 5 ans) n'est **pas adopté** à notre connaissance ; antécédents : proposition de loi Gacquerre adoptée par le Sénat le 01/04/2025, proposition rejetée par l'Assemblée le 29/01/2025. Le calendrier de la loi Climat et Résilience (G 2025, F 2028, E 2034) reste donc la règle et reste celui du panneau « Évolutions réglementaires », qui mentionne le projet non voté.
+- **Statut : en veille (IDEA).** Rien à coder tant qu'aucun texte n'est promulgué ; à revérifier avant chaque mise en production (Légifrance, JORF) puis adapter `INTERDICTIONS_LOCATION` et les tests de `test/reglementation.test.mjs`.
