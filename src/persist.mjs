@@ -1,6 +1,7 @@
 // Sauvegarde de la saisie : sérialisation JSON (export/import), lecture défensive d'un fichier non fiable, localStorage.
 // Sans DOM : le stockage est passé en paramètre pour pouvoir être testé.
 import { SAMPLE, FAM, ECS_FAM } from './form.mjs';
+import { cheminValide, lire } from './uncertainty.mjs';
 import { applySimple, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS } from './simple.mjs';
 
 export const STORAGE_KEY = 'dpe-maison-v1';
@@ -96,7 +97,9 @@ function normaliser(etat) {
   for (const x of [...out.baies, ...out.portes]) if (!(+x.mur >= 0 && +x.mur < out.murs.length)) x.mur = 0;
   for (const c of out.ch) if (!FAM.some((f) => f.k === c.fam)) Object.assign(c, { fam: def.ch[0].fam, modele: def.ch[0].modele });
   if (!ECS_FAM.some((f) => f.k === out.ecs.fam)) Object.assign(out.ecs, { fam: def.ecs.fam, modele: def.ecs.modele });
-  return out.mode === 'simple' ? applySimple(out) : out; // en mode simple le détail est toujours regénéré : cohérence garantie
+  const final = out.mode === 'simple' ? applySimple(out) : out;
+  final.incertitudes = nettoyerIncertitudes(etat.incertitudes, final);
+  return final; // en mode simple le détail est toujours regénéré : cohérence garantie
 }
 
 /** Enregistre dans un stockage de type localStorage. @returns {boolean} false si le stockage est indisponible. */
@@ -122,4 +125,33 @@ export function loadFromStorage(storage) {
 /** Nom de fichier d'export : dpe-maison-AAAA-MM-JJ.json */
 export function exportFileName(date = new Date()) {
   return `dpe-maison-${date.toISOString().slice(0, 10)}.json`;
+}
+
+const MAX_INCERTITUDES = 30;
+const DETAIL_SIMPLE = /^(murs|pbs|phs|baies|portes)\./;
+
+/**
+ * Champs incertains d'un fichier non fiable : chemin sûr désignant une valeur simple de l'état, valeurs candidates
+ * bornées (12 maximum). Les entrées invalides sont ignorées ; en mode simple, les champs du détail (regénéré) aussi.
+ */
+export function nettoyerIncertitudes(brut, etat) {
+  const out = {};
+  if (!estObjet(brut)) return out;
+  for (const [chemin, spec] of Object.entries(brut).slice(0, MAX_INCERTITUDES)) {
+    if (!cheminValide(chemin) || !estObjet(spec)) continue;
+    if (etat.mode === 'simple' && DETAIL_SIMPLE.test(chemin)) continue;
+    const actuel = lire(etat, chemin);
+    if (actuel === undefined || actuel === null || typeof actuel === 'object') continue;
+    if (Array.isArray(spec.valeurs)) {
+      const valeurs = [];
+      for (const v of spec.valeurs) {
+        const ok = (typeof v === 'number' && Number.isFinite(v)) || (typeof v === 'string' && v.length <= 50);
+        if (ok && !valeurs.some((x) => String(x) === String(v)) && valeurs.length < 12) valeurs.push(v);
+      }
+      out[chemin] = { valeurs };
+    } else if (Number.isFinite(spec.min) && Number.isFinite(spec.max)) {
+      out[chemin] = { min: spec.min, max: spec.max, n: Number.isInteger(spec.n) && spec.n >= 2 && spec.n <= 12 ? spec.n : 5 };
+    }
+  }
+  return out;
 }

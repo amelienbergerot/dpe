@@ -35,6 +35,18 @@ h3{font-size:1rem;font-weight:700}
 header .row{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;justify-content:space-between}
 .notice{background:var(--warn-bg);color:var(--warn-ink);border-radius:6px;padding:10px 14px;font-size:.88rem}
 .notice b{font-weight:600}
+.unc{font:inherit;font-size:.78rem;line-height:1;border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:10px;padding:2px 7px;margin-left:6px;cursor:pointer}
+.unc[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.unc-panel{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;background:var(--accent-soft);border-radius:5px;padding:6px 8px;font-size:.82rem}
+.unc-panel label{display:inline-flex;gap:4px;align-items:center;color:var(--ink)}
+.unc-panel input[type=number]{width:5.5em}
+.unc-hint{flex:1 1 100%;color:var(--muted);font-size:.76rem}
+.rng{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:8px;margin-top:12px}
+.rng h3{margin:0;font-size:.95rem}
+.rng .big-range{font-family:var(--f-mono);font-size:1.05rem}
+.rng .probas{display:flex;flex-wrap:wrap;gap:6px}
+.rng .probas span{font-size:.82rem}
+.rng ul{margin:0;padding-left:18px;font-size:.84rem}
 .modebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .modebar .seg{display:inline-flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
 .modebar .seg button{font:inherit;font-size:.9rem;font-weight:500;border:0;background:var(--surface);color:var(--ink);padding:7px 16px;min-height:36px;cursor:pointer}
@@ -151,6 +163,7 @@ footer a{color:var(--accent)}
 
   <aside id="resultats" aria-live="polite">
     <div class="res" id="res"></div>
+    <div class="rng" id="rng" hidden></div>
     <p class="small-print">Chaque champ correspond à une donnée du formulaire officiel : le moteur retrouve lui-même les valeurs forfaitaires (U des parois, rendements, ponts thermiques) à partir de vos choix.</p>
   </aside>
 </div>
@@ -229,6 +242,7 @@ const VENT=opts('type_ventilation',[1,2,25,3,4,5,6,7,8,9,13,14,15,19,20,26,27,28
 
 /* catalogues de générateurs, état par défaut, conversion et validation : voir src/form.mjs (global Open3CL) */
 const {FAM,JOULE,EAU_EM,ECS_FAM,APPOINT_IDS,famCh,famEcs,ecsIdFor,SAMPLE,mkMur,defaultState}=Open3CL;
+const {calculerFourchette,specsActives,valeursCandidates,nbCombinaisons,MAX_COMBINAISONS}=Open3CL;
 const {ISO_MURS,ISO_TOITURE,ISO_PLANCHER,COMBLES,VITRAGES,VENTILATIONS,FACADES}=Open3CL;
 const INTERM=[[1,'Aucune programmation'],[3,'Programmateur central avec minimum de température'],[2,'Programmateur central sans minimum de température'],[4,'Programmation par pièce'],[5,'Programmation par pièce avec détection de présence']];
 const PER_EM=[[3,'Après 2000'],[2,'1981 à 2000'],[1,'Avant 1981']];
@@ -456,9 +470,97 @@ function secSimple(){
   ${sep?chk('ecs.pieces','Pièces d’eau éloignées du chauffe-eau (réseau long)'):''}
   </div></details>`;
 }
+/* ---------- champs incertains : valeurs candidates ou intervalle -> fourchette de résultats ---------- */
+const UNC_EXCLU=/(^cp$|\.fam$|\.nom$|ecsMixte|^mode$)/;
+const uncVal=v=>{if(typeof v==='string'&&v.trim()!==''&&!Number.isNaN(Number(v)))return Number(v);return v};
+function decorerIncertains(){
+  S.incertitudes=S.incertitudes||{};
+  document.querySelectorAll('#form label.f').forEach(lab=>{
+    const ctl=lab.querySelector('select[data-p],input[type=number][data-p]');if(!ctl)return;
+    const p=ctl.dataset.p;if(UNC_EXCLU.test(p))return;
+    const lib=lab.querySelector(':scope>span');if(!lib)return;
+    const spec=S.incertitudes[p];
+    const b=document.createElement('button');b.type='button';b.className='unc';b.dataset.unc=p;b.textContent='≈';
+    b.title='Je ne suis pas sûr de cette valeur : calculer une fourchette';b.setAttribute('aria-pressed',spec?'true':'false');b.setAttribute('aria-label','Valeur incertaine : '+lib.textContent);
+    lib.appendChild(b);
+    if(!spec)return;
+    const panel=document.createElement('div');panel.className='unc-panel';panel.dataset.uncPanel=p;
+    if(ctl.tagName==='SELECT'){
+      const vals=new Set((spec.valeurs||[]).map(String));
+      panel.innerHTML=[...ctl.options].map(o=>'<label><input type="checkbox" data-unc-val="'+esc(p)+'" value="'+esc(o.value)+'"'+(vals.has(o.value)?' checked':'')+'>'+esc(o.textContent)+'</label>').join('')
+        +'<span class="unc-hint">Cochez toutes les valeurs possibles (au moins deux).</span>';
+    }else{
+      panel.innerHTML='<label>de <input type="number" step="any" data-unc-num="'+esc(p)+'" data-k="min" value="'+esc(spec.min??'')+'"></label><label>à <input type="number" step="any" data-unc-num="'+esc(p)+'" data-k="max" value="'+esc(spec.max??'')+'"></label>'
+        +'<label>en <input type="number" step="1" min="2" max="12" data-unc-num="'+esc(p)+'" data-k="n" value="'+esc(spec.n??5)+'"> valeurs</label><span class="unc-hint">Intervalle réparti en valeurs régulières.</span>';
+    }
+    lab.appendChild(panel);
+  });
+}
+function incertitudeInit(p){
+  const cur=get(S,p);
+  const el=document.getElementById(idof(p));
+  if(el&&el.tagName==='SELECT')return {valeurs:[cur]};
+  const v=Number(cur);return {min:Number.isFinite(v)?v:'',max:Number.isFinite(v)?v:'',n:5};
+}
+function elaguerIncertitudes(prefixes){
+  const inc=S.incertitudes||{};
+  for(const p of Object.keys(inc)){
+    if((prefixes&&prefixes.some(x=>p.startsWith(x)))||Open3CL.lire(S,p)===undefined)delete inc[p];
+  }
+}
+const rangeLabel=p=>{const el=document.getElementById(idof(p));const sp=el&&el.closest('label.f')&&el.closest('label.f').querySelector(':scope>span');
+  return sp?sp.firstChild.textContent.trim():p};
+let rangeRun=0,rangeTimer=null;
+function renderRange(f){
+  const box=document.getElementById('rng');
+  if(!f||!f.resume){box.hidden=true;box.innerHTML='';return}
+  const r=f.resume;
+  const pct=x=>Math.round(x*100);
+  const chips=[...LET].map((l,i)=>r.finales[l]>0.005?'<span>'+chipHtml(i)+' '+pct(r.finales[l])+' %</span>':'').join('');
+  const infl=r.influents.filter(x=>x.part>0.05).slice(0,3).map(x=>'<li>'+esc(rangeLabel(x.chemin))+' : '+pct(x.part)+' % de la dispersion</li>').join('');
+  box.hidden=false;
+  box.innerHTML='<h3>Fourchette (champs incertains ≈ : '+f.champs.length+')</h3>'
+   +'<div class="big-range">'+fmt(r.ep.min)+' – '+fmt(r.ep.max)+' kWh ep/m²/an</div>'
+   +'<div class="small-print">Médiane '+fmt(r.ep.mediane)+' · 80 % des cas entre '+fmt(r.ep.p10)+' et '+fmt(r.ep.p90)+' · climat '+fmt(r.ges.min)+' – '+fmt(r.ges.max)+' kg CO₂/m²/an</div>'
+   +'<div><b>Étiquette finale</b> (probabilité, valeurs candidates équiprobables)</div><div class="probas">'+chips+'</div>'
+   +(infl?'<div><b>Ce qui pèse le plus</b></div><ul>'+infl+'</ul>':'')
+   +'<div class="small-print">'+r.n+' combinaison'+(r.n>1?'s':'')+' calculée'+(r.n>1?'s':'')+(f.echantillonne?' (échantillon de '+f.combinaisons+')':'')+(r.ignores?' · '+r.ignores+' ignorée'+(r.ignores>1?'s':'')+' (non calculables)':'')+'. Le calcul a lui-même une marge d’environ ±5 à 10 % par rapport aux DPE réels.</div>';
+}
+function launchRange(){
+  clearTimeout(rangeTimer);
+  const id=++rangeRun;
+  const specs=specsActives(S.incertitudes);
+  if(!specs.length){renderRange(null);return}
+  const box=document.getElementById('rng');
+  box.hidden=false;box.innerHTML='<h3>Fourchette</h3><div class="small-print" id="rng-prog">Calcul de '+Math.min(nbCombinaisons(specs),MAX_COMBINAISONS)+' combinaisons…</div>';
+  rangeTimer=setTimeout(()=>{
+    calculerFourchette(structuredClone(S),S.incertitudes,{annule:()=>id!==rangeRun,onProgress:(fait,total)=>{const e=document.getElementById('rng-prog');if(e&&id===rangeRun)e.textContent='Calcul de la fourchette… '+Math.round(fait/total*100)+' %'}})
+      .then(f=>{if(id===rangeRun)renderRange(f)})
+      .catch(e=>{if(id===rangeRun){box.hidden=false;box.innerHTML='<div class="err">Fourchette impossible : '+esc(e.message||String(e))+'</div>'}});
+  },250);
+}
+document.getElementById('form').addEventListener('click',e=>{
+  const b=e.target.closest('[data-unc]');if(!b)return;
+  const p=b.dataset.unc;S.incertitudes=S.incertitudes||{};
+  if(S.incertitudes[p])delete S.incertitudes[p];else S.incertitudes[p]=incertitudeInit(p);
+  renderForm();recalc();
+});
+document.getElementById('form').addEventListener('change',e=>{
+  const c=e.target;
+  if(c.dataset&&c.dataset.uncVal){
+    const p=c.dataset.uncVal,spec=S.incertitudes[p];if(!spec)return;
+    const vals=[...document.querySelectorAll('input[data-unc-val]')].filter(x=>x.dataset.uncVal===p&&x.checked).map(x=>uncVal(x.value));
+    spec.valeurs=vals;recalc();
+  }
+  if(c.dataset&&c.dataset.uncNum){
+    const p=c.dataset.uncNum,spec=S.incertitudes[p];if(!spec)return;
+    spec[c.dataset.k]=c.value===''?'':Number(c.value);recalc();
+  }
+});
 function renderForm(focusId){
   const open={};document.querySelectorAll('#form details.sec').forEach((d,i)=>open[i]=d.open);
   document.getElementById('form').innerHTML=secMode()+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secVent(),secChauffage(),secEcs()].join(''));
+  decorerIncertains();
   if(Object.keys(open).length)document.querySelectorAll('#form details.sec').forEach((d,i)=>{if(i in open)d.open=open[i]});
   if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true})}
 }
@@ -544,8 +646,8 @@ function recalc(){
   updateInfos();
   if(!ls||!Open3CL.saveToStorage(ls,S))tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
   const bad=validate();
-  if(bad){renderError(bad);return}
-  try{const {result,messages}=Open3CL.compute(toEngine());renderResult(result,messages)}
+  if(bad){renderError(bad);renderRange(null);return}
+  try{const {result,messages}=Open3CL.compute(toEngine());renderResult(result,messages);launchRange()}
   catch(e){renderError(e.message||String(e))}
 }
 const schedule=()=>{clearTimeout(timer);timer=setTimeout(recalc,120)};
@@ -581,7 +683,7 @@ form.addEventListener('click',e=>{
   const b=e.target.closest('[data-act]');if(!b)return;
   const a=b.dataset.act,i=+b.dataset.i;
   if(a==='mode-avance'&&S.mode!=='avance'){S.mode='avance';renderForm();schedule();return}
-  if(a==='mode-simple'&&S.mode!=='simple'){ask('Revenir au mode simple ? Les réglages détaillés (murs, planchers, fenêtres, portes, installations de chauffage supplémentaires) seront remplacés par vos réponses simples.',()=>{S=Open3CL.applySimple({...S,mode:'simple'});renderForm();recalc();tbMsg('Mode simple.')});return}
+  if(a==='mode-simple'&&S.mode!=='simple'){ask('Revenir au mode simple ? Les réglages détaillés (murs, planchers, fenêtres, portes, installations de chauffage supplémentaires) seront remplacés par vos réponses simples.',()=>{S=Open3CL.applySimple({...S,mode:'simple'});elaguerIncertitudes(['murs.','pbs.','phs.','baies.','portes.']);renderForm();recalc();tbMsg('Mode simple.')});return}
   const iso=()=>({mode:'construction',type:3,epaisseur:10,resistance:2,periode:3});
   if(a==='add-mur')S.murs.push(mkMur('Mur '+(S.murs.length+1),'sud',10,(+S.hsp||2.5)*(+S.niveaux||1)));
   if(a==='del-mur'){S.murs.splice(i,1);S.baies.forEach(x=>{x.mur=+x.mur===i?0:(+x.mur>i?x.mur-1:x.mur)});S.portes.forEach(x=>{x.mur=+x.mur===i?0:(+x.mur>i?x.mur-1:x.mur)})}
@@ -595,6 +697,7 @@ form.addEventListener('click',e=>{
   if(a==='del-porte')S.portes.splice(i,1);
   if(a==='add-ch')S.ch.push({fam:'joule',modele:0,surface:'',emIdx:0,haute:false,reg:true,interm:1,per:3,puissance:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:false});
   if(a==='del-ch')S.ch.splice(i,1);
+  if(/^(add|del)-/.test(a)){const pre={mur:'murs.',pb:'pbs.',ph:'phs.',baie:'baies.',porte:'portes.',ch:'ch.'}[a.replace(/^(add|del)-/,'')];if(pre)elaguerIncertitudes([pre])}
   renderForm();schedule();
 });
 

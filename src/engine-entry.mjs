@@ -8,3 +8,5 @@ export { FAM, JOULE, EAU_EM, ECS_FAM, APPOINT_IDS, famCh, famEcs, ecsIdFor, SAMP
 export { STORAGE_KEY, serialize, parseState, saveToStorage, loadFromStorage, exportFileName } from './persist.mjs';
 export { defaultState } from './form.mjs';
 export { applySimple, geometrie, ventilationId, validateSimple, DEFAULT_SIMPLE, FACADES, ISO_MURS, ISO_TOITURE, ISO_PLANCHER, COMBLES, VITRAGES, VENTILATIONS, MAX_FENETRES } from './simple.mjs';
+export { calculerFourchette, specsActives, valeursCandidates, nbCombinaisons, cheminValide, lire, MAX_COMBINAISONS } from './uncertainty.mjs';
+export { nettoyerIncertitudes } from './persist.mjs';

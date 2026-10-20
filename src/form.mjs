@@ -66,7 +66,7 @@ export const SAMPLE=()=>({
   vent:{type:1,traversant:true},
   ch:[{fam:'gaz',modele:88,surface:'',emIdx:0,haute:false,reg:true,interm:3,per:3,puissance:'',ventouse:false,hors:false,appoint:{on:false,gen:34},ecsMixte:true}],
   ecs:{fam:'ballon',modele:69,volume:200,pieces:false,hors:false},
-  mode:'avance',simple:DEFAULT_SIMPLE()
+  mode:'avance',simple:DEFAULT_SIMPLE(),incertitudes:{}
 });
 /** État du premier chargement et de la réinitialisation : maison d'exemple en mode simple. */
 export const defaultState=()=>applySimple({...SAMPLE(),mode:'simple'});

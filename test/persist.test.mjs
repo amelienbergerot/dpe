@@ -198,3 +198,41 @@ test('import : mode inconnu -> avancé ; codes simples invalides -> valeurs par 
   assert.equal(r.mode, 'avance');
   assert.deepEqual(r.simple, SAMPLE().simple);
 });
+
+// ---------- champs incertains (T-0009)
+test('incertitudes : aller-retour dans l’export', () => {
+  const s = defaultState();
+  s.incertitudes = { 'simple.isoMurs': { valeurs: ['aucune', 'plus10'] }, annee: { min: 1950, max: 2000, n: 4 } };
+  assert.deepEqual(parseState(exporte(s)).incertitudes, s.incertitudes);
+});
+test('incertitudes : entrées dangereuses ou invalides ignorées, valeurs bornées', () => {
+  const s = defaultState();
+  s.incertitudes = {
+    '__proto__.x': { valeurs: [1, 2] }, 'a.constructor.b': { valeurs: [1, 2] }, 'chemin invalide!': { valeurs: [1, 2] },
+    'champ.inexistant': { valeurs: [1, 2] }, murs: { valeurs: [1, 2] }, sh: 'texte', annee: { min: 'a', max: 3 },
+    'simple.vitrage': { valeurs: [1, 2, 3, 1, { x: 1 }, null, 'y'.repeat(51), ...Array.from({ length: 30 }, (_, i) => 100 + i)] },
+    niveaux: { min: 1, max: 3, n: 99 }
+  };
+  const r = parseState(exporte(s)).incertitudes;
+  assert.deepEqual(Object.keys(r).sort(), ['niveaux', 'simple.vitrage']);
+  assert.equal(r['simple.vitrage'].valeurs.length, 12);
+  assert.deepEqual(r['simple.vitrage'].valeurs.slice(0, 3), [1, 2, 3]);
+  assert.deepEqual(r.niveaux, { min: 1, max: 3, n: 5 });
+  assert.equal(({}).x, undefined);
+});
+test('incertitudes : au plus 30 entrées ; absentes (anciens fichiers) -> objet vide', () => {
+  const s = SAMPLE();
+  delete s.incertitudes;
+  assert.deepEqual(parseState(exporte(s)).incertitudes, {});
+  const s2 = SAMPLE();
+  s2.incertitudes = Object.fromEntries(Array.from({ length: 80 }, (_, i) => [`murs.0.iso.epaisseur${i}`, { min: 1, max: 2 }]));
+  assert.deepEqual(parseState(exporte(s2)).incertitudes, {});
+});
+test('incertitudes : en mode simple, les champs du détail regénéré sont écartés', () => {
+  const s = defaultState();
+  s.incertitudes = { 'murs.0.longueur': { min: 5, max: 9 }, 'simple.isoToiture': { valeurs: ['aucune', '20cm'] } };
+  assert.deepEqual(Object.keys(parseState(exporte(s)).incertitudes), ['simple.isoToiture']);
+  const a = SAMPLE();
+  a.incertitudes = { 'murs.0.longueur': { min: 5, max: 9 } };
+  assert.deepEqual(Object.keys(parseState(exporte(a)).incertitudes), ['murs.0.longueur']);
+});
