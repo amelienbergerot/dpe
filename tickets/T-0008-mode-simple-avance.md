@@ -1,6 +1,6 @@
 # T-0008 — Mode simple et mode avancé du formulaire
 
-- **Statut :** TODO
+- **Statut :** IN_PROGRESS
 - **Priorité :** P1
 - **Dépendances :** aucune (précède T-0009)
 
@@ -48,6 +48,12 @@ Option « Préciser » (repliée) : isolation du plancher bas (−11 à +2), sur
 - La liste ci-dessus convient-elle (12 questions) ? Ajouter/retirer des champs ?
 - Surface vitrée par défaut 15 % et répartition égale sur les 4 façades : acceptable pour le mode simple ?
 - En mode simple, l'altitude est-elle posée à tout le monde ou seulement quand le code postal est en zone de montagne ?
+
+## Décisions utilisateur (2026-10-20) et avancement
+- Liste des 12 questions validée ; **ajouter** : combles perdus / aménagés ; fenêtres = **nombre de fenêtres par façade** (sud, nord, est, ouest) au lieu de 15 % de la surface ; altitude demandée **systématiquement**.
+- Fait (non commité avant ce jour, non testé, non branché) : `src/simple.mjs` (`DEFAULT_SIMPLE`, `applySimple`, `geometrie`, `ventilationId`, `validateSimple`) : dérive murs / planchers / toiture / fenêtres / porte / ventilation depuis `S.simple`.
+- Reste à faire : (1) `src/form.mjs` : `SAMPLE()` gagne `mode:'avance'` et `simple:DEFAULT_SIMPLE()`, `defaultState()` = exemple en mode simple (premier chargement et réinitialisation), `validate` appelle `validateSimple` en mode simple ; (2) `src/persist.mjs` : gabarit `mode`/`simple`, `mode` absent = `avance` (anciens fichiers), ré-application de `applySimple` à l'import en mode simple ; (3) `src/engine-entry.mjs` : exports ; (4) `app/app.html` : bascule Simple/Avancé (retour avancé -> simple avec confirmation), section simple (logement + altitude, isolation murs / combles / toiture / plancher, vitrage + fenêtres par façade, ventilation, chauffage, eau chaude, bloc « Préciser » : émetteurs, appoint bois, pièces d'eau éloignées), `onChange` qui appelle `applySimple` en mode simple ; (5) tests : `test/simple.test.mjs`, persistance, jsdom (bascule, résultat identique simple/avancé à données égales) ; (6) vérifier les valeurs par défaut sur les DPE ADEME (T-0018), notamment le facteur de rampant 1,15 (hypothèse non mesurée).
+- Suggestions d'autres options simples proposées à l'utilisateur : pièces d'eau éloignées (+20 kWh/m²), isolation du plancher bas (−11), type d'émetteurs (+13), poêle bois d'appoint (+4) ; menuiserie et volets (±3) restent en avancé.
 
 ## Journal
 - 2026-10-20 : ticket créé à partir du pitch utilisateur.
