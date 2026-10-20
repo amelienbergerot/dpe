@@ -91,6 +91,7 @@ input:focus-visible,select:focus-visible,button:focus-visible,summary:focus-visi
 .btn.small{padding:4px 10px;min-height:30px;font-size:.82rem}
 .row-actions{display:flex;gap:8px;flex-wrap:wrap}
 .help{font-size:.84rem;color:var(--muted);margin:0;max-width:72ch}
+.help.warn{background:var(--warn-bg);color:var(--warn-ink);padding:.5rem .7rem;border-radius:6px}
 hr{border:0;border-top:1px solid var(--line);margin:0}
 /* résultats */
 aside{position:sticky;top:max(12px,env(safe-area-inset-top,0px));display:flex;flex-direction:column;gap:14px;min-width:0}
@@ -404,7 +405,7 @@ function chauffageCard(c,i){
   if(f.em==='eau'){
     em=F('Émetteurs',sel(`ch.${i}.emIdx`,EAU_EM.map((e,k)=>[k,e.l]),{t:'i'}),null,'wide')+chk(`ch.${i}.haute`,'Départ à haute température (≥ 65 °C : anciennes chaudières, radiateurs fonte)');
   }
-  if(f.em==='joule') em=chk(`ch.${i}.reg`,'Régulation pièce par pièce (thermostats)');
+  if(f.em==='joule') em='<p class="help wide">La régulation est celle du type d’émetteur choisi (ex. « sans régulation » pour un plancher ou plafond rayonnant).</p>';
   const combustion=f.comb;
   return `<div class="card"><header><h3>Installation ${i+1}</h3>${S.ch.length>1?btn('del-ch','Supprimer','del small',`data-i="${i}"`):''}</header><div class="grid">
     ${F('Type de chauffage',sel(`ch.${i}.fam`,FAM.map(x=>[x.k,x.nom]),{t:'s',r:1}),null,'wide')}
@@ -418,6 +419,7 @@ function chauffageCard(c,i){
     ${f.k.startsWith('pac')?F('SCOP / COP de la PAC',num(`ch.${i}.scop`,{step:0.1}),'Facultatif : valeur de la fiche technique ; sinon valeur forfaitaire'):''}
     ${combustion?chk(`ch.${i}.ventouse`,'Chaudière étanche (ventouse)'):''}
     ${chk(`ch.${i}.hors`,'Générateur hors volume chauffé (garage, cellier)')}
+    <p class="help wide">Ventouse et position hors volume ne jouent que sur les pertes à l’arrêt récupérables, donc surtout pour les chaudières anciennes : l’effet est nul pour un générateur récent.</p>
     </div>
     <hr>
     <div class="grid">
@@ -450,6 +452,7 @@ function climChamps(){
 function secVeranda(){
   const v=S.veranda;
   const corps=chk('veranda.on','Le logement a une véranda ou une loggia fermée',{r:1})
+    +(v.on&&!S.murs.some(m=>+m.adjacence===10)?'<p class="help warn">Aucun mur ne donne sur la véranda : la véranda n’est pas prise en compte. Dans « Murs », choisissez « Donne sur : Véranda ou loggia fermée » pour le mur concerné.</p>':'')
     +(v.on?`<div class="grid">${F('Orientation de la véranda',sel('veranda.orientation',VERANDA_ORIENTATIONS,{t:'s'}))}${F('Surface vitrée totale (m²)',num('veranda.surface'),'Toiture et parois vitrées de la véranda')}${F('Menuiserie',sel('veranda.menuiserie',[[5,'PVC'],[3,'Bois'],[6,'Métal avec rupture de pont thermique'],[7,'Métal sans rupture de pont thermique']]))}${F('Vitrage',sel('veranda.vitrage',[[2,'Double vitrage'],[1,'Simple vitrage'],[3,'Triple vitrage']]))}</div>${chk('veranda.vir','Vitrage à isolation renforcée (peu émissif)')}${chk('veranda.isole','Le mur entre le logement et la véranda est isolé')}<p class="help">Indiquez ensuite « Véranda ou loggia fermée » dans « Donne sur » des murs qui la bordent ; leurs fenêtres communiquent avec la véranda.</p>`:'');
   return `<details class="sec"><summary><h2>Véranda ou loggia fermée</h2><span class="sum">${v.on?'oui':'aucune'}</span></summary><div class="body">${corps}</div></details>`;
 }
