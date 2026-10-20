@@ -32,3 +32,6 @@ Exclus : ECS multiples, chaudières saisies à la plaque, vérandas, climatisati
 - Tester l'UI sur mobile (barre de résultat fixe en bas sous 960 px) et en thème sombre.
 - Les familles de générateurs de `app/app.html` (const FAM, ECS_FAM) mappent des plages d'ids d'énumération ; vérifier avec `enums.js` du moteur.
 - Pièges moteur : `presence_joint` non défini = « sans joints » ; `tv_rendement_distribution_ch_id` requis pour émetteurs « sans réseau » ; `pn` par défaut = 1,2·GV·(19−tbase)/0,95³.
+
+## Tickets
+Backlog et règles : `tickets/BACKLOG.md`, `tickets/README.md` (cadre dans `cadre.txt`). Un commit par ticket, préfixé `T-XXXX:`.
