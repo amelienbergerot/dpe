@@ -50,6 +50,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `generique_tv.mjs` | Pour les générateurs « génériques » (113-119, 142 ; ECS 78-84, 119), quelle ligne de table (tv_generateur_combustion_id) les DPE réels retiennent-ils  | — |
 | `iso_types.mjs` | (sans commentaire) | — |
 | `liste_ciblee.mjs` | T-0064 : DPE ciblés sur les points faibles mesurés (H3 ancienne, grandes maisons, solaire thermique), hors XML déjà téléchargés. | — |
+| `liste_consolidation.mjs` | T-0071 : nouvelle liste de DPE à télécharger pour consolider l'outil (hors XML déjà présents). | — |
 | `liste_defis.mjs` | T-0064 : DPE « à challenger » = cas difficiles pour l'outil, hors XML déjà téléchargés. | — |
 | `p_ex.mjs` | (sans commentaire) | — |
 | `periodes.mjs` | (sans commentaire) | — |

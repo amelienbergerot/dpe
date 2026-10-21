@@ -1,0 +1,217 @@
+# A. contrôle aléatoire (échantillon étendu, jamais utilisé pour ajuster)
+2692E1060499E | Chaudière gaz à condensation après 2015 | avant 1948 | E
+2602E0288896R | Chaudière gaz à condensation 2001-2015 | avant 1948 | D
+2659E1718046E | Poêle bûche installé installé de 2007 à 2017 avec label flamme verte | 1978-1982 | D
+2624E2234919O | Poêle bûche installé avant 1990 | avant 1948 | E
+2662E1992924N | Chaudière gaz à condensation 2001-2015 | 1948-1974 | D
+2682E1359287Q | Chaudière gaz à condensation après 2015 | 1948-1974 | E
+2645E2225903P | Radiateur électrique à accumulation | 1978-1982 | D
+2695E0519102I | Chaudière gaz à condensation 2001-2015 | avant 1948 | D
+2677E0319218U | Radiateur électrique à accumulation | 1948-1974 | D
+2626E0023190D | radiateur électrique NFC, NF** et NF*** | avant 1948 | D
+2656E0730037S | PAC air/eau installée avant 2008 | 1948-1974 | B
+2693E0981583Z | Chaudière gaz standard 2001-2015 | avant 1948 | F
+2673E0744432A | Chaudière gaz à condensation après 2015 | 1948-1974 | C
+2634E1787501O | PAC air/eau installée entre 2008 et 2014 | 1948-1974 | B
+2691E1186910C | Chaudière gaz à condensation après 2015 | 1989-2000 | C
+2687E2108526S | Poêle à granulés flamme verte installé à partir de 2020 | avant 1948 | C
+2639E2462113J | Chaudière gaz standard 2001-2015 | 2006-2012 | D
+2602E1048598Z | Panneau rayonnant électrique NFC, NF** et NF*** | avant 1948 | E
+2662E2593640Z | Chaudière gaz basse température 2001-2015 | 1948-1974 | D
+2689E2177177F | radiateur électrique NFC, NF** et NF*** | 1948-1974 | D
+2637E1036352I | Poêle à granulés flamme verte installé entre 2012 et 2019 | 2013-2021 | A
+2625E2577348Y | Panneau rayonnant électrique NFC, NF** et NF*** | 2001-2005 | C
+2642E1397634Z | Chaudière gaz standard 1991-2000 | avant 1948 | F
+2669E1681297D | radiateur électrique NFC, NF** et NF*** | 1948-1974 | C
+2662E0106797E | radiateur électrique NFC, NF** et NF*** | 1983-1988 | D
+2657E1544811F | Chaudière fioul standard après 2015 | avant 1948 | C
+2602E1145528B | Chaudière gaz standard 2001-2015 | avant 1948 | D
+2669E1621225R | radiateur électrique NFC, NF** et NF*** | 1978-1982 | C
+2683E1639732A | PAC air/air installée entre 2008 et 2014 | 1989-2000 | C
+2669E1585644E | radiateur électrique NFC, NF** et NF*** | 1975-1977 | D
+2645E2251603B | PAC air/air installée à partir de 2015 | avant 1948 | C
+2659E0199114S | radiateur électrique NFC, NF** et NF*** | avant 1948 | E
+2680E1671519M | Chaudière fioul basse température 1991-2015 | 2001-2005 | D
+2683E1524062E | Panneau rayonnant électrique NFC, NF** et NF*** | avant 1948 | D
+2691E1470241L | Radiateur électrique à accumulation | 1948-1974 | E
+2672E2540404V | Poêle bûche installé installé à partir de 2018 avec label flamme verte | avant 1948 | D
+2684E0917020L | Chaudière fioul classique 1981-1990 | 1983-1988 | D
+2671E1310277F | Chaudière fioul standard 1991-2015 | avant 1948 | G
+2638E2122034J | radiateur électrique NFC, NF** et NF*** | avant 1948 | F
+2626E1372994R | insert installé avant 1990 | avant 1948 | C
+2660E2197205K | Poêle à granulés flamme verte installé à partir de 2020 | 1948-1974 | D
+2645E1607411L | Chaudière gaz à condensation 2001-2015 | avant 1948 | E
+2669E1877716S | radiateur électrique NFC, NF** et NF*** | 1983-1988 | C
+2657E0514329H | radiateur électrique NFC, NF** et NF*** | 1975-1977 | D
+2659E0787503B | radiateur électrique NFC, NF** et NF*** | avant 1948 | C
+2640E0885085M | Panneau rayonnant électrique NFC, NF** et NF*** | 1948-1974 | D
+2613E1254283J | insert installé installé à partir de 2018 avec label flamme verte | avant 1948 | B
+2659E0429857L | Chaudière gaz à condensation après 2015 | 1989-2000 | C
+2603E2110430S | Chaudière gaz standard 2001-2015 | 1948-1974 | E
+2653E2385719R | radiateur électrique NFC, NF** et NF*** | 1948-1974 | E
+2650E0068407E | radiateur électrique NFC, NF** et NF*** | avant 1948 | E
+2691E1641248Q | Chaudière gaz à condensation après 2015 | 1975-1977 | C
+2634E2157143O | Chaudière bois granulés 2013-2019 | 1948-1974 | E
+2672E0781340N | Chaudière fioul basse température 1991-2015 | avant 1948 | F
+2638E1373354Z | Convecteur électrique NFC, NF** et NF*** | 1948-1974 | C
+2645E0712876G | Chaudière gaz basse température 2001-2015 | avant 1948 | C
+2688E2093374Z | Plancher ou plafond rayonnant électrique sans régulation terminale | 2006-2012 | D
+2637E0792779D | Foyer fermé installé entre 1990 et 2004 | 1948-1974 | D
+2659E0047953V | Chaudière gaz classique avant 1981 | avant 1948 | F
+2687E0719892S | Chaudière gaz à condensation 2001-2015 | 2013-2021 | C
+2659E0823285H | Chaudière gaz standard après 2015 | avant 1948 | D
+2633E1376834Q | Chaudière gaz basse température 2001-2015 | 1989-2000 | C
+2617E0210406K | radiateur électrique NFC, NF** et NF*** | 1978-1982 | D
+2614E1894631E | Chaudière gaz basse température 2001-2015 | 1948-1974 | F
+2691E0231567D | radiateur électrique NFC, NF** et NF*** | 1983-1988 | D
+2689E1481164M | Chaudière gaz à condensation 2001-2015 | 1948-1974 | D
+2667E1152383F | Chaudière gaz à condensation après 2015 | avant 1948 | D
+2659E1165522G | Chaudière gaz à condensation après 2015 | avant 1948 | D
+2679E0783876I | Chaudière gaz à condensation après 2015 | 1989-2000 | D
+2656E2536532H | PAC air/eau installée après 2017 | avant 1948 | A
+2622E0898952D | Poêle bûche installé installé à partir de 2018 avec label flamme verte | avant 1948 | C
+2694E2589004X | PAC air/air installée à partir de 2015 | 1948-1974 | C
+2685E1356354Y | radiateur électrique NFC, NF** et NF*** | 1948-1974 | E
+2616E2328221U | PAC air/eau installée après 2017 | 1989-2000 | C
+2617E0277554A | PAC air/air installée à partir de 2015 | 1948-1974 | B
+2619E0019839Z | Plancher ou plafond rayonnant électrique avec régulation terminale | 2006-2012 | C
+2689E1066392S | Chaudière gaz à condensation après 2015 | avant 1948 | F
+2622E0452186V | Poêle à granulés flamme verte installé à partir de 2020 | après 2021 | B
+2625E1231514C | Foyer fermé installé à partir de 2005 sans label flamme verte | 2001-2005 | C
+2642E0171448Z | autre système à combustion gaz | avant 1948 | E
+2664E0237983W | Panneau rayonnant électrique NFC, NF** et NF*** | 2006-2012 | C
+2644E0960447E | Poêle à granulés flamme verte installé entre 2012 et 2019 | 2013-2021 | B
+2693E1186870Q | Chaudière gaz à condensation après 2015 | 2006-2012 | C
+2681E1866368S | Autres émetteurs à effet joule | 1983-1988 | D
+2677E1679900S | Convecteur électrique NFC, NF** et NF*** | 1975-1977 | E
+2642E1217045G | Chaudière gaz à condensation après 2015 | 1948-1974 | F
+2632E0179238F | Poêle bûche installé installé de 2007 à 2017 avec label flamme verte | avant 1948 | D
+2685E0411060M | radiateur électrique NFC, NF** et NF*** | 2006-2012 | D
+2630E1669910R | Panneau rayonnant électrique NFC, NF** et NF*** | 1983-1988 | B
+2664E0232767G | Chaudière fioul standard 1991-2015 | avant 1948 | E
+2630E2586167I | Chaudière gaz basse température 2001-2015 | 2001-2005 | C
+2688E1935098L | PAC eau/eau installée après 2017 | avant 1948 | A
+2664E0090881C | insert installé à partir de 2005 sans label flamme verte | 1989-2000 | B
+2685E1728844M | PAC air/eau installée entre 2008 et 2014 | 2006-2012 | C
+2644E1516532B | Chaudière gaz à condensation après 2015 | 1975-1977 | C
+2641E0374340M | Chaudière gaz basse température 2001-2015 | avant 1948 | D
+2609E2440900I | Poêle à granulés flamme verte installé à partir de 2020 | avant 1948 | D
+2662E0725011Q | radiateur électrique NFC, NF** et NF*** | 2006-2012 | C
+2662E2485057S | Chaudière gaz à condensation après 2015 | avant 1948 | E
+2626E0698618D | Chaudière gaz standard 2001-2015 | 1978-1982 | D
+# B. générateurs de chauffage peu fréquents (3 maisons par type)
+2654E1479735E | Chaudière bois plaquette 1978-1994 | avant 1948 | E
+2662E0226900N | Chaudière bois plaquette 1978-1994 | 1948-1974 | G
+2662E0057655C | Chaudière bois plaquette 1978-1994 | 1948-1974 | G
+2664E0291145O | Chaudière bois plaquette après 2019 | 1978-1982 | C
+2625E1743096I | Chaudière gpl/propane/butane classique 1986-1990 | 1989-2000 | D
+2674E0606140D | Chaudière gpl/propane/butane classique 1986-1990 | avant 1948 | G
+2662E1454039E | PAC eau glycolée/eau installée entre 2015 et 2016 | 2013-2021 | A
+2622E1517125A | PAC eau glycolée/eau installée entre 2015 et 2016 | 2013-2021 | A
+2630E0072533C | PAC eau glycolée/eau installée entre 2015 et 2016 | 1948-1974 | B
+2612E2500728N | poêle à bois bouilleur granulés installé avant 2012 | 1948-1974 | D
+2667E0425770O | système collectif par défaut en abscence d'information : chaudière fioul pénalisante | 1948-1974 | G
+2644E2137901W | système collectif par défaut en abscence d'information : chaudière fioul pénalisante | avant 1948 | G
+2668E0397101Y | système collectif par défaut en abscence d'information : chaudière fioul pénalisante | 1948-1974 | F
+2663E0871124K | Chaudière charbon 1978-1994 | 1948-1974 | G
+2659E1815300S | Chaudière charbon 1978-1994 | avant 1948 | G
+2659E1827396Y | Chaudière charbon 1978-1994 | avant 1948 | G
+2676E2197019W | générateur à air chaud à combustion standard a partir de 2006 | avant 1948 | D
+2602E2165703O | générateur à air chaud à combustion standard a partir de 2006 | 1948-1974 | E
+2695E2521003N | générateur à air chaud à combustion standard a partir de 2006 | 1948-1974 | E
+2643E2495269T | Chaudière bois plaquette 2004-2012 | avant 1948 | D
+2669E2571254G | Chaudière bois plaquette 2004-2012 | avant 1948 | E
+2644E2036942V | Chaudière gpl/propane/butane classique 1981-1985 | avant 1948 | F
+2669E0234974I | Chaudière gpl/propane/butane classique 1981-1985 | 1978-1982 | E
+2654E2320464X | Chaudière gpl/propane/butane classique 1981-1985 | 1948-1974 | F
+2669E1524220S | PAC géothermique installée entre 2015 et 2016 | 1975-1977 | B
+2614E0545333C | PAC géothermique installée entre 2015 et 2016 | 1948-1974 | C
+2639E1280403Z | PAC géothermique installée entre 2015 et 2016 | 1989-2000 | B
+2633E2067319T | Chaudière gpl/propane/butane basse température 1991-2000 | avant 1948 | F
+2627E0707655T | Chaudière gpl/propane/butane basse température 1991-2000 | 1975-1977 | F
+2654E0216898N | Chaudière gpl/propane/butane basse température après 2015 | 1975-1977 | E
+2631E1236990Y | Chaudière gpl/propane/butane basse température après 2015 | 1948-1974 | F
+2669E1076150G | Chaudière gpl/propane/butane basse température après 2015 | 1948-1974 | F
+2626E1602052P | PAC eau/eau installée avant 2008 | 1983-1988 | C
+2630E1662835O | PAC eau/eau installée avant 2008 | 1983-1988 | B
+2666E1778633S | PAC eau/eau installée avant 2008 | 1975-1977 | D
+2659E2548289P | autre système à combustion gaz | avant 1948 | G
+2659E1496889D | autre système à combustion gaz | 1948-1974 | E
+2616E1961637K | Chaudière(s) bois multi bâtiment modélisée comme un réseau de chaleur | avant 1948 | E
+2669E2422128Q | Chaudière(s) bois multi bâtiment modélisée comme un réseau de chaleur | 1948-1974 | F
+2669E2174896S | Chaudière(s) bois multi bâtiment modélisée comme un réseau de chaleur | 1948-1974 | F
+2646E0979368Z | Chaudière(s) fioul multi bâtiment modélisée comme un réseau de chaleur | avant 1948 | D
+2667E1255728A | Chaudière(s) fioul multi bâtiment modélisée comme un réseau de chaleur | avant 1948 | C
+2678E0702469G | Chaudière(s) fioul multi bâtiment modélisée comme un réseau de chaleur | 1948-1974 | D
+2681E0730171V | PAC eau glycolée/eau installée entre 2008 et 2014 | avant 1948 | A
+2694E1702868T | PAC eau glycolée/eau installée entre 2008 et 2014 | 2013-2021 | A
+2691E1202304E | PAC eau glycolée/eau installée entre 2008 et 2014 | 2006-2012 | B
+2685E1897958W | PAC eau glycolée/eau installée après 2017 | avant 1948 | B
+2633E0063186S | PAC eau glycolée/eau installée après 2017 | avant 1948 | C
+2693E2284880U | PAC eau glycolée/eau installée après 2017 | 2013-2021 | A
+2686E2115049O | Chaudière gpl/propane/butane à condensation 1986-2000 | avant 1948 | D
+2644E0538809I | Chaudière gpl/propane/butane à condensation 1986-2000 | avant 1948 | F
+2653E0983787F | Chaudière gpl/propane/butane à condensation 1986-2000 | 1989-2000 | D
+2633E0131390Y | PAC eau/eau installée entre 2015 et 2016 | 2013-2021 | A
+2644E2158910X | PAC eau/eau installée entre 2015 et 2016 | 2013-2021 | A
+2695E0673776I | PAC eau/eau installée entre 2015 et 2016 | 2013-2021 | A
+2635E2208179N | PAC eau/eau installée entre 2008 et 2014 | 2013-2021 | A
+2667E0189470C | PAC eau/eau installée entre 2008 et 2014 | 2006-2012 | C
+2666E1882637W | PAC eau/eau installée entre 2008 et 2014 | 2013-2021 | A
+2616E2370993W | Cuisinière installé à partir de 2005 sans label flamme verte | avant 1948 | E
+2623E0842079T | Cuisinière installé à partir de 2005 sans label flamme verte | 1948-1974 | C
+2659E2079095R | autre système à combustion bois | avant 1948 | G
+2623E1924604I | autre système à combustion bois | avant 1948 | G
+2644E1298692P | autre système à combustion bois | 1948-1974 | B
+2617E2210209X | autre système à combustion fioul | avant 1948 | G
+2608E1842544P | autre système à combustion fioul | avant 1948 | G
+2629E1759230A | autre système à combustion fioul | 1975-1977 | D
+2659E1689308W | générateur à air chaud à combustion avant 2006 | avant 1948 | G
+2659E0853150Y | générateur à air chaud à combustion avant 2006 | avant 1948 | F
+2691E1802880G | générateur à air chaud à combustion avant 2006 | avant 1948 | G
+2621E0557695V | Chaudière gpl/propane/butane classique avant 1981 | 1948-1974 | G
+# C1. deux générateurs dans une installation (second non bois)
+2685E1534143Z | insert installé installé de 2007 à 2017 avec label flamme verte | 1989-2000 | B
+2621E1216087P | Foyer fermé installé installé de 2007 à 2017 avec label flamme verte | avant 1948 | C
+2645E1157400I | insert installé entre 1990 et 2004 | avant 1948 | D
+2633E0894479N | Foyer fermé installé installé de 2007 à 2017 avec label flamme verte | avant 1948 | C
+2667E1211184U | Poêle bûche installé à partir de 2005 sans label flamme verte | 1948-1974 | C
+2647E0662536E | Poêle bûche installé installé de 2007 à 2017 avec label flamme verte | 2006-2012 | B
+2633E1185666A | Poêle à granulés installée avant 2012 ou sans label flamme verte | 2006-2012 | B
+2647E1618018M | Poêle à granulés flamme verte installé entre 2012 et 2019 | avant 1948 | A
+2683E1519469N | Poêle bûche installé entre 1990 et 2004 | avant 1948 | B
+2660E1829599S | Poêle à granulés flamme verte installé à partir de 2020 | avant 1948 | F
+2681E1102011J | Poêle à granulés flamme verte installé à partir de 2020 | 1989-2000 | C
+2667E2520296G | Poêle bûche installé installé de 2007 à 2017 avec label flamme verte | avant 1948 | D
+2682E2011366P | Poêle à granulés flamme verte installé à partir de 2020 | avant 1948 | B
+2674E1049515A | Poêle bûche installé installé à partir de 2018 avec label flamme verte | avant 1948 | C
+2631E2186245T | insert installé avant 1990 | 1948-1974 | C
+# C2. deux eaux chaudes
+
+# C3. deuxième installation avec deux générateurs
+2629E2001792I | radiateur électrique NFC, NF** et NF*** | avant 1948 | E
+2692E2396922B | radiateur électrique NFC, NF** et NF*** | 2006-2012 | C
+2638E0126228P | Plancher ou plafond rayonnant électrique avec régulation terminale | 2001-2005 | D
+2656E0967507E | Autres émetteurs à effet joule | avant 1948 | D
+2681E2509517F | Chaudière fioul standard 1991-2015 | avant 1948 | E
+2678E0507469G | Chaudière fioul basse température 1991-2015 | 1989-2000 | C
+2640E1129791G | Convecteur électrique NFC, NF** et NF*** | avant 1948 | E
+2622E0466429Q | radiateur électrique NFC, NF** et NF*** | 1989-2000 | D
+2659E0248978O | radiateur électrique NFC, NF** et NF*** | avant 1948 | E
+2689E0039209R | radiateur électrique NFC, NF** et NF*** | avant 1948 | C
+# C4. climatisation
+2644E2258309Y | Chaudière gaz à condensation 2001-2015 | 1989-2000 | C
+2653E0401464E | PAC air/air installée à partir de 2015 | 2001-2005 | C
+2681E2579368U | Convecteur électrique NFC, NF** et NF*** | 1978-1982 | D
+2647E2187168W | PAC air/air installée à partir de 2015 | avant 1948 | A
+2638E2311368L | Chaudière gaz à condensation 2001-2015 | 1948-1974 | C
+2631E0419337T | Chaudière gaz standard 2001-2015 | 1948-1974 | F
+2634E0817010Z | PAC air/air installée entre 2008 et 2014 | 1948-1974 | C
+2692E2024394B | PAC air/air installée à partir de 2015 | avant 1948 | C
+2684E0498494H | PAC air/air installée à partir de 2015 | 2013-2021 | A
+2695E1308409H | PAC air/air installée entre 2008 et 2014 | 1983-1988 | D
+2637E0261288E | Plancher ou plafond rayonnant électrique avec régulation terminale | 2006-2012 | C
+2634E1630260V | radiateur électrique NFC, NF** et NF*** | avant 1948 | C
+2611E2503458M | PAC air/air installée entre 2008 et 2014 | 1948-1974 | C
+2630E1586934H | Convecteur électrique NFC, NF** et NF*** | 2006-2012 | C
+2613E0491986G | Chaudière gaz standard 2001-2015 | avant 1948 | E
