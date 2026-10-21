@@ -1,0 +1,56 @@
+{
+ "total": 5,
+ "reproductibles": 0,
+ "exclues": {
+  "cfg_chauffage_complexe": 5,
+  "cfg_ecs_complexe": 5
+ },
+ "resume": {
+  "A": {
+   "n": 0,
+   "erreurs": 0,
+   "ep5": 0,
+   "ep10": 0,
+   "ep20": 0,
+   "memeClasse": 0,
+   "uneClasse": 0,
+   "biaisMedianPct": null
+  },
+  "B": {
+   "n": 0,
+   "erreurs": 0,
+   "ep5": 0,
+   "ep10": 0,
+   "ep20": 0,
+   "memeClasse": 0,
+   "uneClasse": 0,
+   "biaisMedianPct": null
+  },
+  "C": {
+   "n": 0,
+   "erreurs": 0,
+   "ep5": 0,
+   "ep10": 0,
+   "ep20": 0,
+   "memeClasse": 0,
+   "uneClasse": 0,
+   "biaisMedianPct": null
+  },
+  "D": {
+   "n": 0,
+   "erreurs": 0,
+   "ep5": 0,
+   "ep10": 0,
+   "ep20": 0,
+   "memeClasse": 0,
+   "uneClasse": 0,
+   "biaisMedianPct": null
+  }
+ },
+ "detail": {
+  "A": [],
+  "B": [],
+  "C": [],
+  "D": []
+ }
+}

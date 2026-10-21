@@ -18,6 +18,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `altitude_zones.mjs` | Combinaisons zone climatique x classe d'altitude que le moteur sait calculer. | T-0021 |
 | `aux_ventilation.mjs` | T-0065 : auxiliaires (ventilation, génération, distribution) du DPE d'origine contre ceux de l'outil (variante C), sur les XML de l'observatoire. | T-0065 |
 | `bandes_qualite.mjs` | T-0069 : à quelle « qualité d'isolation » ADEME correspond chaque réponse du mode simple ? (seuils officiels de documentation_open_data_ademe.md) | T-0069 |
+| `bilan_consolidation.mjs` | T-0071 : rejeu des DPE de la liste de consolidation, par groupe (A contrôle aléatoire, B générateurs rares, C configurations exclues). | T-0071 |
 | `bisect_keys.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
 | `calib_periode.mjs` | T-0067 : fourchette calibrée par scénario x période (quantiles de EP ADEME / centre) : couverture par segment sur l'ensemble de contrôle. | — |
 | `candidats_periode.mjs` | Répartition des qualités d'isolation de l'ADEME par période de construction : base des valeurs candidates quand l'utilisateur répond « je ne sais pas  | — |
@@ -29,6 +30,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `cles_roundtrip.mjs` | états du formulaire variés | T-0044 |
 | `coherence_etiquettes.mjs` | T-0029 : l'étiquette affichée par l'interface (seuils fixes, comparaison <=) est-elle celle du moteur (seuils par surface et altitude, comparaison <)  | — |
 | `defis_bilan.mjs` | T-0064 : bilan par catégorie de défi (dpe_reels/xml_ademe/A_TELECHARGER_defis.txt) sur le rapport du rejeu (variante C). | T-0064 |
+| `diff_tables_moteur.mjs` | T-0071 : tables de valeurs du moteur Open3CL 1.9.0 (tv.js) contre les tables officielles du dépôt observatoire-dpe (DPE 2.7). | T-0071 |
 | `dpe_2187.mjs` | T-0020 : comparaison poste par poste du DPE d'origine et de notre calcul. | T-0020 |
 | `dump_deperd.mjs` | (sans commentaire) | — |
 | `dump_textes.mjs` | Texte visible de l'interface (mode simple puis avancé, avec fourchette et sections ouvertes) pour relecture des déclarations. | — |
@@ -45,14 +47,17 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `fenetres_reelles.mjs` | T-0068 : les hypothèses de fenêtres du mode simple (1,2 x 1,2 m, part vitrée / surface habitable) correspondent-elles aux DPE réels ? | T-0066 |
 | `fourchette_aveugle.mjs` | Un utilisateur qui répond « je ne sais pas » aux trois questions d'isolation : résultat central et fourchette automatique face à l'EP de l'ADEME (T-00 | — |
 | `fuzz_viz.mjs` | (sans commentaire) | — |
+| `gen_pn.mjs` | T-0071 : pn, qp0, rpn, rpint calculés pour une chaudière (outil) contre le DPE d'origine. | — |
+| `generateurs_ecart.mjs` | T-0071 : pour des DPE dont les déperditions sont reproduites mais pas la consommation de chauffage, compare le générateur et les rendements (DPE d'ori | — |
 | `generique_calcul.mjs` | Calcule un DPE réel à générateur « générique » avec nos entrées et affiche les messages du moteur (T-0062). GENERIQUE=1 pour ne pas l'exclure. | — |
 | `generique_cas.mjs` | Générateurs « génériques » (ids 113-119, 142) dans les DPE réels : données saisies et valeurs retenues (T-0062). | — |
 | `generique_tv.mjs` | Pour les générateurs « génériques » (113-119, 142 ; ECS 78-84, 119), quelle ligne de table (tv_generateur_combustion_id) les DPE réels retiennent-ils  | — |
 | `iso_types.mjs` | (sans commentaire) | — |
 | `liste_ciblee.mjs` | T-0064 : DPE ciblés sur les points faibles mesurés (H3 ancienne, grandes maisons, solaire thermique), hors XML déjà téléchargés. | — |
-| `liste_consolidation.mjs` | T-0071 : nouvelle liste de DPE à télécharger pour consolider l'outil (hors XML déjà présents). | — |
+| `liste_consolidation.mjs` | T-0071 : nouvelle liste de DPE à télécharger pour consolider l'outil (hors XML déjà présents). | T-0071 |
 | `liste_defis.mjs` | T-0064 : DPE « à challenger » = cas difficiles pour l'outil, hors XML déjà téléchargés. | — |
 | `p_ex.mjs` | (sans commentaire) | — |
+| `parois_ecart.mjs` | T-0071 : paroi par paroi, U et surface du DPE d'origine contre l'outil (variante A), pour comprendre un écart de déperditions. | — |
 | `periodes.mjs` | (sans commentaire) | — |
 | `plancher_diff.mjs` | (sans commentaire) | — |
 | `plancher_incoh.mjs` | (sans commentaire) | — |

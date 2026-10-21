@@ -11,8 +11,8 @@
    "n": 105,
    "erreurs": 0,
    "ep5": 77,
-   "ep10": 93,
-   "ep20": 103,
+   "ep10": 94,
+   "ep20": 104,
    "memeClasse": 76,
    "uneClasse": 103,
    "biaisMedianPct": 0.22
@@ -20,8 +20,8 @@
   "B": {
    "n": 105,
    "erreurs": 0,
-   "ep5": 85,
-   "ep10": 99,
+   "ep5": 86,
+   "ep10": 100,
    "ep20": 104,
    "memeClasse": 76,
    "uneClasse": 103,
@@ -31,7 +31,7 @@
    "n": 105,
    "erreurs": 0,
    "ep5": 70,
-   "ep10": 94,
+   "ep10": 95,
    "ep20": 103,
    "memeClasse": 76,
    "uneClasse": 104,
@@ -40,12 +40,12 @@
   "D": {
    "n": 105,
    "erreurs": 0,
-   "ep5": 79,
+   "ep5": 80,
    "ep10": 99,
    "ep20": 103,
    "memeClasse": 76,
    "uneClasse": 104,
-   "biaisMedianPct": 0.62
+   "biaisMedianPct": 0.61
   }
  },
  "detail": {
@@ -95,7 +95,7 @@
    {
     "f": "2187E1039187C.xml",
     "ref": 267.425292776413,
-    "new": 327,
+    "new": 291,
     "refCl": "F",
     "newCl": "E"
    },
@@ -832,7 +832,7 @@
    {
     "f": "2187E1039187C.xml",
     "ref": 267.425292776413,
-    "new": 304,
+    "new": 267,
     "refCl": "F",
     "newCl": "E"
    },
@@ -1569,7 +1569,7 @@
    {
     "f": "2187E1039187C.xml",
     "ref": 267.425292776413,
-    "new": 315,
+    "new": 283,
     "refCl": "F",
     "newCl": "E"
    },
@@ -2306,7 +2306,7 @@
    {
     "f": "2187E1039187C.xml",
     "ref": 267.425292776413,
-    "new": 291,
+    "new": 259,
     "refCl": "F",
     "newCl": "E"
    },

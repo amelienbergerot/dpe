@@ -11,12 +11,12 @@ reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et 
 ## Résultat de référence (2026-10-21, moteur 1.9.0)
 | | EP ±5 % | ±10 % | ±20 % | même classe | à une classe près | biais médian |
 |--|--|--|--|--|--|--|
-| A (toutes les entrées du DPE) | 77/105 | 93/105 | 103/105 | 76/105 | 103/105 | +0,2 % |
-| B (ponts du DPE) | 85/105 | 99/105 | 104/105 | 76/105 | 103/105 | 0,0 % |
-| **C (entrées du formulaire)** | 70/105 | **94/105** | 103/105 | 76/105 | 104/105 | +0,9 % |
+| A (toutes les entrées du DPE) | 77/105 | 94/105 | 104/105 | 76/105 | 103/105 | +0,2 % |
+| B (ponts du DPE) | 86/105 | 100/105 | 104/105 | 76/105 | 103/105 | 0,0 % |
+| **C (entrées du formulaire)** | 70/105 | **95/105** | 103/105 | 76/105 | 104/105 | +0,9 % |
 | **D (C + liste exacte des ponts du DPE saisie)** | 79/105 | **99/105** | 103/105 | 76/105 | 104/105 | +0,6 % |
 
-À retenir : la précision que l'interface peut atteindre est celle de C (94/105 à ±10 %, 70/105 à ±5 %), pas de A. Ablation (`scratch_debug/ablation_formulaire.mjs`) : l'écart A → C vient surtout de la surface opaque exacte des murs (mesuré à l'époque : 92 → 82) puis de l'année de construction approchée par la période ; les masques, dormants et retours d'isolation pèsent peu.
+À retenir : la précision que l'interface peut atteindre est celle de C (95/105 à ±10 %, 70/105 à ±5 %), pas de A. Ablation (`scratch_debug/ablation_formulaire.mjs`) : l'écart A → C vient surtout de la surface opaque exacte des murs (mesuré à l'époque : 92 → 82) puis de l'année de construction approchée par la période ; les masques, dormants et retours d'isolation pèsent peu.
 
 ## Écarts résiduels
 Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait 34/50 à ±5 %, 46/50 à ±10 %, biais +1,8 %. Après T-0017 : 49/50 à ±10 %, le dernier écart (2187E0982013C, +25 %) venait de l'enduit isolant sur mur ancien (T-0020) : corrigé, plus aucune maison au-delà de 10 %. Le drapeau `paroi_ancienne` des XML est résolu par maison (appliqué ou non selon la déperdition des murs du DPE, voir `resoudreEnduit` dans `roundtrip.mjs`).
@@ -79,7 +79,7 @@ Les installations d'eau chaude de configuration « deux systèmes d'ECS dans une
 Un utilisateur qui répond « je ne sais pas » aux trois questions d'isolation (murs, toiture, plancher bas) obtient un résultat central moins précis que celui des réponses exactes déduites de l'ADEME : sur 893 maisons, **±20 % 46 % (59 % avec les bonnes réponses), même étiquette 39 % (49 %), à une étiquette près 82 % (89 %)**. La fourchette automatique (`src/hypotheses.mjs` : valeurs possibles selon la période de construction, d'après la répartition des qualités d'isolation de l'open data ADEME ; une qualité est retenue à partir de 20 % des maisons de la période) contient l'EP réel dans **59 % des cas** (72 % avec une marge de 10 %, 85 % avec 20 %) ; largeur médiane 81 % de la valeur centrale ; 58 maisons récentes n'ont aucune incertitude (isolation connue par la période). Seuil de 10 % : 73 % de couverture mais fourchette presque deux fois plus large (98 %) ; de 30 % : 57 %. La répartition est stable entre le corpus de calibration (200 maisons, qui a servi à la construire) et les 1000 autres. Mesure rejouée par `npm run validate:hors-echantillon` (section « Réponses « je ne sais pas » partout »), résultat publié dans `ademe_hors_echantillon.json` (`aveugle`), repris au pied de page de l'interface.
 
 ## Corpus complémentaire : XML de l'observatoire ADEME (T-0064)
-402 DPE de 2026 téléchargés à la main (`dpe_reels/xml_ademe/`, non versionnés : adresses), dont 364 rejouables par le formulaire : `node roundtrip.mjs dpe_reels/xml_ademe`. Même ordre de précision que les fixtures Open3CL (EP à ±10 % : environ 80 % avec les entrées du formulaire, environ 87 % avec les ponts du DPE saisis ; biais médian nul, pas de biais par énergie). Les écarts importants viennent des ponts thermiques. Le rejeu compare au coefficient d'électricité de la date du DPE (2,3 avant 2026, 1,9 ensuite). Détails : `tickets/T-0064-donnees-reference-supplementaires.md`.
+612 DPE de 2026 téléchargés à la main (`dpe_reels/xml_ademe/`, non versionnés : adresses), dont 542 rejouables par le formulaire (variante C : ±10 % 465 maisons, soit 86 %, ±20 % 520 ; variante D : ±10 % 481 ; biais médian −1,6 %) : `node roundtrip.mjs dpe_reels/xml_ademe`. Même ordre de précision que les fixtures Open3CL (EP à ±10 % : environ 80 % avec les entrées du formulaire, environ 87 % avec les ponts du DPE saisis ; biais médian nul, pas de biais par énergie). Les écarts importants viennent des ponts thermiques. Le rejeu compare au coefficient d'électricité de la date du DPE (2,3 avant 2026, 1,9 ensuite). Détails : `tickets/T-0064-donnees-reference-supplementaires.md`.
 
 ## Corrections de la validation elle-même (T-0066, 2026-10-21)
 Le rejeu des 402 XML de l'observatoire a montré que la variante C se mesurait mal sur deux points, tous deux des défauts de la **mesure**, pas de l'application :
@@ -89,3 +89,5 @@ Effet : sur les 105 fixtures, C passe de 91 à 94 maisons à ±10 % et de 64 à 
 
 ## Fourchette calibrée du mode simple (T-0067)
 `src/calibrage.mjs` (généré) donne, selon le nombre de réponses d'isolation « je ne sais pas », les facteurs bas / haut appliqués au résultat central. Ajusté sur 45 232 maisons de l'open data ADEME (lignes 7000+ de l'ordre aléatoire, sans recouvrement avec les autres échantillons) ; couverture de 80 % mesurée sur la moitié non utilisée, et **79 % sur les 893 maisons du jeu hors calibration** (contre 54 % pour l'ancienne fourchette). Reproduire : `node tools/fetch_ademe_gros.mjs`, `validation/calibrage_collecte.mjs <entrée> <sortie> <shard> <nShards>`, puis `node validation/calibrage_analyse.mjs --module=src/calibrage.mjs`.
+
+T-0071 : la conversion d'un DPE vers le formulaire ignorait la période d'isolation renseignée avec la méthode « isolation inconnue » (2) ou « année de construction » (8) ; elle est maintenant rendue par la réponse « isolé, année d'isolation connue » du formulaire. Contrôle indépendant (100 maisons tirées au sort, jamais utilisées pour ajuster l'outil) : variante C ±10 % 83/94, ±20 % 93/94, étiquette exacte 74/94, à une étiquette près 94/94.

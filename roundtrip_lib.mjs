@@ -12,10 +12,15 @@ const arr = (c, k) => {
 };
 const INV = { 1: 'sud', 2: 'nord', 3: 'est', 4: 'ouest', 5: 'horizontal' };
 
-function isoOf(de) {
+// `periodeConstruction` : période de construction du logement. Un DPE qui renseigne une période d'isolation avec la méthode « isolation inconnue » (2) ou « année de construction » (8)
+// la fait jouer dans la lecture de la table forfaitaire : dans le formulaire c'est la réponse « isolé, année d'isolation connue » (méthode 7).
+function isoOf(de, periodeConstruction) {
   const m = String(de.enum_methode_saisie_u_id);
   const type = String(de.enum_type_isolation_id);
+  const periode = de.enum_periode_isolation_id;
   if (m === '1') return { methode: 'aucune' };
+  if (m === '2' && periode) return { type, methode: 'periode', periode };
+  if (m === '8' && periode && String(periode) !== String(periodeConstruction)) return { type, methode: 'periode', periode };
   if (m === '2') return { type, methode: 'inconnue' };
   if (m === '3' || m === '4') return { type, methode: 'epaisseur', epaisseur: de.epaisseur_isolation };
   if (m === '5' || m === '6') return { type, methode: 'resistance', resistance: de.resistance_isolation };
@@ -47,7 +52,7 @@ function dpeToState(d) {
     portes: []
   };
   murs.forEach((de) => {
-    const iso = isoOf(de);
+    const iso = isoOf(de, cg.enum_periode_construction_id);
     if (!iso) reasons.push('u_mur_saisi');
     st.murs.push({
       nom: de.description,
@@ -73,7 +78,7 @@ function dpeToState(d) {
   });
   arr(env.plancher_bas_collection, 'plancher_bas').forEach((p) => {
     const de = p.donnee_entree;
-    const iso = isoOf(de);
+    const iso = isoOf(de, cg.enum_periode_construction_id);
     if (!iso) reasons.push('u_pb_saisi');
     st.planchersBas.push({
       nom: de.description,
@@ -89,7 +94,7 @@ function dpeToState(d) {
   });
   arr(env.plancher_haut_collection, 'plancher_haut').forEach((p) => {
     const de = p.donnee_entree;
-    const iso = isoOf(de);
+    const iso = isoOf(de, cg.enum_periode_construction_id);
     if (!iso) reasons.push('u_ph_saisi');
     st.planchersHauts.push({
       nom: de.description,
