@@ -17,6 +17,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `ademe_postes.mjs` | Écart par poste de déperdition entre notre mode simple et l'ADEME (médiane des rapports), global et par groupe. | T-0018 |
 | `altitude_zones.mjs` | Combinaisons zone climatique x classe d'altitude que le moteur sait calculer. | T-0021 |
 | `aux_ventilation.mjs` | T-0065 : auxiliaires (ventilation, génération, distribution) du DPE d'origine contre ceux de l'outil (variante C), sur les XML de l'observatoire. | T-0065 |
+| `bandes_qualite.mjs` | T-0069 : à quelle « qualité d'isolation » ADEME correspond chaque réponse du mode simple ? (seuils officiels de documentation_open_data_ademe.md) | T-0069 |
 | `bisect_keys.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
 | `calib_periode.mjs` | T-0067 : fourchette calibrée par scénario x période (quantiles de EP ADEME / centre) : couverture par segment sur l'ensemble de contrôle. | — |
 | `candidats_periode.mjs` | Répartition des qualités d'isolation de l'ADEME par période de construction : base des valeurs candidates quand l'utilisateur répond « je ne sais pas  | — |
@@ -31,6 +32,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `dpe_2187.mjs` | T-0020 : comparaison poste par poste du DPE d'origine et de notre calcul. | T-0020 |
 | `dump_deperd.mjs` | (sans commentaire) | — |
 | `dump_textes.mjs` | Texte visible de l'interface (mode simple puis avancé, avec fourchette et sections ouvertes) pour relecture des déclarations. | — |
+| `enums_2_7.mjs` | T-0069 : écarts entre les énumérations du moteur Open3CL 1.9.0 (DPE 2.6) et celles du dépôt officiel de l'observatoire (DPE 2.7, 2026-10-16). | T-0069 |
 | `enums_ids.mjs` | (sans commentaire) | T-0056 |
 | `err_summary.mjs` | (sans commentaire) | — |
 | `erreur_moteur.mjs` | T-0064 : message d'erreur du moteur pour un XML de l'observatoire (run() de roundtrip_lib l'avale). | — |
