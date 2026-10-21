@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0069**
+Prochain identifiant libre : **T-0070**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|

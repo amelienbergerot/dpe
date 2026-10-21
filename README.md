@@ -46,3 +46,4 @@ Copier le dossier `estimateur-dpe/` dans le répertoire web du site. La page ne 
 - Moteur : Open3CL (licence MIT).
 - Corpus : open data ADEME « DPE Logements existants (depuis juillet 2021) » (Licence Ouverte 2.0) et XML de test d'Open3CL.
 - Textes réglementaires : voir `src/reglementation.mjs` (sources citées, à revérifier sur Légifrance).
+- Modèle de données XML : XSD de l'observatoire DPE (dépôt public `observatoire-dpe/observatoire-dpe` sur GitLab, Licence Ouverte 2.0, source CSTB / ADEME). `src/schema_dpe_xsd.json` n'en contient que la structure (noms d'éléments, obligatoire ou non, nillable) ; il sert à l'export XML (« estimation non officielle », non déposable à l'observatoire). Validation avec `python tools/valider_xsd.py` (lxml requis).

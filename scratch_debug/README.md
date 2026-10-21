@@ -35,7 +35,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `err_summary.mjs` | (sans commentaire) | — |
 | `erreur_moteur.mjs` | T-0064 : message d'erreur du moteur pour un XML de l'observatoire (run() de roundtrip_lib l'avale). | — |
 | `etat_utilisateur.mjs` | Calcule un export JSON de l'application (argument) et liste les ponts thermiques par mur : vérifie qu'un mur donnant sur un local non chauffé en a. | — |
-| `export_xml_essai.mjs` | T-0068 : essai de l'export XML : structure connue, ordre, et relecture par le moteur (le fichier exporté redonne-t-il le même résultat ?). | — |
+| `export_xml_essai.mjs` | T-0068 : essai de l'export XML : écrit les fichiers, affiche les éléments obligatoires absents et le résultat de la relecture par le moteur. | — |
 | `exports_inutilises.mjs` | Exports de src/ référencés nulle part ailleurs (hors engine-entry.mjs, qui ré-exporte tout pour le navigateur) et jamais utilisés en interne. | T-0027 |
 | `ext_fioul.mjs` | T-0064 : le biais du fioul vient-il de l'énergie ou de l'étiquette (sélection) ? biais médian par énergie x étiquette de référence. | T-0064 |
 | `ext_segments.mjs` | T-0064 : biais et dispersion du mode simple par segment, sur l'échantillon étendu (refs/ademe_extension.jsonl + scratch_debug/ext_detail.json). | T-0064 |
@@ -68,6 +68,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `surface_opaque_ecart.mjs` | Écart entre la surface opaque d'un mur recalculée par l'outil (surface totale - ouvertures saisies) et celle du DPE d'origine. | T-0059 |
 | `temps_compute.mjs` | (sans commentaire) | — |
 | `test_four.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
+| `valeurs_obligatoires.mjs` | T-0068 : valeurs prises dans les DPE réels par les éléments obligatoires du modèle que l'export ne renseigne pas encore. | — |
 | `ventilation_post2012.mjs` | T-0065 : valeur de ventilation_post_2012 dans les DPE réels selon le type de ventilation et l'année de construction. | T-0065 |
 | `vitesse_aveugle.mjs` | T-0067 : temps de calcul de l'évaluation « je ne sais pas » (centre + fourchette automatique) par maison. | — |
 | `xml_ademe_analyse.mjs` | T-0064 : analyse du rejeu des 40 XML de l'observatoire ADEME (scratch_debug/xml_ademe_rapport.json) par groupe énergie. | T-0064 |

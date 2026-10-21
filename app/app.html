@@ -229,7 +229,7 @@ footer a{color:var(--accent)}
 <div class="toolbar" id="tb" role="group" aria-label="Sauvegarde de la saisie">
   <span class="tb-t">Ma saisie</span>
   <button type="button" class="btn small" id="tb-export">Exporter (.json)</button>
-  <button type="button" class="btn small" id="tb-xml" title="Fichier XML dans la structure des DPE de l’ADEME : estimation non officielle, non déposable à l’observatoire">Exporter en XML (format ADEME)</button>
+  <button type="button" class="btn small" id="tb-xml" title="Fichier XML au format du modèle de données DPE 2.6 de l’ADEME : estimation non officielle, non déposable à l’observatoire">Exporter en XML (format ADEME)</button>
   <button type="button" class="btn small" id="tb-import">Importer…</button>
   <input type="file" id="tb-file" accept=".json,application/json" hidden>
   <button type="button" class="btn small del" id="tb-reset">Réinitialiser le formulaire</button>
@@ -1121,10 +1121,9 @@ $('tb-export').addEventListener('click',()=>{
 $('tb-xml').addEventListener('click',()=>{
   if(!dernierDpe){tbMsg('Aucun résultat à exporter : corrigez d’abord la saisie.',true);return}
   try{
-    const {xml,absents}=Open3CL.exporterXml(dernierDpe,{date:Open3CL.dateLocale(),codePostal:S.cp});
+    const {xml,obligatoiresAbsents}=Open3CL.exporterXml(dernierDpe,{date:Open3CL.dateLocale(),codePostal:S.cp});
     telecharger('estimation-dpe-'+Open3CL.dateLocale()+'.xml',xml,'application/xml');
-    const n=Object.keys(absents).length;
-    tbMsg('XML exporté : structure des DPE de l’ADEME, marqué ESTIMATION. Il ne contient ni diagnostiqueur, ni adresse, ni fiches techniques, ni travaux ('+n+' sections absentes) : il ne peut pas être déposé à l’observatoire.');
+    tbMsg('XML exporté au format du modèle DPE 2.6 de l’ADEME, marqué ESTIMATION. Il ne contient ni diagnostiqueur, ni propriétaire, ni adresse, ni coûts, ni descriptifs et travaux ('+obligatoiresAbsents.length+' éléments obligatoires du modèle absents) : il ne peut pas être déposé à l’observatoire.');
   }catch(e){tbMsg('Export XML impossible : '+(e.message||e),true)}
 });
 function telecharger(nom,texte,type='application/json'){
