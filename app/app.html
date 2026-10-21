@@ -261,7 +261,7 @@ footer a{color:var(--accent)}
         <li>écart médian : {{XML_BIAIS}} %.</li>
       </ul>
       <p class="help">À ±5 %, {{XML_C_EP5}} maisons sur {{XML_N}} ; si l’on saisit en plus la liste exacte des ponts thermiques du DPE (liaisons, longueurs, valeurs k), {{XML_D_EP10}} maisons sont à ±10 % et {{XML_D_EP5}} à ±5 %. Avec toutes les entrées d’un DPE, y compris celles que le formulaire ne propose pas (masques solaires, retours d’isolation, caractéristiques fines des menuiseries…), {{XML_A_EP10}} sont à ±10 %. Ces chiffres valent pour des descriptions fidèles, faites par un professionnel qui voit le bâti.</p>
-      <p class="help"><b>Mode simple.</b> Sur {{ADEME_N}} autres DPE de maisons de l’open data ADEME, jamais utilisés pour régler les hypothèses : même étiquette dans {{ADEME_CL}} % des cas, à une étiquette près dans {{ADEME_UNE}} %, énergie primaire à ±20 % dans {{ADEME_EP20}} % ; biais médian {{ADEME_BIAIS}} %. Une saisie à l’estime, sans connaître l’épaisseur d’isolant ou l’année des équipements, s’écartera davantage.</p>
+      <p class="help"><b>Mode simple.</b> Sur {{ADEME_N}} autres DPE de maisons de l’open data ADEME, jamais utilisés pour régler les hypothèses : même étiquette dans {{ADEME_CL}} % des cas, à une étiquette près dans {{ADEME_UNE}} %, énergie primaire à ±20 % dans {{ADEME_EP20}} % ; biais médian {{ADEME_BIAIS}} %. Si vous répondez « je ne sais pas » aux trois questions d’isolation, l’étiquette exacte tombe dans {{AVEUGLE_CL}} % des cas et à une étiquette près dans {{AVEUGLE_UNE}} % ; la fourchette automatique contient alors la valeur réelle dans {{AVEUGLE_COUV}} % des cas ({{AVEUGLE_COUV10}} % avec une marge de 10 %).</p>
       <p class="help">Moteur de calcul : {{MOTEUR}}.</p>
     </div>
     <div class="panel">
@@ -677,6 +677,7 @@ function secSimple(){
   ${chk('ch.0.appoint.on','Appoint bois (poêle, insert, foyer)',{r:1})}
   ${S.ch[0].appoint.on?F('Appareil d’appoint',sel('ch.0.appoint.gen',APPOINT_IDS.map(id=>[id,lab('type_generateur_ch',id)]),{t:'i'}),null,'wide'):''}
   ${sep?chk('ecs.pieces','Pièces d’eau éloignées du chauffe-eau (réseau long)')+'<div class="help">'+AIDE_RESEAU+'</div>':''}
+  ${chk('simple.fourchetteAuto','Fourchette automatique pour les réponses « je ne sais pas »',{r:1})}
   ${chk('simple.deuxiemeInstallation','Une partie de la maison est chauffée par une autre installation',{r:1})}
   ${S.simple.deuxiemeInstallation&&S.ch[1]?secondeInstallation():''}
   ${climChamps()}
@@ -735,7 +736,10 @@ function renderRange(f){
   const chips=[...LET].map((l,i)=>r.finales[l]>0.005?'<span>'+chipHtml(i)+' '+pct(r.finales[l])+' %</span>':'').join('');
   const infl=r.influents.filter(x=>x.part>0.05).slice(0,3).map(x=>'<li>'+esc(rangeLabel(x.chemin))+' : '+pct(x.part)+' % de la dispersion</li>').join('');
   box.hidden=false;
-  box.innerHTML='<h3>Fourchette (champs incertains ≈ : '+f.champs.length+')</h3>'
+  const auto=Object.keys(Open3CL.incertitudesAuto(S)).filter(p=>f.champs.includes(p)&&!(S.incertitudes||{})[p]);
+  const noms={'simple.isoMurs':'murs','simple.isoToiture':'toiture','simple.isoPlancher':'plancher bas'};
+  box.innerHTML='<h3>Fourchette ('+(auto.length?auto.length+' réponse'+(auto.length>1?'s':'')+' « je ne sais pas »'+(f.champs.length>auto.length?' + '+(f.champs.length-auto.length)+' champ'+(f.champs.length-auto.length>1?'s':'')+' incertain'+(f.champs.length-auto.length>1?'s':'')+' ≈':''):'champs incertains ≈ : '+f.champs.length)+')</h3>'
+   +(auto.length?'<div class="small-print">Isolation « je ne sais pas » ('+auto.map(p=>noms[p]).join(', ')+') : les valeurs possibles dépendent de l’année de construction (statistiques de l’open data ADEME). Précisez vos réponses pour la réduire ; elle contient la valeur réelle dans environ {{AVEUGLE_COUV}} % des cas d’après l’open data ADEME. La case « Fourchette automatique » de « Préciser » la désactive.</div>':'')
    +'<div class="big-range">'+fmt(r.ep.min)+' – '+fmt(r.ep.max)+' kWh ep/m²/an</div>'
    +'<div class="small-print">Médiane '+fmt(r.ep.mediane)+' · 80 % des cas entre '+fmt(r.ep.p10)+' et '+fmt(r.ep.p90)+' · climat '+fmt(r.ges.min)+' – '+fmt(r.ges.max)+' kg CO₂/m²/an</div>'
    +'<div><b>Étiquette finale</b> (probabilité, valeurs candidates équiprobables)</div><div class="probas">'+chips+'</div>'
@@ -910,13 +914,14 @@ function cancelRange(){clearTimeout(rangeTimer);rangeRun++;busy('range',false);r
 function launchRange(){
   clearTimeout(rangeTimer);
   const id=++rangeRun;
-  const specs=specsActives(S.incertitudes);
+  const inc=Open3CL.incertitudesEffectives(S);
+  const specs=specsActives(inc);
   if(!specs.length){busy('range',false);renderRange(null);return}
   busy('range',true);
   const box=document.getElementById('rng');
   box.hidden=false;box.innerHTML='<h3>Fourchette</h3><div class="small-print" id="rng-prog">Calcul de '+Math.min(nbCombinaisons(specs),MAX_COMBINAISONS)+' combinaisons…</div>';
   rangeTimer=setTimeout(()=>{
-    calculerFourchette(structuredClone(S),S.incertitudes,{date:Open3CL.dateLocale(),annule:()=>id!==rangeRun,onProgress:(fait,total)=>{const e=document.getElementById('rng-prog');if(e&&id===rangeRun)e.textContent='Calcul de la fourchette… '+Math.round(fait/total*100)+' %'}})
+    calculerFourchette(structuredClone(S),inc,{date:Open3CL.dateLocale(),annule:()=>id!==rangeRun,onProgress:(fait,total)=>{const e=document.getElementById('rng-prog');if(e&&id===rangeRun)e.textContent='Calcul de la fourchette… '+Math.round(fait/total*100)+' %'}})
       .then(f=>{if(id===rangeRun)renderRange(f)})
       .catch(e=>{if(id===rangeRun){box.hidden=false;box.innerHTML='<div class="err">Fourchette impossible : '+esc(e.message||String(e))+'</div>'}})
       .finally(()=>{if(id===rangeRun)busy('range',false)});

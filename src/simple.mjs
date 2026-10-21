@@ -70,6 +70,7 @@ export const DEFAULT_SIMPLE = () => ({
   fenetres: { sud: 4, nord: 2, est: 1, ouest: 1 },
   ventilation: 'fenetres',
   mitoyen: 'non',
+  fourchetteAuto: true, // fourchette automatique pour les réponses « je ne sais pas » (src/hypotheses.mjs)
   deuxiemeInstallation: false // une partie de la maison est chauffée par une autre installation (S.ch[1], surface saisie)
 });
 

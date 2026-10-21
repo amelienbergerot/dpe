@@ -16,5 +16,19 @@
    649,
    779
   ]
+ },
+ "aveugle": {
+  "convertibles": 893,
+  "ep10": 231,
+  "ep20": 414,
+  "memeClasse": 352,
+  "uneClasse": 731,
+  "couverture": [
+   529,
+   641,
+   759
+  ],
+  "sansFourchette": 58,
+  "largeurMedianePct": 81
  }
 }

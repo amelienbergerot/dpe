@@ -17,7 +17,8 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `ademe_postes.mjs` | Écart par poste de déperdition entre notre mode simple et l'ADEME (médiane des rapports), global et par groupe. | T-0018 |
 | `altitude_zones.mjs` | Combinaisons zone climatique x classe d'altitude que le moteur sait calculer. | T-0021 |
 | `bisect_keys.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
-| `cfg_complexes.mjs` | Configurations de chauffage et d'eau chaude écartées de la validation : que contiennent-elles ? (T-0062) | — |
+| `candidats_periode.mjs` | Répartition des qualités d'isolation de l'ADEME par période de construction : base des valeurs candidates quand l'utilisateur répond « je ne sais pas  | — |
+| `cfg_complexes.mjs` | Configurations de chauffage et d'eau chaude écartées de la validation : que contiennent-elles ? (T-0062) | T-0062 |
 | `check_fixture.mjs` | Compare le moteur Open3CL avec la sortie d'un DPE ADEME réel (XML). | — |
 | `checkbox_effets.mjs` | T-0032 : effet de chaque case à cocher sur le calcul (EP kWh/m²/an), de part et d'autre. | T-0032 |
 | `checkbox_effets2.mjs` | (sans commentaire) | — |
@@ -32,6 +33,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `etat_utilisateur.mjs` | Calcule un export JSON de l'application (argument) et liste les ponts thermiques par mur : vérifie qu'un mur donnant sur un local non chauffé en a. | — |
 | `exports_inutilises.mjs` | Exports de src/ référencés nulle part ailleurs (hors engine-entry.mjs, qui ré-exporte tout pour le navigateur) et jamais utilisés en interne. | T-0027 |
 | `fenetres_nord.mjs` | (sans commentaire) | — |
+| `fourchette_aveugle.mjs` | Un utilisateur qui répond « je ne sais pas » aux trois questions d'isolation : résultat central et fourchette automatique face à l'EP de l'ADEME (T-00 | — |
 | `fuzz_viz.mjs` | (sans commentaire) | — |
 | `generique_calcul.mjs` | Calcule un DPE réel à générateur « générique » avec nos entrées et affiche les messages du moteur (T-0062). GENERIQUE=1 pour ne pas l'exclure. | — |
 | `generique_cas.mjs` | Générateurs « génériques » (ids 113-119, 142) dans les DPE réels : données saisies et valeurs retenues (T-0062). | — |

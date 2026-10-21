@@ -49,6 +49,7 @@ export { deperditionsParElement } from './deperditions.mjs';
 export { construireMaison, emprise } from './maison3d.mjs';
 export { projeter, VUES } from './maison3d.mjs';
 export { aretesPont } from './maison3d.mjs';
+export { incertitudesAuto, incertitudesEffectives } from './hypotheses.mjs';
 export { mkInstallation } from './installations.mjs';
 export { LIAISONS, MAX_PONTS, mkPont, typeAutre, choixAutre, pontsDepuisDpe } from './ponts.mjs';
 export { appliquerAction, appliquerChangement, apresSuppression } from './actions.mjs';

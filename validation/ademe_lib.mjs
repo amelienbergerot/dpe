@@ -3,6 +3,8 @@ import { ligneVersSimple } from './ademe.mjs';
 import { toEngine, validate } from '../src/form.mjs';
 import { compute } from '../src/compute.mjs';
 import { calculerFourchette } from '../src/uncertainty.mjs';
+import { applySimple } from '../src/simple.mjs';
+import { incertitudesAuto } from '../src/hypotheses.mjs';
 
 const ORDRE = 'ABCDEFG';
 export const MARGES = [0, 0.1, 0.2];
@@ -76,4 +78,41 @@ export function formater(r, nom = '') {
     `EP à ±10 % : ${pct(r.ep10)} | ±20 % : ${pct(r.ep20)} | même étiquette énergie : ${pct(r.memeClasse)} | à une étiquette près : ${pct(r.uneClasse)} | même étiquette GES : ${pct(r.memeGes)} | biais médian ${r.biaisMedianPct} %`,
     `Fourchette (isolation murs + toiture incertaines) : valeur ADEME dedans ${MARGES.map((m, i) => `${pct(r.couverture[i])} avec marge ±${m * 100} %`).join(' | ')} ; largeur médiane ${r.largeurMedianeFourchette} kWh/m²/an`
   ].join('\n');
+}
+
+/**
+ * Utilisateur qui répond « je ne sais pas » aux trois questions d'isolation (murs, toiture, plancher bas) : résultat central et fourchette automatique
+ * (`src/hypotheses.mjs`) face à l'EP de l'ADEME (T-0063). Les autres réponses sont celles déduites de la ligne ADEME.
+ */
+export async function evaluerAveugle(lignes) {
+  const R = { convertibles: 0, ep10: 0, ep20: 0, memeClasse: 0, uneClasse: 0, couverture: [0, 0, 0], sansFourchette: 0, largeurs: [] };
+  for (const row of lignes) {
+    const { etat } = ligneVersSimple(row);
+    if (!etat) continue;
+    const brouillon = structuredClone(etat);
+    Object.assign(brouillon.simple, { isoMurs: 'inconnue', isoToiture: 'inconnue', isoPlancher: 'inconnue' });
+    brouillon.incertitudes = {};
+    const aveugle = applySimple(brouillon); // réponses simples réappliquées : murs et planchers regénérés
+    if (validate(aveugle)) continue;
+    const r = compute(toEngine(aveugle)).result;
+    const f = await calculerFourchette(structuredClone(aveugle), incertitudesAuto(aveugle), { max: 60 });
+    const centre = r.energie.kwhEpM2;
+    const min = f?.resume.ep.min ?? centre,
+      max = f?.resume.ep.max ?? centre;
+    const ref = row.conso_5_usages_par_m2_ep;
+    R.convertibles++;
+    if (!f) R.sansFourchette++;
+    if (Math.abs(centre - ref) / ref <= 0.1) R.ep10++;
+    if (Math.abs(centre - ref) / ref <= 0.2) R.ep20++;
+    if (r.energie.classe === row.etiquette_dpe) R.memeClasse++;
+    if (Math.abs(ORDRE.indexOf(r.energie.classe) - ORDRE.indexOf(row.etiquette_dpe)) <= 1) R.uneClasse++;
+    MARGES.forEach((m, i) => {
+      if (ref >= min * (1 - m) && ref <= max * (1 + m)) R.couverture[i]++;
+    });
+    R.largeurs.push((max - min) / centre);
+  }
+  R.largeurs.sort((a, b) => a - b);
+  const largeurMedianePct = R.largeurs.length ? Math.round(100 * R.largeurs[Math.floor(R.largeurs.length / 2)]) : 0;
+  delete R.largeurs;
+  return { ...R, largeurMedianePct };
 }

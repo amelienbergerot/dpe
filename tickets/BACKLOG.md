@@ -4,7 +4,6 @@ Prochain identifiant libre : **T-0064**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
-| [T-0063](T-0063-simple-fourchette-auto.md) | TODO | P1 | Mode simple : « je ne sais pas » produit une fourchette automatique |
 | [T-0031](T-0031-arrete-11-juin-2026.md) | IDEA | P3 | Suivre l'arrêté du 11 juin 2026 (A0, renouvelables) |
 | [T-0022](T-0022-suivi-assouplissement-location.md) | IDEA | P3 | Suivre le projet d'assouplissement des interdictions de location |
 
@@ -12,6 +11,7 @@ Prochain identifiant libre : **T-0064**
 (rien)
 
 ## Terminé
+- T-0063 — Mode simple : fourchette automatique pour les réponses « je ne sais pas » (couverture mesurée : 59 % des cas, 72 % avec 10 % de marge) — 2026-10-20
 - T-0062 — Configurations complexes : eau chaude « deux systèmes » acceptée (105 maisons reproductibles) ; générateurs génériques et PAC hybrides analysés et écartés avec preuves — 2026-10-20
 - T-0061 — Mode simple : deuxième installation de chauffage ; 893 maisons ADEME sur 1000 couvertes contre 646, sans perte de précision — 2026-10-20
 - T-0060 — Ponts thermiques éditables (liste saisie : liaison, mur, élément, longueur, k) : avec les ponts du DPE, ±5 % 63 -> 78 et ±10 % 89 -> 96 sur 102 maisons — 2026-10-20

@@ -8,7 +8,15 @@ import { defaultState } from '../src/form.mjs';
 
 const html = readFileSync('dist/estimateur-dpe.html', 'utf8');
 
-async function ouvrir(stockage) {
+// La fourchette automatique (réponses « je ne sais pas », T-0063) est désactivée ici : ces tests portent sur les champs incertains choisis par l'utilisateur (≈).
+const sansAuto = (brut) => {
+  const j = JSON.parse(brut);
+  const etat = j.etat ?? j.s;
+  if (etat?.simple) etat.simple.fourchetteAuto = false;
+  return JSON.stringify(j);
+};
+async function ouvrir(stockage = serialize(defaultState())) {
+  stockage = sansAuto(stockage);
   const erreurs = [];
   const dom = new JSDOM(html, {
     runScripts: 'dangerously',

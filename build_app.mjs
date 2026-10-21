@@ -32,6 +32,10 @@ const jetons = {
   ADEME_UNE: pct(ademe.resume.uneClasse, ademe.resume.convertibles),
   ADEME_EP20: pct(ademe.resume.ep20, ademe.resume.convertibles),
   ADEME_BIAIS: fr(ademe.resume.biaisMedianPct.toFixed(1)).replace('-', '−'),
+  AVEUGLE_CL: pct(ademe.aveugle.memeClasse, ademe.aveugle.convertibles),
+  AVEUGLE_UNE: pct(ademe.aveugle.uneClasse, ademe.aveugle.convertibles),
+  AVEUGLE_COUV: pct(ademe.aveugle.couverture[0], ademe.aveugle.convertibles),
+  AVEUGLE_COUV10: pct(ademe.aveugle.couverture[1], ademe.aveugle.convertibles),
   MOTEUR: ademe.moteur
 };
 
