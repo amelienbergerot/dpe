@@ -25,3 +25,4 @@ L'observatoire est protégé par un défi anti-bot : le téléchargement se fait
 1. `node tools/choisir_dpe_a_telecharger.mjs 40` écrit `xml_ademe/A_TELECHARGER.txt` (numéros variés : énergie x étiquette, maisons rejouables).
 2. Télécharger chaque XML sur l'observatoire et l'enregistrer dans `xml_ademe/` sous `<numéro>.xml`. Les XML contiennent des adresses : ils sont ignorés par git (`.gitignore`) et ne doivent pas être publiés.
 3. `node roundtrip.mjs dpe_reels/xml_ademe` rejoue les maisons (variantes A, B, C, D) ; une analyse des écarts est ensuite consignée dans un ticket.
+4. Pour éviter les erreurs de nom ou de dossier : `node tools/ranger_telechargements.mjs [dossier des téléchargements]` copie les XML de la liste depuis le dossier de téléchargement (le numéro est lu dans le fichier) et affiche ce qu'il reste à télécharger. Hors réseau.
