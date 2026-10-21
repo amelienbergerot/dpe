@@ -1,6 +1,6 @@
 # Validation sur DPE réels
 
-`npm run validate` rejoue les 299 DPE ADEME des fixtures Open3CL (maisons uniquement : 130, dont 102 reproductibles par le formulaire),
+`npm run validate` rejoue les 299 DPE ADEME des fixtures Open3CL (maisons uniquement : 130, dont 105 reproductibles par le formulaire),
 reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et compare à `baseline.json`.
 
 - Fixtures : `git clone --depth 1 https://github.com/Open3CL/engine refs/open3cl-engine` (dossier ignoré par git, licence MIT) ou variable `OPEN3CL_FIXTURES`.
@@ -11,12 +11,12 @@ reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et 
 ## Résultat de référence (2026-10-20, moteur 1.9.0)
 | | EP ±5 % | ±10 % | ±20 % | même classe | à une classe près | biais médian |
 |--|--|--|--|--|--|--|
-| A (toutes les entrées du DPE) | 73/102 | 90/102 | 99/102 | 74/102 | 100/102 | +1,3 % |
-| B (ponts du DPE) | 85/102 | 97/102 | 101/102 | 74/102 | 100/102 | +0,5 % |
-| **C (entrées du formulaire)** | 63/102 | **89/102** | 99/102 | 73/102 | 101/102 | +2,1 % |
-| **D (C + liste exacte des ponts du DPE saisie)** | 78/102 | **96/102** | 100/102 | 74/102 | 101/102 | +1,2 % |
+| A (toutes les entrées du DPE) | 75/105 | 92/105 | 101/105 | 75/105 | 103/105 | +1,3 % |
+| B (ponts du DPE) | 86/105 | 99/105 | 104/105 | 75/105 | 103/105 | +0,2 % |
+| **C (entrées du formulaire)** | 64/105 | **91/105** | 101/105 | 74/105 | 104/105 | +2,1 % |
+| **D (C + liste exacte des ponts du DPE saisie)** | 80/105 | **99/105** | 103/105 | 75/105 | 104/105 | +1,2 % |
 
-À retenir : la précision que l'interface peut atteindre est celle de C (89/102 à ±10 %, 63/102 à ±5 %), pas de A. Ablation (`scratch_debug/ablation_formulaire.mjs`) : l'écart A → C vient surtout de la surface opaque exacte des murs (mesuré à l'époque : 92 → 82) puis de l'année de construction approchée par la période ; les masques, dormants et retours d'isolation pèsent peu.
+À retenir : la précision que l'interface peut atteindre est celle de C (91/105 à ±10 %, 64/105 à ±5 %), pas de A. Ablation (`scratch_debug/ablation_formulaire.mjs`) : l'écart A → C vient surtout de la surface opaque exacte des murs (mesuré à l'époque : 92 → 82) puis de l'année de construction approchée par la période ; les masques, dormants et retours d'isolation pèsent peu.
 
 ## Écarts résiduels
 Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait 34/50 à ±5 %, 46/50 à ±10 %, biais +1,8 %. Après T-0017 : 49/50 à ±10 %, le dernier écart (2187E0982013C, +25 %) venait de l'enduit isolant sur mur ancien (T-0020) : corrigé, plus aucune maison au-delà de 10 %. Le drapeau `paroi_ancienne` des XML est résolu par maison (appliqué ou non selon la déperdition des murs du DPE, voir `resoudreEnduit` dans `roundtrip.mjs`).
@@ -67,3 +67,10 @@ Le formulaire permet de remplacer les ponts déduits de la géométrie par une l
 
 ## Mode simple : deuxième installation de chauffage (T-0061)
 Sur l'open data ADEME, 306 maisons sur 1000 (31 %) ont deux installations de chauffage (autre partie de la maison) : elles étaient hors du champ du mode simple. La question « Une partie de la maison est chauffée par une autre installation » (type, modèle, surface chauffée ; la première chauffe le reste) les couvre : **646 → 893 maisons convertibles sur 1000 (65 → 89 %)** sans dégrader la précision (±20 % 58 → 59 %, même étiquette 49 → 49 %, à une étiquette près 88 → 89 %, biais −3,2 → −4,3 %). Restent exclues : trois installations, second générateur d'une installation (hors bois en appoint), générateurs non proposés. Les chiffres du pied de page (`validation/ademe_hors_echantillon.json`) portent désormais sur ces 893 maisons.
+
+## Maisons reproductibles : 102 → 105 ; ce qui reste exclu (T-0062)
+Les installations d'eau chaude de configuration « deux systèmes d'ECS dans une maison » (cfg 3, chaque système étant simple) sont acceptées par la validation : 3 maisons de plus, dont 2 à ±10 % (les chiffres ci-dessus portent sur 105 maisons ; les mesures des sections datées précédentes restent celles de leur époque). **Restent exclues (25 maisons sur 130)** :
+- **générateurs « génériques »** (20 maisons ; ids 113-119 et 142 en chauffage, 78-84 et 119 en eau chaude : « autre système à combustion gaz / fioul / bois… », « réseau de chaleur non répertorié »). Le moteur n'a aucune ligne de table pour ces systèmes : les logiciels renseignent une ligne d'emprunt (toujours la même, sans lien avec le système) et un rendement propre. Forcés dans la validation, 17 maisons ajoutées ne donnent que 3 résultats à ±10 % (6 à ±20 %), avec des consommations nulles pour les systèmes sans ligne de table : **non reproductible sans les données du logiciel d'origine**. Dans l'open data ADEME, un générateur non proposé ne concerne que 0,5 % des maisons : ils sont donc volontairement absents des listes de l'interface (choisir le système connu le plus proche).
+- **chauffage en configuration complexe** (7) : un générateur alimentant deux types d'émetteurs (radiateurs et plancher chauffant), ou deux générateurs sur les mêmes émetteurs : le formulaire décrit un type d'émetteurs par installation (3 % des maisons).
+- **eau chaude avec chauffage solaire** (2) : solaire thermique non géré (≈ 2 % des maisons).
+- **PAC hybrides** : non proposées (ids 143-170 du moteur, absentes des DPE de test) ; 0,5 % des maisons de l'open data.

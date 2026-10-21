@@ -17,6 +17,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `ademe_postes.mjs` | Écart par poste de déperdition entre notre mode simple et l'ADEME (médiane des rapports), global et par groupe. | T-0018 |
 | `altitude_zones.mjs` | Combinaisons zone climatique x classe d'altitude que le moteur sait calculer. | T-0021 |
 | `bisect_keys.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
+| `cfg_complexes.mjs` | Configurations de chauffage et d'eau chaude écartées de la validation : que contiennent-elles ? (T-0062) | — |
 | `check_fixture.mjs` | Compare le moteur Open3CL avec la sortie d'un DPE ADEME réel (XML). | — |
 | `checkbox_effets.mjs` | T-0032 : effet de chaque case à cocher sur le calcul (EP kWh/m²/an), de part et d'autre. | T-0032 |
 | `checkbox_effets2.mjs` | (sans commentaire) | — |
@@ -32,6 +33,9 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `exports_inutilises.mjs` | Exports de src/ référencés nulle part ailleurs (hors engine-entry.mjs, qui ré-exporte tout pour le navigateur) et jamais utilisés en interne. | T-0027 |
 | `fenetres_nord.mjs` | (sans commentaire) | — |
 | `fuzz_viz.mjs` | (sans commentaire) | — |
+| `generique_calcul.mjs` | Calcule un DPE réel à générateur « générique » avec nos entrées et affiche les messages du moteur (T-0062). GENERIQUE=1 pour ne pas l'exclure. | — |
+| `generique_cas.mjs` | Générateurs « génériques » (ids 113-119, 142) dans les DPE réels : données saisies et valeurs retenues (T-0062). | — |
+| `generique_tv.mjs` | Pour les générateurs « génériques » (113-119, 142 ; ECS 78-84, 119), quelle ligne de table (tv_generateur_combustion_id) les DPE réels retiennent-ils  | — |
 | `iso_types.mjs` | (sans commentaire) | — |
 | `periodes.mjs` | (sans commentaire) | — |
 | `plancher_diff.mjs` | (sans commentaire) | — |

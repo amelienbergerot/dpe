@@ -262,7 +262,7 @@ function dpeToState(d) {
       reasons.push('ecs_collective');
       continue;
     }
-    if (String(ie.donnee_entree.enum_cfg_installation_ecs_id) !== '1') {
+    if (!['1', '3'].includes(String(ie.donnee_entree.enum_cfg_installation_ecs_id))) {
       reasons.push('cfg_ecs_complexe');
       continue;
     }
