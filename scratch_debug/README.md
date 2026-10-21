@@ -41,6 +41,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `generique_cas.mjs` | Générateurs « génériques » (ids 113-119, 142) dans les DPE réels : données saisies et valeurs retenues (T-0062). | — |
 | `generique_tv.mjs` | Pour les générateurs « génériques » (113-119, 142 ; ECS 78-84, 119), quelle ligne de table (tv_generateur_combustion_id) les DPE réels retiennent-ils  | — |
 | `iso_types.mjs` | (sans commentaire) | — |
+| `liste_defis.mjs` | T-0064 : DPE « à challenger » = cas difficiles pour l'outil, hors XML déjà téléchargés. | — |
 | `periodes.mjs` | (sans commentaire) | — |
 | `plancher_diff.mjs` | (sans commentaire) | — |
 | `plancher_incoh.mjs` | (sans commentaire) | — |
@@ -57,6 +58,8 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `surface_opaque_ecart.mjs` | Écart entre la surface opaque d'un mur recalculée par l'outil (surface totale - ouvertures saisies) et celle du DPE d'origine. | T-0059 |
 | `temps_compute.mjs` | (sans commentaire) | — |
 | `test_four.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
+| `xml_ademe_analyse.mjs` | T-0064 : analyse du rejeu des 40 XML de l'observatoire ADEME (scratch_debug/xml_ademe_rapport.json) par groupe énergie. | T-0064 |
+| `xml_ademe_ecarts.mjs` | T-0064 : où se situe l'écart (chauffage, ECS, éclairage, auxiliaires, refroidissement) pour les XML de l'observatoire mal reproduits (variante C). | T-0064 |
 | `xml_adjacences.mjs` | (sans commentaire) | — |
 | `xml_bois.mjs` | écart des maisons au bois vs autres (variante A de la baseline) | — |
 | `xml_bouilleur.mjs` | (sans commentaire) | — |
