@@ -158,6 +158,7 @@ function dpeToState(d) {
       joints: de.presence_joint === undefined ? undefined : !!de.presence_joint
     });
   });
+  if (!st.planchersBas.length) reasons.push('sans_plancher_bas'); // le formulaire exige un plancher bas (validate) ; le moteur ne calcule pas sans
   const v = arr(L.ventilation_collection, 'ventilation');
   if (v.length !== 1) reasons.push('ventilation_multiple');
   else st.ventilation = { type: v[0].donnee_entree.enum_type_ventilation_id, plusieursFacades: !!v[0].donnee_entree.plusieurs_facade_exposee };

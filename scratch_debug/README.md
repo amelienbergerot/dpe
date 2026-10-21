@@ -25,11 +25,13 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `checkbox_effets3.mjs` | (sans commentaire) | — |
 | `cles_roundtrip.mjs` | états du formulaire variés | T-0044 |
 | `coherence_etiquettes.mjs` | T-0029 : l'étiquette affichée par l'interface (seuils fixes, comparaison <=) est-elle celle du moteur (seuils par surface et altitude, comparaison <)  | — |
+| `defis_bilan.mjs` | T-0064 : bilan par catégorie de défi (dpe_reels/xml_ademe/A_TELECHARGER_defis.txt) sur le rapport du rejeu (variante C). | T-0064 |
 | `dpe_2187.mjs` | T-0020 : comparaison poste par poste du DPE d'origine et de notre calcul. | T-0020 |
 | `dump_deperd.mjs` | (sans commentaire) | — |
 | `dump_textes.mjs` | Texte visible de l'interface (mode simple puis avancé, avec fourchette et sections ouvertes) pour relecture des déclarations. | — |
 | `enums_ids.mjs` | (sans commentaire) | T-0056 |
 | `err_summary.mjs` | (sans commentaire) | — |
+| `erreur_moteur.mjs` | T-0064 : message d'erreur du moteur pour un XML de l'observatoire (run() de roundtrip_lib l'avale). | — |
 | `etat_utilisateur.mjs` | Calcule un export JSON de l'application (argument) et liste les ponts thermiques par mur : vérifie qu'un mur donnant sur un local non chauffé en a. | — |
 | `exports_inutilises.mjs` | Exports de src/ référencés nulle part ailleurs (hors engine-entry.mjs, qui ré-exporte tout pour le navigateur) et jamais utilisés en interne. | T-0027 |
 | `ext_fioul.mjs` | T-0064 : le biais du fioul vient-il de l'énergie ou de l'étiquette (sélection) ? biais médian par énergie x étiquette de référence. | T-0064 |
@@ -53,6 +55,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `ponts_rules2.mjs` | T-0017 : probabilité qu'une liaison plancher/mur soit déclarée, selon la lourdeur du plancher et l'adjacence. | T-0017 |
 | `ponts_variante_d.mjs` | Variante D : la liste des ponts du DPE saisie dans le formulaire redonne-t-elle les déperditions de ponts du DPE ? (T-0060) | — |
 | `ratio_baies.mjs` | (sans commentaire) | — |
+| `sans_plancher.mjs` | T-0064 : que fait l'outil pour une maison sans plancher bas (cas rencontré dans un XML de l'observatoire) ? | T-0064 |
 | `sensibilite.mjs` | T-0008 : sensibilité de l'EP (kWh/m²/an) de la maison d'exemple à chaque champ du formulaire (un champ à la fois). | T-0008 |
 | `surface_opaque_cas.mjs` | Détail d'un DPE : surface totale / opaque de chaque mur et ouvertures qui lui sont rattachées (T-0059). | T-0059 |
 | `surface_opaque_ecart.mjs` | Écart entre la surface opaque d'un mur recalculée par l'outil (surface totale - ouvertures saisies) et celle du DPE d'origine. | T-0059 |
