@@ -361,10 +361,17 @@ test('ponts : rattachement au plancher choisi, longueur nulle ignorée', () => {
 });
 
 // ---------- ventilation
-test('ventilation : post-2012 seulement si ventilation mécanique et construction ≥ 2013', () => {
+test('ventilation : le drapeau post-2012 suit le type de ventilation, pas l’année de construction (T-0065)', () => {
   const vent = (st) => buildDpe(st).logement.ventilation_collection.ventilation[0].donnee_entree;
   assert.equal(vent(maisonSynth).ventilation_post_2012, 0);
-  assert.equal(vent({ ...clone(maisonSynth), anneeConstruction: 2018 }).ventilation_post_2012, 1);
+  assert.equal(vent({ ...clone(maisonSynth), anneeConstruction: 2018 }).ventilation_post_2012, 0, 'fenêtres : pas de ventilateur');
+  assert.equal(
+    vent({ ...clone(maisonSynth), anneeConstruction: 1960, ventilation: { type: '6' } }).ventilation_post_2012,
+    1,
+    'VMC « après 2012 » dans une maison ancienne'
+  );
+  assert.equal(vent({ ...clone(maisonSynth), anneeConstruction: 2018, ventilation: { type: '4' } }).ventilation_post_2012, 0, 'VMC « de 1982 à 2000 »');
+  assert.equal(vent({ ...clone(maisonSynth), ventilation: { type: '33' } }).ventilation_post_2012, 1);
   assert.equal(vent({ ...clone(maisonSynth), anneeConstruction: 2018, ventilation: { type: '0' } }).ventilation_post_2012, 0);
   assert.equal(vent({ ...clone(maisonSynth), ventilation: { type: '1', plusieursFacades: false } }).plusieurs_facade_exposee, 0);
   assert.equal(vent(maisonSynth).surface_ventile, 100);

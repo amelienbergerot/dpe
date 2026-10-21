@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0065**
+Prochain identifiant libre : **T-0066**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
@@ -72,6 +72,7 @@ Prochain identifiant libre : **T-0065**
 - T-0014 — Script d'archive de déploiement (`node package_deploy.mjs`) — 2026-10-20
 - T-0012 — Tests unitaires de `src/` (68 tests, `npm test`) — 2026-10-20
 
+- T-0065 — Ventilation : drapeau post-2012 suivant le type (auxiliaires -34 %, variante B ±10 % 329 -> 343) — 2026-10-21
 - T-0064 — Échantillon ADEME étendu (5000 maisons), analyse par segment : le biais suit l’étiquette, pas l’énergie — 2026-10-21
 
 ## Pitch produit (2026-10-20)

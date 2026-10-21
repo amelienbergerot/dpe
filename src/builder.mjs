@@ -4,6 +4,7 @@
 import { dateLocale } from './horloge.mjs';
 import tvs from '@open3cl/engine/tv.js';
 import coefB from '@open3cl/engine/3.1_b.js';
+import enums from '@open3cl/engine/enums.js';
 import { zoneFromCode } from './zones.mjs';
 
 const s = (v) => String(v);
@@ -286,6 +287,9 @@ export function buildDpe(st) {
   }
 
   // ---- ventilation
+  // Dans les DPE réels le drapeau suit le type d'installation (« après 2012 », « à partir de 2013 »), pas l'année de construction de la maison :
+  // une VMC récente dans une maison ancienne consomme comme une VMC récente (mesuré sur 400 XML, T-0065).
+  const ventilationPost2012 = (type) => (/apr[èe]s 2012|à partir de 2013/i.test(enums.type_ventilation?.[type] ?? '') ? 1 : 0);
   const v = st.ventilation || {};
   const ventilation = [
     {
@@ -295,7 +299,7 @@ export function buildDpe(st) {
         enum_type_ventilation_id: s(v.type ?? '1'),
         plusieurs_facade_exposee: v.plusieursFacades === false ? 0 : 1,
         surface_ventile: sh,
-        ventilation_post_2012: Number(v.type) && annee >= 2013 ? 1 : 0,
+        ventilation_post_2012: ventilationPost2012(v.type),
         ref_produit_ventilation: ''
       },
       donnee_intermediaire: {}
