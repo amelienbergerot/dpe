@@ -72,6 +72,8 @@ Prochain identifiant libre : **T-0064**
 - T-0014 — Script d'archive de déploiement (`node package_deploy.mjs`) — 2026-10-20
 - T-0012 — Tests unitaires de `src/` (68 tests, `npm test`) — 2026-10-20
 
+- T-0064 — Échantillon ADEME étendu (5000 maisons), analyse par segment : le biais suit l’étiquette, pas l’énergie — 2026-10-21
+
 ## Pitch produit (2026-10-20)
 Modes simple/avancé (T-0008) ; fourchettes sur champs incertains (T-0009) ; résultats par année réglementaire (T-0010) et réglementations à venir (T-0011) ; robustesse : fonctions testées (T-0012) et éprouvées sur DPE réels (T-0013).
 Ordre conseillé : le cœur du pitch est fait ; restent T-0018 (mode simple vs ADEME), T-0020 (DPE à +25 %), T-0001 (mobile / thème sombre) et les cas exclus T-0003..T-0006.

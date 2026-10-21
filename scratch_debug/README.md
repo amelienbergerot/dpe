@@ -32,6 +32,8 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `err_summary.mjs` | (sans commentaire) | — |
 | `etat_utilisateur.mjs` | Calcule un export JSON de l'application (argument) et liste les ponts thermiques par mur : vérifie qu'un mur donnant sur un local non chauffé en a. | — |
 | `exports_inutilises.mjs` | Exports de src/ référencés nulle part ailleurs (hors engine-entry.mjs, qui ré-exporte tout pour le navigateur) et jamais utilisés en interne. | T-0027 |
+| `ext_fioul.mjs` | T-0064 : le biais du fioul vient-il de l'énergie ou de l'étiquette (sélection) ? biais médian par énergie x étiquette de référence. | T-0064 |
+| `ext_segments.mjs` | T-0064 : biais et dispersion du mode simple par segment, sur l'échantillon étendu (refs/ademe_extension.jsonl + scratch_debug/ext_detail.json). | T-0064 |
 | `fenetres_nord.mjs` | (sans commentaire) | — |
 | `fourchette_aveugle.mjs` | Un utilisateur qui répond « je ne sais pas » aux trois questions d'isolation : résultat central et fourchette automatique face à l'EP de l'ADEME (T-00 | — |
 | `fuzz_viz.mjs` | (sans commentaire) | — |
