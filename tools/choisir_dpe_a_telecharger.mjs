@@ -12,7 +12,8 @@ const lignes = fs
   .trim()
   .split('\n')
   .map((l) => JSON.parse(l))
-  .filter((l) => !l.type_generateur_n1_installation_n2 && !l.type_generateur_n2_installation_n1 && !l.type_generateur_n2_ecs_n1);
+  .filter((l) => !l.type_generateur_n1_installation_n2 && !l.type_generateur_n2_installation_n1 && !l.type_generateur_n2_ecs_n1)
+  .filter((l) => !fs.existsSync(`dpe_reels/xml_ademe/${l.numero_dpe}.xml`)); // déjà téléchargés
 
 const groupe = (l) => {
   const e = String(l.type_energie_principale_chauffage ?? '');
