@@ -51,7 +51,10 @@ header .row{display:flex;gap:12px;flex-wrap:wrap;align-items:baseline;justify-co
 .unc-hint{flex:1 1 100%;color:var(--muted);font-size:.76rem}
 .aide{border:1px solid var(--line);border-radius:6px;padding:6px 10px;font-size:.88rem;margin-bottom:10px}
 .aide>summary{cursor:pointer;font-weight:600}
-.aide ul{margin:6px 0;padding-left:20px}
+.aide ul,.aide ol{margin:4px 0 8px;padding-left:20px}
+.aide .help p{margin:8px 0 2px;color:var(--ink)}
+.aide .help li{margin:2px 0}
+.aide-champ{background:var(--surface)}
 #viz canvas{width:100%;height:440px;display:block;background:var(--sunken);border-radius:6px;touch-action:none;cursor:grab}
 #viz canvas.drag{cursor:grabbing}
 #viz .vz-ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;font-size:.84rem;color:var(--muted)}
@@ -365,6 +368,18 @@ const ecsReseau=(p,gen)=>{
   ${chk(p+'.hors','Ballon hors volume chauffé (garage, cellier)',{r:1})}`;
 };
 const btn=(act,label,cls='',extra='')=>`<button type="button" class="btn ${cls}" data-act="${act}" ${extra}>${label}</button>`;
+// Aide à la saisie de chaque section (texte dans src/aides.mjs) : bloc repliable en tête de section ; les blocs ouverts le restent quand le formulaire est redessiné
+const aidesOuvertes=new Set();
+function aide(id){
+  const a=Open3CL.AIDES[id];if(!a)return '';
+  const li=(l,tag='ul')=>'<'+tag+'>'+l.map(x=>'<li>'+esc(x)+'</li>').join('')+'</'+tag+'>';
+  return '<details class="aide aide-champ" data-aide="'+id+'"'+(aidesOuvertes.has(id)?' open':'')+'><summary>Aide à la saisie : '+esc(a.titre)+'</summary><div class="help">'
+    +'<p><b>À quoi cela sert.</b> '+esc(a.but)+'</p>'
+    +'<p><b>Où trouver l’information.</b></p>'+li(a.trouver)
+    +'<p><b>Comment saisir.</b></p>'+li(a.saisir,'ol')
+    +'<p><b>À surveiller.</b></p>'+li(a.attention)
+    +'</div></details>';
+}
 
 function isoHtml(p,kind){
   const m=get(S,p+'.mode');
@@ -390,7 +405,7 @@ function liaisonsChamps(){
 function secLogement(){
   const z=Open3CL.zoneFromCode(S.cp);
   const zl=z?Open3CL.ZONE_LABEL[z]:null;
-  return `<details class="sec" open><summary><h2>Le logement</h2><span class="sum" id="sum-log"></span></summary><div class="body">
+  return `<details class="sec" open><summary><h2>Le logement</h2><span class="sum" id="sum-log"></span></summary><div class="body">${aide('logement')}
   <div class="grid">
     ${F('Code postal',`<input id="f-cp" type="text" inputmode="numeric" maxlength="5" data-p="cp" data-t="s" data-r="1" value="${esc(S.cp)}">`,zl?`Zone climatique ${esc(zl)}`:'<span class="bad" style="color:var(--bad)">Code postal inconnu</span>')}
     ${F('Altitude',sel('alt',altOptions()),altHint())}
@@ -433,7 +448,7 @@ function secMurs(){
       ${S.phs.length>1?F('Plancher haut rattaché',sel(`murs.${i}.ph`,S.phs.map((p,k)=>[k,p.nom||('Plafond '+(k+1))]))):''}
     </div>
     <div class="info" id="wi-${i}"></div></div>`).join('');
-  return `<details class="sec" open><summary><h2>Murs</h2><span class="sum">${S.murs.length} mur${S.murs.length>1?'s':''}</span></summary><div class="body">
+  return `<details class="sec" open><summary><h2>Murs</h2><span class="sum">${S.murs.length} mur${S.murs.length>1?'s':''}</span></summary><div class="body">${aide('murs')}
     <p class="help">Un mur par façade ou par type de paroi. La surface opaque est la surface brute moins les fenêtres et portes rattachées au mur, sauf si vous la saisissez.</p>
     ${cards}<div class="row-actions">${btn('add-mur','Ajouter un mur','primary small')}</div></div></details>`;
 }
@@ -446,7 +461,7 @@ function secPb(){
     ${F('Type de plancher',sel(`pbs.${i}.type`,TYPE_PB))}
     ${isoHtml(`pbs.${i}.iso`,'pb')}
     </div></div>`}).join('');
-  return `<details class="sec" open><summary><h2>Plancher bas</h2><span class="sum">${S.pbs.reduce((a,p)=>a+(+p.surface||0),0).toFixed(0)} m²</span></summary><div class="body">${cards}<div class="row-actions">${btn('add-pb','Ajouter un plancher bas','small')}</div></div></details>`;
+  return `<details class="sec" open><summary><h2>Plancher bas</h2><span class="sum">${S.pbs.reduce((a,p)=>a+(+p.surface||0),0).toFixed(0)} m²</span></summary><div class="body">${aide('plancher_bas')}${cards}<div class="row-actions">${btn('add-pb','Ajouter un plancher bas','small')}</div></div></details>`;
 }
 const AIDE_COMBLES='<details class="aide"><summary>Comment décrire des combles aménagés ?</summary><div class="help"><p>Décrivez la toiture en autant de parties que nécessaire (« Ajouter une toiture »), chacune avec sa propre isolation :</p><ul>'
   +'<li><b>Les rampants</b> (partie inclinée dont les pièces sont habitées) : « Au-dessus du plafond » = <i>Toiture directement sur l’extérieur</i>, type de plafond = <i>Combles aménagés sous rampant</i>, surface = surface des rampants (mesurée suivant la pente, pas au sol), isolation <i>par l’intérieur</i> avec l’épaisseur d’isolant.</li>'
@@ -460,7 +475,7 @@ function secPh(){
     ${F('Type de plafond',sel(`phs.${i}.type`,TYPE_PH))}
     ${isoHtml(`phs.${i}.iso`,'ph')}
     </div></div>`).join('');
-  return `<details class="sec" open><summary><h2>Toiture et plafond</h2><span class="sum">${S.phs.reduce((a,p)=>a+(+p.surface||0),0).toFixed(0)} m²</span></summary><div class="body">${AIDE_COMBLES}${cards}<div class="row-actions">${btn('add-ph','Ajouter une toiture','small')}</div></div></details>`;
+  return `<details class="sec" open><summary><h2>Toiture et plafond</h2><span class="sum">${S.phs.reduce((a,p)=>a+(+p.surface||0),0).toFixed(0)} m²</span></summary><div class="body">${aide('toiture')}${AIDE_COMBLES}${cards}<div class="row-actions">${btn('add-ph','Ajouter une toiture','small')}</div></div></details>`;
 }
 function secBaies(){
   const cards=S.baies.map((b,i)=>`<div class="card"><header>${F('Nom',txt(`baies.${i}.nom`))}${btn('del-baie','Supprimer','del small',`data-i="${i}"`)}</header><div class="grid">
@@ -478,7 +493,7 @@ function secBaies(){
     ${+b.vitrage!==1?chk(`baies.${i}.vir`,'Vitrage à isolation renforcée (peu émissif)'):''}
     </div></div>`).join('');
   const tot=S.baies.reduce((a,b)=>a+(+b.largeur||0)*(+b.hauteur||0)*(+b.nombre||1),0);
-  return `<details class="sec" open><summary><h2>Fenêtres</h2><span class="sum">${tot.toFixed(1)} m²</span></summary><div class="body">${cards}<div class="row-actions">${btn('add-baie','Ajouter des fenêtres','primary small')}</div></div></details>`;
+  return `<details class="sec" open><summary><h2>Fenêtres</h2><span class="sum">${tot.toFixed(1)} m²</span></summary><div class="body">${aide('fenetres')}${cards}<div class="row-actions">${btn('add-baie','Ajouter des fenêtres','primary small')}</div></div></details>`;
 }
 let dernierResultat=null; // dernier résultat valide : base de la fourchette statistique du mode simple
 let dernierDpe=null; // dernier DPE calculé : point de départ de la personnalisation des ponts thermiques
@@ -505,7 +520,7 @@ function secPonts(){
       +'<div class="row-actions">'+btn('add-pont','Ajouter un pont','primary small')+btn('ponts-auto','Revenir aux ponts déduits','small')+'</div>'
       +'<div class="info" id="ponts-total">'+(total?'Total des ponts thermiques : '+fmt(total.wk,1)+' W/K':'')+'</div>';
   }
-  return '<details class="sec"><summary><h2>Ponts thermiques</h2><span class="sum">'+(S.ponts===null?'déduits':S.ponts.length+' saisis')+'</span></summary><div class="body">'+corps+'</div></details>';
+  return '<details class="sec"><summary><h2>Ponts thermiques</h2><span class="sum">'+(S.ponts===null?'déduits':S.ponts.length+' saisis')+'</span></summary><div class="body">'+aide('ponts')+corps+'</div></details>';
 }
 function secPortes(){
   const cards=S.portes.map((b,i)=>`<div class="card"><header>${F('Nom',txt(`portes.${i}.nom`))}${btn('del-porte','Supprimer','del small',`data-i="${i}"`)}</header><div class="grid">
@@ -517,10 +532,10 @@ function secPortes(){
     ${F('Pose',sel(`portes.${i}.pose`,POSE))}
     ${F('Joints d’étanchéité',sel(`portes.${i}.joints`,[['oui','Oui'],['non','Non'],['ns','Ne sait pas (traité comme non)']],{t:'s'}))}
     </div></div>`).join('');
-  return `<details class="sec"><summary><h2>Portes</h2><span class="sum">${S.portes.length}</span></summary><div class="body">${cards}<div class="row-actions">${btn('add-porte','Ajouter une porte','small')}</div></div></details>`;
+  return `<details class="sec"><summary><h2>Portes</h2><span class="sum">${S.portes.length}</span></summary><div class="body">${aide('portes')}${cards}<div class="row-actions">${btn('add-porte','Ajouter une porte','small')}</div></div></details>`;
 }
 function secVent(){
-  return `<details class="sec"><summary><h2>Ventilation</h2><span class="sum">${esc(lab('type_ventilation',S.vent.type)).slice(0,34)}</span></summary><div class="body"><div class="grid">
+  return `<details class="sec"><summary><h2>Ventilation</h2><span class="sum">${esc(lab('type_ventilation',S.vent.type)).slice(0,34)}</span></summary><div class="body">${aide('ventilation')}<div class="grid">
     ${F('Système',sel('vent.type',VENT),null,'wide')}
     ${chk('vent.traversant','Logement exposé sur plusieurs façades')}
     </div><p class="help">Sans système mécanique ni entrées d’air, choisissez « Ventilation par ouverture des fenêtres ».</p></div></details>`;
@@ -559,7 +574,7 @@ function chauffageCard(c,i){
     </div></div>`;
 }
 function secChauffage(){
-  return `<details class="sec" open><summary><h2>Chauffage</h2><span class="sum">${esc(famCh(S.ch[0].fam).nom)}</span></summary><div class="body">
+  return `<details class="sec" open><summary><h2>Chauffage</h2><span class="sum">${esc(famCh(S.ch[0].fam).nom)}</span></summary><div class="body">${aide('chauffage')}
     ${S.ch.map(chauffageCard).join('')}
     <div class="row-actions">${S.ch.length<MAX_INSTALLATIONS_CHAUFFAGE?btn('add-ch','Ajouter une installation (autre partie de la maison)','small'):''}</div>
     <p class="help">Une seule installation suffit en général. Ajoutez-en une si deux parties de la maison ont des systèmes différents (rez-de-chaussée et étage, par exemple).</p>
@@ -580,13 +595,13 @@ function secVeranda(){
   const corps=chk('veranda.on','Le logement a une véranda ou une loggia fermée',{r:1})
     +(v.on&&!S.murs.some(m=>+m.adjacence===10)?'<p class="help warn">Aucun mur ne donne sur la véranda : la véranda n’est pas prise en compte. Dans « Murs », choisissez « Donne sur : Véranda ou loggia fermée » pour le mur concerné.</p>':'')
     +(v.on?`<div class="grid">${F('Orientation de la véranda',sel('veranda.orientation',VERANDA_ORIENTATIONS,{t:'s'}))}${F('Surface vitrée totale (m²)',num('veranda.surface'),'Toiture et parois vitrées de la véranda')}${F('Menuiserie',sel('veranda.menuiserie',[[5,'PVC'],[3,'Bois'],[6,'Métal avec rupture de pont thermique'],[7,'Métal sans rupture de pont thermique']]))}${F('Vitrage',sel('veranda.vitrage',[[2,'Double vitrage'],[1,'Simple vitrage'],[3,'Triple vitrage']]))}</div>${chk('veranda.vir','Vitrage à isolation renforcée (peu émissif)')}${chk('veranda.isole','Le mur entre le logement et la véranda est isolé')}<p class="help">Indiquez ensuite « Véranda ou loggia fermée » dans « Donne sur » des murs qui la bordent ; leurs fenêtres communiquent avec la véranda.</p>`:'');
-  return `<details class="sec"><summary><h2>Véranda ou loggia fermée</h2><span class="sum">${v.on?'oui':'aucune'}</span></summary><div class="body">${corps}</div></details>`;
+  return `<details class="sec"><summary><h2>Véranda ou loggia fermée</h2><span class="sum">${v.on?'oui':'aucune'}</span></summary><div class="body">${aide('veranda')}${corps}</div></details>`;
 }
 function secClim(){
-  return `<details class="sec"><summary><h2>Climatisation</h2><span class="sum">${S.clim.on?esc(CLIM_TYPES.find(x=>x[0]===S.clim.type)[1]):'aucune'}</span></summary><div class="body">${climChamps()}<p class="help">Le besoin de refroidissement de la méthode 3CL est faible en France métropolitaine : l’effet est souvent de quelques kWh/m²/an.</p></div></details>`;
+  return `<details class="sec"><summary><h2>Climatisation</h2><span class="sum">${S.clim.on?esc(CLIM_TYPES.find(x=>x[0]===S.clim.type)[1]):'aucune'}</span></summary><div class="body">${aide('clim')}${climChamps()}<p class="help">Le besoin de refroidissement de la méthode 3CL est faible en France métropolitaine : l’effet est souvent de quelques kWh/m²/an.</p></div></details>`;
 }
 function secPv(){
-  return `<details class="sec"><summary><h2>Électricité photovoltaïque</h2><span class="sum">${S.pv.on?esc(S.pv.modules)+' panneaux':'aucune'}</span></summary><div class="body">${pvChamps()}<p class="help">La méthode 3CL ne compte que la part d’électricité produite et consommée sur place pour les usages réglementaires : l’effet sur l’étiquette est limité.</p></div></details>`;
+  return `<details class="sec"><summary><h2>Électricité photovoltaïque</h2><span class="sum">${S.pv.on?esc(S.pv.modules)+' panneaux':'aucune'}</span></summary><div class="body">${aide('pv')}${pvChamps()}<p class="help">La méthode 3CL ne compte que la part d’électricité produite et consommée sur place pour les usages réglementaires : l’effet sur l’étiquette est limité.</p></div></details>`;
 }
 function ecsExtraCard(x,i){
   const ef=famEcs(x.fam)||ECS_FAM[0];
@@ -617,7 +632,7 @@ function secEcs(){
   </div>`:'';
   const extra=(S.ecsExtra||[]).map(ecsExtraCard).join('');
   const ajout=(S.ecsExtra||[]).length<MAX_ECS_EXTRA?`<div class="row-actions">${btn('add-ecs','Ajouter une autre production d’eau chaude (autre partie de la maison)','small')}</div>`:'';
-  return `<details class="sec"><summary><h2>Eau chaude sanitaire</h2><span class="sum">${sep?esc(ef.nom):'avec le chauffage'}${(S.ecsExtra||[]).length?' + '+S.ecsExtra.length:''}</span></summary><div class="body">${body}${sepHtml}${extra}${ajout}</div></details>`;
+  return `<details class="sec"><summary><h2>Eau chaude sanitaire</h2><span class="sum">${sep?esc(ef.nom):'avec le chauffage'}${(S.ecsExtra||[]).length?' + '+S.ecsExtra.length:''}</span></summary><div class="body">${aide('ecs')}${body}${sepHtml}${extra}${ajout}</div></details>`;
 }
 function secMode(){
   const simple=S.mode==='simple';
@@ -644,7 +659,7 @@ function secSimple(){
   const mixOk=ecsIdFor(f,S.ch[0].modele)!=null&&f.em!=='joule';
   const sep=!(mixOk&&S.ch[0].ecsMixte);
   const ef=famEcs(S.ecs.fam);
-  const sec=(titre,corps,ouvert)=>`<details class="sec"${ouvert===false?'':' open'}><summary><h2>${titre}</h2></summary><div class="body">${corps}</div></details>`;
+  const sec=(titre,corps,ouvert,aideId)=>`<details class="sec"${ouvert===false?'':' open'}><summary><h2>${titre}</h2></summary><div class="body">${aideId?aide(aideId):''}${corps}</div></details>`;
   const fen=FACADES.map(o=>F('Façade '+o,num(`simple.fenetres.${o}`,{step:1}))).join('');
   return sec('Le logement',`<div class="grid">
     ${F('Code postal',`<input id="f-cp" type="text" inputmode="numeric" maxlength="5" data-p="cp" data-t="s" data-r="1" value="${esc(S.cp)}">`,zl?`Zone climatique ${esc(zl)}`:'<span class="bad" style="color:var(--bad)">Code postal inconnu</span>')}
@@ -652,16 +667,16 @@ function secSimple(){
     ${F('Année de construction',num('annee',{step:1}))}
     ${F('Surface habitable (m²)',num('sh'))}
     ${F('Niveaux chauffés',num('niveaux',{step:1,min:1,r:1}))}
-  </div>${liaisonsChamps()}`)
+  </div>${liaisonsChamps()}`,true,'simple_logement')
   +sec('Isolation',`<div class="grid">
     ${F('Murs',sel('simple.isoMurs',ISO_MURS),null,'wide')}
     ${F('Type de combles',sel('simple.comble',COMBLES),null,'wide')}
     ${F('Isolation de la toiture / des combles',sel('simple.isoToiture',ISO_TOITURE),null,'wide')}
-  </div>`)
+  </div>`,true,'simple_isolation')
   +sec('Fenêtres et ventilation',`<div class="grid">
     ${F('Vitrage',sel('simple.vitrage',VITRAGES))}
     ${F('Ventilation',sel('simple.ventilation',VENTILATIONS),null,'wide')}
-  </div><p class="help">Nombre de fenêtres par façade (fenêtres standard 1,2 m × 1,2 m ; portes-fenêtres comptées pour une fenêtre). <span id="fen-hint">${fenHint()}</span></p><div class="grid">${fen}</div>`)
+  </div><p class="help">Nombre de fenêtres par façade (fenêtres standard 1,2 m × 1,2 m ; portes-fenêtres comptées pour une fenêtre). <span id="fen-hint">${fenHint()}</span></p><div class="grid">${fen}</div>`,true,'simple_fenetres')
   +sec('Chauffage et eau chaude',`<div class="grid">
     ${F('Chauffage principal',sel('ch.0.fam',FAM.map(x=>[x.k,x.nom]),{t:'s',r:1}),null,'wide')}
     ${F(f.em==='joule'?'Émetteurs':'Modèle et année d’installation',sel('ch.0.modele',modeles,{t:'i',r:1}),null,'wide')}
@@ -670,8 +685,8 @@ function secSimple(){
   ${sep?`<div class="grid">
     ${F('Production d’eau chaude',sel('ecs.fam',ECS_FAM.map(x=>[x.k,x.nom]),{t:'s',r:1}),null,'wide')}
     ${F('Modèle ou année',sel('ecs.modele',ef.ids.map(id=>[id,lab('type_generateur_ecs',id)]),{t:'i'}),null,'wide')}
-  </div>`:''}`)
-  +`<details class="sec"><summary><h2>Préciser (facultatif)</h2></summary><div class="body"><div class="grid">
+  </div>`:''}`,true,'simple_chauffage')
+  +`<details class="sec"><summary><h2>Préciser (facultatif)</h2></summary><div class="body">${aide('simple_preciser')}<div class="grid">
     ${F('Isolation du plancher bas',sel('simple.isoPlancher',ISO_PLANCHER),'Un plancher « non isolé » peut donner un résultat un peu meilleur que « je ne sais pas » : la méthode compte alors la dalle comme masse thermique (inertie), ce qu’elle ne fait pas quand l’isolation est inconnue. « Isolé » reste toujours meilleur que « non isolé ».','wide')}
     ${F('Maison mitoyenne',sel('simple.mitoyen',MITOYENNETES),'Les pignons mitoyens (ouest, puis est) ne déperdent pas et n’ont pas de fenêtre','wide')}
     ${f.em==='eau'?F('Émetteurs',sel('ch.0.emIdx',EAU_EM.map((e,k)=>[k,e.l]),{t:'i'}),null,'wide'):''}
@@ -942,6 +957,8 @@ function launchRange(){
       .finally(()=>{if(id===rangeRun)busy('range',false)});
   },250);
 }
+// l'événement toggle ne remonte pas : écoute en capture pour mémoriser les aides ouvertes (le formulaire est redessiné à chaque ajout ou suppression)
+document.getElementById('form').addEventListener('toggle',e=>{const d=e.target;if(d.dataset&&d.dataset.aide){if(d.open)aidesOuvertes.add(d.dataset.aide);else aidesOuvertes.delete(d.dataset.aide)}},true);
 document.getElementById('form').addEventListener('click',e=>{
   const b=e.target.closest('[data-unc]');if(!b)return;
   const p=b.dataset.unc;S.incertitudes=S.incertitudes||{};
@@ -962,7 +979,7 @@ document.getElementById('form').addEventListener('change',e=>{
 });
 function renderForm(focusId){
   const open={};document.querySelectorAll('#form details.sec').forEach((d,i)=>open[i]=d.open);
-  document.getElementById('form').innerHTML=secMode()+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secPonts(),secVent(),secChauffage(),secEcs(),secVeranda(),secClim(),secPv()].join(''));
+  document.getElementById('form').innerHTML=secMode()+aide('mode')+(S.mode==='simple'?secSimple():[secLogement(),secMurs(),secPb(),secPh(),secBaies(),secPortes(),secPonts(),secVent(),secChauffage(),secEcs(),secVeranda(),secClim(),secPv()].join(''));
   decorerIncertains();
   if(Object.keys(open).length)document.querySelectorAll('#form details.sec').forEach((d,i)=>{if(i in open)d.open=open[i]});
   if(focusId){const el=document.getElementById(focusId);if(el)el.focus({preventScroll:true})}

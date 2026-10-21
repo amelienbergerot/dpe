@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0070**
+Prochain identifiant libre : **T-0071**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
@@ -72,6 +72,7 @@ Prochain identifiant libre : **T-0070**
 - T-0014 — Script d'archive de déploiement (`node package_deploy.mjs`) — 2026-10-20
 - T-0012 — Tests unitaires de `src/` (68 tests, `npm test`) — 2026-10-20
 
+- T-0070 — Aide à la saisie dans chaque section du formulaire (19 aides, états ouverts mémorisés) — 2026-10-21
 - T-0069 — Dépôt officiel observatoire-dpe : inventaire et pistes (DPE 2.7, seuils de qualité, contrôle de cohérence) — IDEA
 - T-0068 — Export XML au format des DPE de l’ADEME (estimation non officielle, relu à l’identique par le moteur) — 2026-10-21
 - T-0067 — Mode simple : fourchette calibrée sur 45 000 maisons ADEME, couverture 59 % -> 80 % (79 % en contrôle indépendant) — 2026-10-21
