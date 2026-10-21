@@ -39,6 +39,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `ext_fioul.mjs` | T-0064 : le biais du fioul vient-il de l'énergie ou de l'étiquette (sélection) ? biais médian par énergie x étiquette de référence. | T-0064 |
 | `ext_segments.mjs` | T-0064 : biais et dispersion du mode simple par segment, sur l'échantillon étendu (refs/ademe_extension.jsonl + scratch_debug/ext_detail.json). | T-0064 |
 | `fenetres_nord.mjs` | (sans commentaire) | — |
+| `fenetres_reelles.mjs` | T-0068 : les hypothèses de fenêtres du mode simple (1,2 x 1,2 m, part vitrée / surface habitable) correspondent-elles aux DPE réels ? | T-0066 |
 | `fourchette_aveugle.mjs` | Un utilisateur qui répond « je ne sais pas » aux trois questions d'isolation : résultat central et fourchette automatique face à l'EP de l'ADEME (T-00 | — |
 | `fuzz_viz.mjs` | (sans commentaire) | — |
 | `generique_calcul.mjs` | Calcule un DPE réel à générateur « générique » avec nos entrées et affiche les messages du moteur (T-0062). GENERIQUE=1 pour ne pas l'exclure. | — |
