@@ -8,3 +8,5 @@ dist/
 scratch_debug/ext_detail.json
 dpe_reels/xml_ademe/*.xml
 scratch_debug/xml_ademe_rapport.json
+scratch_debug/ponts_xml.json
+scratch_debug/ponts_fix.json

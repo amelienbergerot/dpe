@@ -52,8 +52,9 @@ function dpeToState(d) {
     st.murs.push({
       nom: de.description,
       orientation: INV[de.enum_orientation_id],
-      longueur: de.surface_paroi_totale / hsp,
-      hauteur: hsp,
+      // comme un occupant : longueur au sol et hauteur totale (niveaux x hauteur sous plafond), pas une « longueur développée » sur tous les niveaux
+      longueur: de.surface_paroi_totale / (hsp * (st.niveaux || 1)),
+      hauteur: hsp * (st.niveaux || 1),
       surfaceOpaque: de.surface_paroi_opaque,
       adjacence: de.enum_type_adjacence_id,
       cfgLnc: de.enum_cfg_isolation_lnc_id,
@@ -159,6 +160,11 @@ function dpeToState(d) {
     });
   });
   if (!st.planchersBas.length) reasons.push('sans_plancher_bas'); // le formulaire exige un plancher bas (validate) ; le moteur ne calcule pas sans
+  // réponses du formulaire « plancher intermédiaire lourd » et « longueur de refends » : déduites des liaisons 2 et 4 du DPE (un occupant sait si ses dalles sont en béton)
+  const pontsDpe = arr(env.pont_thermique_collection, 'pont_thermique').map((p) => p.donnee_entree);
+  if (pontsDpe.some((p) => String(p.enum_type_liaison_id) === '2')) st.plancherIntermediaireLourd = true;
+  const refends = pontsDpe.filter((p) => String(p.enum_type_liaison_id) === '4').reduce((t, p) => t + Number(p.l ?? 0), 0);
+  if (refends > 0) st.refendsLongueur = Math.round(refends * 10) / 10;
   const v = arr(L.ventilation_collection, 'ventilation');
   if (v.length !== 1) reasons.push('ventilation_multiple');
   else st.ventilation = { type: v[0].donnee_entree.enum_type_ventilation_id, plusieursFacades: !!v[0].donnee_entree.plusieurs_facade_exposee };

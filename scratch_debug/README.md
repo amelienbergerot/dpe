@@ -50,6 +50,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `plancher_diff.mjs` | (sans commentaire) | — |
 | `plancher_incoh.mjs` | (sans commentaire) | — |
 | `plancher_incoh2.mjs` | (sans commentaire) | — |
+| `ponts_analyse.mjs` | T-0066 : ponts thermiques du formulaire (générés depuis la géométrie) contre ceux des DPE réels, par type de liaison. | T-0066 |
 | `ponts_diag.mjs` | Diagnostic T-0017 : ponts thermiques du DPE d'origine vs ceux générés par le builder, par type de liaison. | T-0017 |
 | `ponts_par_adjacence.mjs` | Les ponts thermiques sont-ils déclarés sur les murs qui donnent sur un local non chauffé (adjacence ≠ extérieur) dans les DPE réels ? | T-0058 |
 | `ponts_refs_cas.mjs` | Références des ponts thermiques d'un DPE XML comparées à celles des murs et planchers (T-0060). | — |

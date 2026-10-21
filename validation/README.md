@@ -8,15 +8,15 @@ reconstruit l'état de formulaire, recalcule avec notre builder + le moteur, et 
 - Seuils d'échec (variante A, voir `compare.mjs`) : EP ±10 % ou classes en baisse de plus de 1 maison, biais médian qui dérive de plus de 1,5 pt, une maison dont l'écart dérive de plus de 10 pts, moins de maisons reproductibles, une erreur de calcul de plus.
 - `npm run validate:update` remplace la baseline (à faire dans le commit du ticket qui améliore le résultat).
 
-## Résultat de référence (2026-10-20, moteur 1.9.0)
+## Résultat de référence (2026-10-21, moteur 1.9.0)
 | | EP ±5 % | ±10 % | ±20 % | même classe | à une classe près | biais médian |
 |--|--|--|--|--|--|--|
-| A (toutes les entrées du DPE) | 75/105 | 92/105 | 101/105 | 75/105 | 103/105 | +1,3 % |
-| B (ponts du DPE) | 86/105 | 99/105 | 104/105 | 75/105 | 103/105 | +0,2 % |
-| **C (entrées du formulaire)** | 64/105 | **91/105** | 101/105 | 74/105 | 104/105 | +2,1 % |
-| **D (C + liste exacte des ponts du DPE saisie)** | 80/105 | **99/105** | 103/105 | 75/105 | 104/105 | +1,2 % |
+| A (toutes les entrées du DPE) | 77/105 | 93/105 | 103/105 | 76/105 | 103/105 | +0,2 % |
+| B (ponts du DPE) | 85/105 | 99/105 | 104/105 | 76/105 | 103/105 | 0,0 % |
+| **C (entrées du formulaire)** | 70/105 | **94/105** | 103/105 | 76/105 | 104/105 | +0,9 % |
+| **D (C + liste exacte des ponts du DPE saisie)** | 79/105 | **99/105** | 103/105 | 76/105 | 104/105 | +0,6 % |
 
-À retenir : la précision que l'interface peut atteindre est celle de C (91/105 à ±10 %, 64/105 à ±5 %), pas de A. Ablation (`scratch_debug/ablation_formulaire.mjs`) : l'écart A → C vient surtout de la surface opaque exacte des murs (mesuré à l'époque : 92 → 82) puis de l'année de construction approchée par la période ; les masques, dormants et retours d'isolation pèsent peu.
+À retenir : la précision que l'interface peut atteindre est celle de C (94/105 à ±10 %, 70/105 à ±5 %), pas de A. Ablation (`scratch_debug/ablation_formulaire.mjs`) : l'écart A → C vient surtout de la surface opaque exacte des murs (mesuré à l'époque : 92 → 82) puis de l'année de construction approchée par la période ; les masques, dormants et retours d'isolation pèsent peu.
 
 ## Écarts résiduels
 Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait 34/50 à ±5 %, 46/50 à ±10 %, biais +1,8 %. Après T-0017 : 49/50 à ±10 %, le dernier écart (2187E0982013C, +25 %) venait de l'enduit isolant sur mur ancien (T-0020) : corrigé, plus aucune maison au-delà de 10 %. Le drapeau `paroi_ancienne` des XML est résolu par maison (appliqué ou non selon la déperdition des murs du DPE, voir `resoudreEnduit` dans `roundtrip.mjs`).
@@ -80,3 +80,9 @@ Un utilisateur qui répond « je ne sais pas » aux trois questions d'isolation 
 
 ## Corpus complémentaire : XML de l'observatoire ADEME (T-0064)
 402 DPE de 2026 téléchargés à la main (`dpe_reels/xml_ademe/`, non versionnés : adresses), dont 364 rejouables par le formulaire : `node roundtrip.mjs dpe_reels/xml_ademe`. Même ordre de précision que les fixtures Open3CL (EP à ±10 % : environ 80 % avec les entrées du formulaire, environ 87 % avec les ponts du DPE saisis ; biais médian nul, pas de biais par énergie). Les écarts importants viennent des ponts thermiques. Le rejeu compare au coefficient d'électricité de la date du DPE (2,3 avant 2026, 1,9 ensuite). Détails : `tickets/T-0064-donnees-reference-supplementaires.md`.
+
+## Corrections de la validation elle-même (T-0066, 2026-10-21)
+Le rejeu des 402 XML de l'observatoire a montré que la variante C se mesurait mal sur deux points, tous deux des défauts de la **mesure**, pas de l'application :
+- Géométrie : `dpeToState` donnait à chaque mur une « longueur développée » (surface totale / hauteur sous plafond), soit niveaux × la vraie longueur. Les ponts (plancher bas / mur, plancher intermédiaire / mur) étaient donc gonflés d'autant pour les maisons à étage. Un occupant saisit la longueur au sol et la hauteur totale : le rejeu fait de même (`hauteur = niveaux × hsp`).
+- Réponses oubliées : « plancher intermédiaire lourd » et « longueur de refends » existent dans le formulaire mais n'étaient jamais renseignées par le rejeu ; elles sont déduites des liaisons 2 et 4 du DPE.
+Effet : sur les 105 fixtures, C passe de 91 à 94 maisons à ±10 % et de 64 à 70 à ±5 % ; sur les 364 maisons de l'observatoire, de 294 à 315 (±10 %). Les correctifs du moteur d'application, eux, sont la ventilation (T-0065) et le coefficient d'électricité selon la date du DPE (T-0064).
