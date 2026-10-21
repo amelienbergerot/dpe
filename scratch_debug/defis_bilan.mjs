@@ -4,7 +4,7 @@ const r = JSON.parse(fs.readFileSync('scratch_debug/xml_ademe_rapport.json', 'ut
 const par = new Map(r.detail.C.map((it) => [it.f.replace('.xml', ''), it]));
 let cat = '';
 const bilan = {};
-for (const l of fs.readFileSync('dpe_reels/xml_ademe/A_TELECHARGER_defis.txt', 'utf8').split('\n')) {
+for (const l of fs.readFileSync(process.argv[2] ?? 'dpe_reels/xml_ademe/A_TELECHARGER_defis.txt', 'utf8').split('\n')) {
   if (l.startsWith('#')) { cat = l.slice(2); bilan[cat] = { n: 0, rejoue: 0, ep10: 0, une: 0, biais: [] }; continue; }
   const id = l.split('|')[0].trim();
   if (!id || !fs.existsSync(`dpe_reels/xml_ademe/${id}.xml`)) continue;
