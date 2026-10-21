@@ -6,7 +6,7 @@ export default [
   { ignores: ['dist/', 'refs/', 'releases/', 'node_modules/', 'scratch_debug/', 'dpe_reels/', 'app/', 'audit/'] },
   js.configs.recommended,
   {
-    languageOptions: { ecmaVersion: 2024, sourceType: 'module', globals: { ...globals.node } },
+    languageOptions: { ecmaVersion: 2025, sourceType: 'module', globals: { ...globals.node } },
     rules: {
       'no-unused-vars': ['error', { args: 'after-used', argsIgnorePattern: '^_', caughtErrors: 'none' }],
       'no-empty': ['error', { allowEmptyCatch: false }]

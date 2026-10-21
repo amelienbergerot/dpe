@@ -35,6 +35,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `err_summary.mjs` | (sans commentaire) | — |
 | `erreur_moteur.mjs` | T-0064 : message d'erreur du moteur pour un XML de l'observatoire (run() de roundtrip_lib l'avale). | — |
 | `etat_utilisateur.mjs` | Calcule un export JSON de l'application (argument) et liste les ponts thermiques par mur : vérifie qu'un mur donnant sur un local non chauffé en a. | — |
+| `export_xml_essai.mjs` | T-0068 : essai de l'export XML : structure connue, ordre, et relecture par le moteur (le fichier exporté redonne-t-il le même résultat ?). | — |
 | `exports_inutilises.mjs` | Exports de src/ référencés nulle part ailleurs (hors engine-entry.mjs, qui ré-exporte tout pour le navigateur) et jamais utilisés en interne. | T-0027 |
 | `ext_fioul.mjs` | T-0064 : le biais du fioul vient-il de l'énergie ou de l'étiquette (sélection) ? biais médian par énergie x étiquette de référence. | T-0064 |
 | `ext_segments.mjs` | T-0064 : biais et dispersion du mode simple par segment, sur l'échantillon étendu (refs/ademe_extension.jsonl + scratch_debug/ext_detail.json). | T-0064 |
@@ -48,6 +49,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `iso_types.mjs` | (sans commentaire) | — |
 | `liste_ciblee.mjs` | T-0064 : DPE ciblés sur les points faibles mesurés (H3 ancienne, grandes maisons, solaire thermique), hors XML déjà téléchargés. | — |
 | `liste_defis.mjs` | T-0064 : DPE « à challenger » = cas difficiles pour l'outil, hors XML déjà téléchargés. | — |
+| `p_ex.mjs` | (sans commentaire) | — |
 | `periodes.mjs` | (sans commentaire) | — |
 | `plancher_diff.mjs` | (sans commentaire) | — |
 | `plancher_incoh.mjs` | (sans commentaire) | — |
@@ -85,4 +87,5 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `xml_poses.mjs` | (sans commentaire) | — |
 | `xml_pv.mjs` | (sans commentaire) | T-0005 |
 | `xml_pv2.mjs` | même calcul directement sur la structure d'origine du XML (sans notre builder) | T-0005 |
+| `xml_structure.mjs` | T-0068 : structure des XML ADEME réels (fréquence de chaque chemin) comparée à celle d'un DPE calculé par l'outil. | — |
 | `xml_usaisi.mjs` | (sans commentaire) | — |

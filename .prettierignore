@@ -13,3 +13,4 @@ package.json
 *.md
 *.txt
 *.jsonl
+src/schema_xml_ademe.json

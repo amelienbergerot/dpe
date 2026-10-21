@@ -229,6 +229,7 @@ footer a{color:var(--accent)}
 <div class="toolbar" id="tb" role="group" aria-label="Sauvegarde de la saisie">
   <span class="tb-t">Ma saisie</span>
   <button type="button" class="btn small" id="tb-export">Exporter (.json)</button>
+  <button type="button" class="btn small" id="tb-xml" title="Fichier XML dans la structure des DPE de l’ADEME : estimation non officielle, non déposable à l’observatoire">Exporter en XML (format ADEME)</button>
   <button type="button" class="btn small" id="tb-import">Importer…</button>
   <input type="file" id="tb-file" accept=".json,application/json" hidden>
   <button type="button" class="btn small del" id="tb-reset">Réinitialiser le formulaire</button>
@@ -1117,8 +1118,17 @@ $('tb-export').addEventListener('click',()=>{
     setTimeout(()=>URL.revokeObjectURL(url),1000);tbMsg('Saisie exportée : '+a.download+'.');
   }catch(e){tbMsg('Export impossible : '+(e.message||e),true)}
 });
-function telecharger(nom,texte){
-  const url=URL.createObjectURL(new Blob([texte],{type:'application/json'}));
+$('tb-xml').addEventListener('click',()=>{
+  if(!dernierDpe){tbMsg('Aucun résultat à exporter : corrigez d’abord la saisie.',true);return}
+  try{
+    const {xml,absents}=Open3CL.exporterXml(dernierDpe,{date:Open3CL.dateLocale(),codePostal:S.cp});
+    telecharger('estimation-dpe-'+Open3CL.dateLocale()+'.xml',xml,'application/xml');
+    const n=Object.keys(absents).length;
+    tbMsg('XML exporté : structure des DPE de l’ADEME, marqué ESTIMATION. Il ne contient ni diagnostiqueur, ni adresse, ni fiches techniques, ni travaux ('+n+' sections absentes) : il ne peut pas être déposé à l’observatoire.');
+  }catch(e){tbMsg('Export XML impossible : '+(e.message||e),true)}
+});
+function telecharger(nom,texte,type='application/json'){
+  const url=URL.createObjectURL(new Blob([texte],{type}));
   const a=document.createElement('a');a.href=url;a.download=nom;document.body.appendChild(a);a.click();a.remove();
   setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
