@@ -30,6 +30,8 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.xml'))) {
     continue;
   }
   supported++;
+  // le DPE d'origine est exprimé au coefficient d'électricité de sa date (2,3 avant 2026, 1,9 ensuite) : on compare au même coefficient
+  const coef19 = String(d.administratif?.date_etablissement_dpe ?? '') >= '2026-01-01';
   const refEp = ref.ep_conso.ep_conso_5_usages_m2;
   const refCl = ref.ep_conso.classe_bilan_dpe;
   // moteur sur le DPE complet d'origine (plafond de précision atteignable)
@@ -73,7 +75,13 @@ for (const f of readdirSync(dir).filter((x) => x.endsWith('.xml'))) {
       stats[variant].push({ f, err: 'moteur' });
       continue;
     }
-    stats[variant].push({ f, ref: refEp, new: so.ep_conso.coeff_2_3_ep_conso_5_usages_m2, refCl, newCl: so.ep_conso.coeff_2_3_classe_bilan_dpe });
+    stats[variant].push({
+      f,
+      ref: refEp,
+      new: coef19 ? so.ep_conso.ep_conso_5_usages_m2 : so.ep_conso.coeff_2_3_ep_conso_5_usages_m2,
+      refCl,
+      newCl: coef19 ? so.ep_conso.classe_bilan_dpe : so.ep_conso.coeff_2_3_classe_bilan_dpe
+    });
   }
 }
 console.log(`maisons : ${total}, reproductibles par le formulaire : ${supported}`);
