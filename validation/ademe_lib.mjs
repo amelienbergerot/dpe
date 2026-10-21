@@ -4,7 +4,7 @@ import { toEngine, validate } from '../src/form.mjs';
 import { compute } from '../src/compute.mjs';
 import { calculerFourchette } from '../src/uncertainty.mjs';
 import { applySimple } from '../src/simple.mjs';
-import { incertitudesAuto } from '../src/hypotheses.mjs';
+import { fourchetteCalibree } from '../src/hypotheses.mjs';
 
 const ORDRE = 'ABCDEFG';
 export const MARGES = [0, 0.1, 0.2];
@@ -95,10 +95,10 @@ export async function evaluerAveugle(lignes) {
     const aveugle = applySimple(brouillon); // réponses simples réappliquées : murs et planchers regénérés
     if (validate(aveugle)) continue;
     const r = compute(toEngine(aveugle)).result;
-    const f = await calculerFourchette(structuredClone(aveugle), incertitudesAuto(aveugle), { max: 60 });
     const centre = r.energie.kwhEpM2;
-    const min = f?.resume.ep.min ?? centre,
-      max = f?.resume.ep.max ?? centre;
+    const f = fourchetteCalibree(aveugle, centre); // fourchette statistique de l'application (src/calibrage.mjs, ajustée sur un autre échantillon)
+    const min = f?.min ?? centre,
+      max = f?.max ?? centre;
     const ref = row.conso_5_usages_par_m2_ep;
     R.convertibles++;
     if (!f) R.sansFourchette++;

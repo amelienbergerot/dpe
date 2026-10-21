@@ -97,7 +97,9 @@ test('interface : la fourchette s’affiche sans geste, dit pourquoi, disparaît
   assert.equal(rng().hidden, false, 'exemple de 1975 : fourchette présente d’emblée');
   assert.match(rng().textContent, /3 réponses « je ne sais pas »|2 réponses « je ne sais pas »/);
   assert.match(rng().textContent, /murs, toiture/);
-  assert.match(rng().textContent, /statistiques de l’open data ADEME/);
+  assert.match(rng().textContent, /Intervalle statistique : sur \d[\d\s]+ maisons de l’open data ADEME/);
+  assert.match(rng().textContent, /dedans dans 80 % des cas/);
+  assert.match(rng().textContent, /Étiquette énergie/);
   assert.match(rng().textContent, /kWh ep\/m²\/an/);
   const mur = d.getElementById('f-simple-isoMurs');
   mur.value = 'moins10';
@@ -116,4 +118,34 @@ test('interface : la fourchette s’affiche sans geste, dit pourquoi, disparaît
   auto2.dispatchEvent(ev('change'));
   await attendre();
   assert.equal(rng().hidden, false);
+});
+
+test('fourchette calibrée (T-0067) : selon le nombre de « je ne sais pas », jamais avec des champs ≈ saisis, bornes autour du centre', async () => {
+  const { nbInconnues, fourchetteCalibree } = await import('../src/hypotheses.mjs');
+  const { FACTEURS, COUVERTURE_VISEE, COUVERTURE_CONTROLE } = await import('../src/calibrage.mjs');
+  const seuils = [70, 110, 180, 250, 330, 420];
+  const aucune = maison(1975, { isoMurs: 'moins10', isoToiture: '20cm', isoPlancher: 'isole' });
+  assert.equal(nbInconnues(aucune), 0);
+  assert.equal(fourchetteCalibree(aucune, 200, seuils), null, 'aucune réponse inconnue : pas de fourchette');
+  const une = maison(1975, { isoMurs: 'inconnue', isoToiture: '20cm', isoPlancher: 'isole' });
+  const trois = maison(1975, { isoMurs: 'inconnue', isoToiture: 'inconnue', isoPlancher: 'inconnue' });
+  assert.equal(nbInconnues(une), 1);
+  assert.equal(nbInconnues(trois), 3);
+  const f1 = fourchetteCalibree(une, 200, seuils);
+  const f3 = fourchetteCalibree(trois, 200, seuils);
+  assert.ok(f1.min < 200 && 200 < f1.max);
+  assert.ok(f3.max / f3.min >= f1.max / f1.min, 'plus de réponses inconnues, plus large');
+  assert.equal(f1.min, 200 * FACTEURS[1].bas);
+  assert.equal(f3.couverture, COUVERTURE_VISEE);
+  assert.equal(f3.controle, COUVERTURE_CONTROLE[3]);
+  assert.ok(f3.classeMin <= f3.classeMax && f3.classeMin >= 0 && f3.classeMax <= 6);
+  assert.equal(
+    fourchetteCalibree({ ...trois, incertitudes: { 'simple.isoMurs': { valeurs: ['aucune', 'plus10'] } } }, 200, seuils),
+    null,
+    'champ ≈ saisi : la calibration ne s’applique plus'
+  );
+  assert.equal(fourchetteCalibree({ ...trois, simple: { ...trois.simple, fourchetteAuto: false } }, 200, seuils), null);
+  assert.equal(fourchetteCalibree({ ...trois, mode: 'avance' }, 200, seuils), null);
+  for (const nb of [1, 2, 3])
+    assert.ok(Math.abs(COUVERTURE_CONTROLE[nb] - COUVERTURE_VISEE) < 0.03, `couverture mesurée sur le jeu de contrôle, ${nb} inconnue(s)`);
 });

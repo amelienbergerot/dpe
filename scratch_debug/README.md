@@ -18,6 +18,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `altitude_zones.mjs` | Combinaisons zone climatique x classe d'altitude que le moteur sait calculer. | T-0021 |
 | `aux_ventilation.mjs` | T-0065 : auxiliaires (ventilation, génération, distribution) du DPE d'origine contre ceux de l'outil (variante C), sur les XML de l'observatoire. | T-0065 |
 | `bisect_keys.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
+| `calib_periode.mjs` | T-0067 : fourchette calibrée par scénario x période (quantiles de EP ADEME / centre) : couverture par segment sur l'ensemble de contrôle. | — |
 | `candidats_periode.mjs` | Répartition des qualités d'isolation de l'ADEME par période de construction : base des valeurs candidates quand l'utilisateur répond « je ne sais pas  | — |
 | `cfg_complexes.mjs` | Configurations de chauffage et d'eau chaude écartées de la validation : que contiennent-elles ? (T-0062) | T-0062 |
 | `check_fixture.mjs` | Compare le moteur Open3CL avec la sortie d'un DPE ADEME réel (XML). | — |
@@ -65,6 +66,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `temps_compute.mjs` | (sans commentaire) | — |
 | `test_four.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
 | `ventilation_post2012.mjs` | T-0065 : valeur de ventilation_post_2012 dans les DPE réels selon le type de ventilation et l'année de construction. | T-0065 |
+| `vitesse_aveugle.mjs` | T-0067 : temps de calcul de l'évaluation « je ne sais pas » (centre + fourchette automatique) par maison. | — |
 | `xml_ademe_analyse.mjs` | T-0064 : analyse du rejeu des 40 XML de l'observatoire ADEME (scratch_debug/xml_ademe_rapport.json) par groupe énergie. | T-0064 |
 | `xml_ademe_ecarts.mjs` | T-0064 : où se situe l'écart (chauffage, ECS, éclairage, auxiliaires, refroidissement) pour les XML de l'observatoire mal reproduits (variante C). | T-0064 |
 | `xml_adjacences.mjs` | (sans commentaire) | — |

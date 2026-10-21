@@ -4,6 +4,7 @@
 // Une qualité de l'ADEME est traduite en réponses simples compatibles (comme `validation/ademe.mjs`) ; une qualité est retenue quand elle
 // représente au moins SEUIL des maisons de la période.
 import { periodeFromAnnee } from './builder.mjs';
+import { FACTEURS, COUVERTURE_VISEE, COUVERTURE_CONTROLE, MAISONS_CALIBRAGE } from './calibrage.mjs';
 
 export const SEUIL = 0.2;
 
@@ -80,6 +81,37 @@ export function incertitudesAuto(S) {
     if (valeurs) out[chemin] = { valeurs, auto: true };
   }
   return out;
+}
+
+/** Nombre de réponses d'isolation « je ne sais pas » (mode simple, fourchette automatique active), 0 à 3. */
+export function nbInconnues(S) {
+  if (S.mode !== 'simple' || S.simple?.fourchetteAuto === false) return 0;
+  return ['isoMurs', 'isoToiture', 'isoPlancher'].filter((c) => S.simple?.[c] === 'inconnue').length;
+}
+
+/**
+ * Fourchette statistique du mode simple (T-0067) : le résultat central multiplié par les quantiles 10 % et 90 % du rapport
+ * « EP du DPE réel / EP de l'outil » mesurés sur des dizaines de milliers de maisons de l'open data ADEME (src/calibrage.mjs, généré),
+ * selon le nombre de réponses « je ne sais pas ». Non applicable si l'utilisateur a marqué des champs incertains lui-même (≈).
+ * @param {object} S état du formulaire  @param {number} centre EP central (kWh ep/m²/an)  @param {number[]} [seuils] seuils des étiquettes A..G (6 valeurs)
+ */
+export function fourchetteCalibree(S, centre, seuils) {
+  const nb = nbInconnues(S);
+  if (!nb || !(centre > 0) || Object.keys(S.incertitudes ?? {}).length) return null;
+  const f = FACTEURS[nb];
+  const min = centre * f.bas;
+  const max = centre * f.haut;
+  const classe = (ep) => (seuils ? seuils.filter((t) => ep >= t).length : null); // 0 = A … 6 = G
+  return {
+    nb,
+    min,
+    max,
+    classeMin: classe(min),
+    classeMax: classe(max),
+    couverture: COUVERTURE_VISEE,
+    controle: COUVERTURE_CONTROLE[nb],
+    maisons: MAISONS_CALIBRAGE
+  };
 }
 
 /** Incertitudes à appliquer : celles de l'utilisateur (≈) l'emportent sur les incertitudes automatiques. */

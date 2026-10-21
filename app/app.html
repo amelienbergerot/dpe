@@ -261,7 +261,7 @@ footer a{color:var(--accent)}
         <li>écart médian : {{XML_BIAIS}} %.</li>
       </ul>
       <p class="help">À ±5 %, {{XML_C_EP5}} maisons sur {{XML_N}} ; si l’on saisit en plus la liste exacte des ponts thermiques du DPE (liaisons, longueurs, valeurs k), {{XML_D_EP10}} maisons sont à ±10 % et {{XML_D_EP5}} à ±5 %. Avec toutes les entrées d’un DPE, y compris celles que le formulaire ne propose pas (masques solaires, retours d’isolation, caractéristiques fines des menuiseries…), {{XML_A_EP10}} sont à ±10 %. Ces chiffres valent pour des descriptions fidèles, faites par un professionnel qui voit le bâti.</p>
-      <p class="help"><b>Mode simple.</b> Sur {{ADEME_N}} autres DPE de maisons de l’open data ADEME, jamais utilisés pour régler les hypothèses : même étiquette dans {{ADEME_CL}} % des cas, à une étiquette près dans {{ADEME_UNE}} %, énergie primaire à ±20 % dans {{ADEME_EP20}} % ; biais médian {{ADEME_BIAIS}} %. Si vous répondez « je ne sais pas » aux trois questions d’isolation, l’étiquette exacte tombe dans {{AVEUGLE_CL}} % des cas et à une étiquette près dans {{AVEUGLE_UNE}} % ; la fourchette automatique contient alors la valeur réelle dans {{AVEUGLE_COUV}} % des cas ({{AVEUGLE_COUV10}} % avec une marge de 10 %).</p>
+      <p class="help"><b>Mode simple.</b> Sur {{ADEME_N}} autres DPE de maisons de l’open data ADEME, jamais utilisés pour régler les hypothèses : même étiquette dans {{ADEME_CL}} % des cas, à une étiquette près dans {{ADEME_UNE}} %, énergie primaire à ±20 % dans {{ADEME_EP20}} % ; biais médian {{ADEME_BIAIS}} %. Si vous répondez « je ne sais pas » aux trois questions d’isolation, l’étiquette exacte tombe dans {{AVEUGLE_CL}} % des cas et à une étiquette près dans {{AVEUGLE_UNE}} % ; la fourchette statistique affichée contient alors la valeur réelle dans {{AVEUGLE_COUV}} % des cas ({{AVEUGLE_COUV10}} % avec une marge de 10 %).</p>
       <p class="help">Moteur de calcul : {{MOTEUR}}.</p>
     </div>
     <div class="panel">
@@ -479,6 +479,7 @@ function secBaies(){
   const tot=S.baies.reduce((a,b)=>a+(+b.largeur||0)*(+b.hauteur||0)*(+b.nombre||1),0);
   return `<details class="sec" open><summary><h2>Fenêtres</h2><span class="sum">${tot.toFixed(1)} m²</span></summary><div class="body">${cards}<div class="row-actions">${btn('add-baie','Ajouter des fenêtres','primary small')}</div></div></details>`;
 }
+let dernierResultat=null; // dernier résultat valide : base de la fourchette statistique du mode simple
 let dernierDpe=null; // dernier DPE calculé : point de départ de la personnalisation des ponts thermiques
 function secPonts(){
   const total=VZ.dep?VZ.dep.elements.find(e=>e.id==='ponts'):null;
@@ -728,14 +729,27 @@ let rangeRun=0,rangeTimer=null;
 // état d'occupation publié sur <html data-occupe> (1 = recalcul programmé ou fourchette en cours) : sert aux tests, qui attendent le repos plutôt qu'un délai fixe
 const occupe={};
 const busy=(k,v)=>{occupe[k]=v;document.documentElement.dataset.occupe=Object.values(occupe).some(Boolean)?'1':'0'};
+// fourchette statistique calibrée sur l'open data ADEME (mode simple, réponses « je ne sais pas ») : étiquettes entre deux bornes et rappel de ce qu'elle garantit
+function calibreHtml(cal){
+  const pct=x=>Math.round(x*100);
+  const noms={isoMurs:'murs',isoToiture:'toiture',isoPlancher:'plancher bas'};
+  const inc=Object.keys(noms).filter(c=>S.simple&&S.simple[c]==='inconnue').map(c=>noms[c]);
+  const et=cal.classeMin===null?'':(cal.classeMin===cal.classeMax?'<div><b>Étiquette énergie</b> : '+chipHtml(cal.classeMin)+'</div>':'<div><b>Étiquette énergie</b> entre '+chipHtml(cal.classeMin)+' et '+chipHtml(cal.classeMax)+'</div>');
+  return '<h3>Fourchette ('+cal.nb+' réponse'+(cal.nb>1?'s':'')+' « je ne sais pas »)</h3>'
+   +'<div class="small-print">Isolation « je ne sais pas » ('+inc.join(', ')+') : précisez vos réponses pour la resserrer. La case « Fourchette automatique » de « Préciser » la désactive.</div>'
+   +'<div class="big-range">'+fmt(cal.min)+' – '+fmt(cal.max)+' kWh ep/m²/an</div>'
+   +'<div class="small-print">Intervalle statistique : sur '+fmt(cal.maisons)+' maisons de l’open data ADEME, l’EP du DPE réel est dedans dans '+pct(cal.controle)+' % des cas (maisons non utilisées pour l’ajuster).</div>'+et;
+}
 function renderRange(f){
   const box=document.getElementById('rng');
-  if(!f||!f.resume){box.hidden=true;box.innerHTML='';return}
+  const cal=dernierResultat?Open3CL.fourchetteCalibree(S,dernierResultat.energie.kwhEpM2,dernierResultat.seuils&&dernierResultat.seuils.energie):null;
+  if(!f||!f.resume){if(cal){box.hidden=false;box.innerHTML=calibreHtml(cal)}else{box.hidden=true;box.innerHTML=''}return}
   const r=f.resume;
   const pct=x=>Math.round(x*100);
   const chips=[...LET].map((l,i)=>r.finales[l]>0.005?'<span>'+chipHtml(i)+' '+pct(r.finales[l])+' %</span>':'').join('');
   const infl=r.influents.filter(x=>x.part>0.05).slice(0,3).map(x=>'<li>'+esc(rangeLabel(x.chemin))+' : '+pct(x.part)+' % de la dispersion</li>').join('');
   box.hidden=false;
+  if(cal){box.innerHTML=calibreHtml(cal)+'<div class="small-print">Valeurs d’isolation candidates (selon l’année de construction) : '+fmt(r.ep.min)+' – '+fmt(r.ep.max)+' kWh ep/m²/an ; étiquettes candidates, équiprobables : <span class="probas">'+chips+'</span></div>';return}
   const auto=Object.keys(Open3CL.incertitudesAuto(S)).filter(p=>f.champs.includes(p)&&!(S.incertitudes||{})[p]);
   const noms={'simple.isoMurs':'murs','simple.isoToiture':'toiture','simple.isoPlancher':'plancher bas'};
   box.innerHTML='<h3>Fourchette ('+(auto.length?auto.length+' réponse'+(auto.length>1?'s':'')+' « je ne sais pas »'+(f.champs.length>auto.length?' + '+(f.champs.length-auto.length)+' champ'+(f.champs.length-auto.length>1?'s':'')+' incertain'+(f.champs.length-auto.length>1?'s':'')+' ≈':''):'champs incertains ≈ : '+f.champs.length)+')</h3>'
@@ -910,7 +924,7 @@ function renderViz(st,dpe){
   const pt=document.getElementById('ponts-total');if(pt){const e=VZ.dep.elements.find(x=>x.id==='ponts');pt.textContent='Total des ponts thermiques : '+fmt(e.wk,1)+' W/K'}
 }
 // annule la fourchette programmée ou en cours (saisie invalide, erreur de calcul) et efface son affichage
-function cancelRange(){clearTimeout(rangeTimer);rangeRun++;busy('range',false);renderRange(null)}
+function cancelRange(){clearTimeout(rangeTimer);rangeRun++;busy('range',false);dernierResultat=null;renderRange(null)}
 function launchRange(){
   clearTimeout(rangeTimer);
   const id=++rangeRun;
@@ -1030,7 +1044,7 @@ function recalc(){
   if(!ls||!Open3CL.saveToStorage(ls,S))tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
   const bad=validate();
   if(bad){renderError(bad);cancelRange();renderReg(null);renderViz(null);return}
-  try{const st=toEngine();const {result,messages,dpe}=Open3CL.compute(st,{date:Open3CL.dateLocale()});dernierDpe=dpe;renderResult(result,messages);showPv(result);renderReg(result);renderViz(st,dpe);launchRange()}
+  try{const st=toEngine();const {result,messages,dpe}=Open3CL.compute(st,{date:Open3CL.dateLocale()});dernierDpe=dpe;dernierResultat=result;renderResult(result,messages);showPv(result);renderReg(result);renderViz(st,dpe);launchRange()}
   catch(e){renderError(e.message||String(e));cancelRange();renderReg(null);renderViz(null)}
 }
 const schedule=()=>{clearTimeout(timer);busy('recalc',true);timer=setTimeout(recalc,120)};
