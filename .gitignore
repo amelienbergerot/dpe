@@ -6,3 +6,4 @@ dpe_reels/*.pdf
 refs/
 dist/
 scratch_debug/ext_detail.json
+dpe_reels/xml_ademe/*.xml

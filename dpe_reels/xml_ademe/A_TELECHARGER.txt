@@ -1,0 +1,42 @@
+# DPE à télécharger sur https://observatoire-dpe-audit.ademe.fr (recherche par numéro, bouton de téléchargement du XML).
+# Enregistrer chaque XML dans ce dossier, nommé <numéro>.xml. Colonnes : numéro | groupe | période | surface habitable
+2661E2147633V | PAC A | après 2021 | 71 m²
+2685E0259121R | PAC B | après 2021 | 39.3 m²
+2669E1648376Y | PAC C | 1983-1988 | 106 m²
+2662E1628759E | PAC D | 1948-1974 | 100 m²
+2687E2309158I | PAC E | avant 1948 | 56.7 m²
+2686E2034813O | bois A | 2013-2021 | 44.4 m²
+2673E2330808M | bois B | 2006-2012 | 84.9 m²
+2635E2006568G | bois C | 2013-2021 | 68 m²
+2644E0327584H | bois D | 1948-1974 | 93.2 m²
+2649E1147802I | bois E | avant 1948 | 93.9 m²
+2634E2467957Y | bois F | avant 1948 | 87.8 m²
+2650E1555540P | bois G | avant 1948 | 54.3 m²
+2613E0624593N | fioul C | 1989-2000 | 154 m²
+2645E1795302A | fioul D | avant 1948 | 102.1 m²
+2680E1963379W | fioul E | avant 1948 | 87.8 m²
+2685E0175838M | fioul F | avant 1948 | 127.9 m²
+2642E2534490F | fioul G | 1948-1974 | 106 m²
+2644E0916747K | gaz A | 2013-2021 | 138.8 m²
+2634E0822750T | gaz B | 2013-2021 | 167 m²
+2662E1984709O | gaz C | 2013-2021 | 89 m²
+2660E1022661Q | gaz D | 1948-1974 | 70.5 m²
+2659E2254304M | gaz E | avant 1948 | 76 m²
+2674E0064408H | gaz F | 1948-1974 | 232.8 m²
+2609E0454222Q | gaz G | 1948-1974 | 76.3 m²
+2677E0427415F | élec A | après 2021 | 196 m²
+2684E2345431I | élec B | 2013-2021 | 94.7 m²
+2659E2296458U | élec C | avant 1948 | 50 m²
+2610E2375662F | élec D | 2006-2012 | 85.7 m²
+2695E2191802Y | élec E | 1948-1974 | 43.4 m²
+2638E1737511A | élec F | avant 1948 | 50 m²
+2637E0595254A | élec G | avant 1948 | 54 m²
+2680E0141695C | PAC A | après 2021 | 80.3 m²
+2642E2561935U | PAC B | avant 1948 | 110 m²
+2622E0097935U | PAC C | 1948-1974 | 47 m²
+2656E1789254V | PAC D | 1948-1974 | 139.5 m²
+2691E0029669V | PAC E | 1948-1974 | 118.6 m²
+2679E0982270W | bois A | 2013-2021 | 93.5 m²
+2681E2363596W | bois B | 1948-1974 | 229 m²
+2633E0339341B | bois C | 1983-1988 | 142 m²
+2691E1786254U | bois D | 1948-1974 | 116.4 m²

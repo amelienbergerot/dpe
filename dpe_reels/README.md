@@ -19,3 +19,9 @@ Dépôt des DPE réels servant à éprouver l'outil (ticket T-0013). Un sous-dos
 
 ## Obtenir des XML complets
 Le jeu ouvert contient le `numero_dpe` de chaque DPE : on peut le saisir dans l'observatoire ADEME pour télécharger le XML (un compte peut être nécessaire). Déposer les XML dans `xml_ademe/` ; ne jamais committer de données permettant d'identifier une personne (retirer adresse et nom du propriétaire).
+
+## Procédure : XML téléchargés à la main (T-0064)
+L'observatoire est protégé par un défi anti-bot : le téléchargement se fait à la main, dans un navigateur, une maison à la fois (pas de script).
+1. `node tools/choisir_dpe_a_telecharger.mjs 40` écrit `xml_ademe/A_TELECHARGER.txt` (numéros variés : énergie x étiquette, maisons rejouables).
+2. Télécharger chaque XML sur l'observatoire et l'enregistrer dans `xml_ademe/` sous `<numéro>.xml`. Les XML contiennent des adresses : ils sont ignorés par git (`.gitignore`) et ne doivent pas être publiés.
+3. `node roundtrip.mjs dpe_reels/xml_ademe` rejoue les maisons (variantes A, B, C, D) ; une analyse des écarts est ensuite consignée dans un ticket.
