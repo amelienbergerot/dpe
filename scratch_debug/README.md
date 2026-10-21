@@ -29,6 +29,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `checkbox_effets3.mjs` | (sans commentaire) | — |
 | `cles_roundtrip.mjs` | états du formulaire variés | T-0044 |
 | `coherence_etiquettes.mjs` | T-0029 : l'étiquette affichée par l'interface (seuils fixes, comparaison <=) est-elle celle du moteur (seuils par surface et altitude, comparaison <)  | — |
+| `convention_mesure.mjs` | T-0072 : les dimensions des DPE réels sont-elles prises à l'intérieur ou à l'extérieur des murs ? | — |
 | `defis_bilan.mjs` | T-0064 : bilan par catégorie de défi (dpe_reels/xml_ademe/A_TELECHARGER_defis.txt) sur le rapport du rejeu (variante C). | T-0064 |
 | `diff_tables_moteur.mjs` | T-0071 : tables de valeurs du moteur Open3CL 1.9.0 (tv.js) contre les tables officielles du dépôt observatoire-dpe (DPE 2.7). | T-0071 |
 | `dpe_2187.mjs` | T-0020 : comparaison poste par poste du DPE d'origine et de notre calcul. | T-0020 |

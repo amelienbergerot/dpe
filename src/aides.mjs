@@ -51,7 +51,7 @@ export const AIDES = {
     ],
     saisir: [
       'Un mur par façade, ou par ensemble de façades identiques (même matériau, même isolation, même voisinage).',
-      'Longueur au sol et hauteur totale (tous niveaux cumulés, jusqu’à l’égout du toit) ; pour un pignon, renseignez la hauteur au faîtage.',
+      'Longueur et hauteur mesurées côté intérieur (dimensions intérieures, comme la surface habitable) et non arête à arête depuis l’extérieur : longueur du mur dans la maison, hauteur = hauteur sous plafond de chaque niveau, tous niveaux cumulés, jusqu’à l’égout du toit ; pour un pignon, renseignez aussi la hauteur au faîtage.',
       'Donne sur : extérieur, local non chauffé (garage, cellier, sous-sol), véranda, ou « Mitoyen : logement chauffé voisin » (aucune déperdition).',
       'Matériau de structure et épaisseur du mur hors isolant et doublage ; doublage intérieur (plâtre, brique…) s’il existe.',
       'Isolation : choisissez le mode selon l’information la plus sûre, dans cet ordre de préférence : U connu (étude thermique), résistance R, épaisseur d’isolant, année d’isolation, « isolé mais inconnu », et en dernier recours « je ne sais pas » (valeur selon l’année de construction).',
@@ -60,7 +60,8 @@ export const AIDES = {
     attention: [
       'Pour un mur sur local non chauffé, la méthode réduit les déperditions : ne le déclarez pas « extérieur ».',
       '« Isolé, caractéristiques inconnues » et « je ne sais pas » ne sont pas équivalents : le second suppose la pratique de l’époque de construction.',
-      'Les enduits isolants (chaux-chanvre, enduit correcteur) ne se cochent que s’ils sont avérés.'
+      'Les enduits isolants (chaux-chanvre, enduit correcteur) ne se cochent que s’ils sont avérés.',
+      'La méthode 3CL ne fixe pas explicitement la convention de mesure ; les DPE réels suivent les dimensions intérieures (surface du plancher bas égale à la surface habitable, périmètre des murs de l’ordre de celui d’un rectangle de même surface). Mesurer à l’extérieur surestimerait les surfaces de murs d’environ 5 à 10 %.'
     ]
   },
   plancher_bas: {

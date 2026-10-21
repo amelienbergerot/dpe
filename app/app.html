@@ -434,8 +434,8 @@ function secMurs(){
   const cards=S.murs.map((m,i)=>`<div class="card"><header>${F('Nom',txt(`murs.${i}.nom`))}${S.murs.length>1?btn('del-mur','Supprimer','del small',`data-i="${i}"`):''}</header>
     <div class="grid">
       ${F('Orientation',sel(`murs.${i}.orientation`,ORIENT))}
-      ${F('Longueur (m)',num(`murs.${i}.longueur`))}
-      ${F('Hauteur (m)',num(`murs.${i}.hauteur`),'Tous niveaux cumulés, jusqu’à l’égout')}
+      ${F('Longueur (m)',num(`murs.${i}.longueur`),'Mesurée côté intérieur, comme la surface habitable')}
+      ${F('Hauteur (m)',num(`murs.${i}.hauteur`),'Tous niveaux cumulés (hauteurs sous plafond), jusqu’à l’égout')}
       ${F('Hauteur au faîtage (m)',num(`murs.${i}.faitage`),'Facultatif : pour un pignon, le triangle au-dessus de l’égout est ajouté. Ne le renseignez pas sous des combles perdus.')}
       ${F('Surface opaque (m²)',num(`murs.${i}.opaque`),'Facultatif : surface nette du mur relevée (mur irrégulier, ouvertures non décrites une à une). Sinon : surface brute moins fenêtres et portes.')}
       ${F('Donne sur',sel(`murs.${i}.adjacence`,ADJ_MUR,{r:1}))}
