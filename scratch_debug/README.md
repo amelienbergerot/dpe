@@ -46,6 +46,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `ext_segments.mjs` | T-0064 : biais et dispersion du mode simple par segment, sur l'échantillon étendu (refs/ademe_extension.jsonl + scratch_debug/ext_detail.json). | T-0064 |
 | `fenetres_nord.mjs` | (sans commentaire) | — |
 | `fenetres_reelles.mjs` | T-0068 : les hypothèses de fenêtres du mode simple (1,2 x 1,2 m, part vitrée / surface habitable) correspondent-elles aux DPE réels ? | T-0066 |
+| `fiabilite_maison.mjs` | Fiabilité d'un DPE (sauvegarde .json de l'appli) face aux DPE de l'ADEME de même type : où il se situe parmi des maisons comparables (open data), | — |
 | `fourchette_aveugle.mjs` | Un utilisateur qui répond « je ne sais pas » aux trois questions d'isolation : résultat central et fourchette automatique face à l'EP de l'ADEME (T-00 | — |
 | `fuzz_viz.mjs` | (sans commentaire) | — |
 | `gen_pn.mjs` | T-0071 : pn, qp0, rpn, rpint calculés pour une chaudière (outil) contre le DPE d'origine. | — |
@@ -57,6 +58,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `liste_ciblee.mjs` | T-0064 : DPE ciblés sur les points faibles mesurés (H3 ancienne, grandes maisons, solaire thermique), hors XML déjà téléchargés. | — |
 | `liste_consolidation.mjs` | T-0071 : nouvelle liste de DPE à télécharger pour consolider l'outil (hors XML déjà présents). | T-0071 |
 | `liste_defis.mjs` | T-0064 : DPE « à challenger » = cas difficiles pour l'outil, hors XML déjà téléchargés. | — |
+| `liste_maison_similaire.mjs` | Liste de DPE de l'ADEME à télécharger (XML) pour rejouer des maisons qui ressemblent à celle de l'utilisateur : maison ancienne en pierre, 2 niveaux,  | — |
 | `p_ex.mjs` | (sans commentaire) | — |
 | `parois_ecart.mjs` | T-0071 : paroi par paroi, U et surface du DPE d'origine contre l'outil (variante A), pour comprendre un écart de déperditions. | — |
 | `periodes.mjs` | (sans commentaire) | — |
