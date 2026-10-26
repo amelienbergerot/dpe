@@ -1,10 +1,10 @@
 // Liste de DPE de l'ADEME à télécharger (XML) pour rejouer des maisons qui ressemblent à celle de l'utilisateur : maison ancienne en pierre, 2 niveaux, 80 à 125 m²,
 // chauffage bois (poêle) en complément ou en principal d'un chauffage électrique ; groupes pour les variantes étudiées (radiateurs électriques, PAC avec poêle en appoint).
-//   node scratch_debug/liste_maison_similaire.mjs [n=60] [fichier.jsonl=refs/ademe_gros.jsonl]
+//   node scratch_debug/liste_maison_similaire.mjs [n=120] [fichier.jsonl=refs/ademe_gros.jsonl]
 // Écrit dpe_reels/xml_ademe/A_TELECHARGER_maison_pierre.txt (même format que les autres listes) ; les XML sont à déposer dans le même dossier.
 import fs from 'node:fs';
 
-const n = Number(process.argv[2] ?? 60);
+const n = Number(process.argv[2] ?? 120);
 const fichier = process.argv[3] ?? 'refs/ademe_gros.jsonl';
 const toutes = fs
   .readFileSync(fichier, 'utf8')
@@ -26,12 +26,12 @@ const base = toutes
 // proximité avec la maison : zone H1c > H1 > H2, altitude 400-800 m, surface proche de 100 m²
 const proximite = (l) => (l.zone_climatique === 'H1c' ? 0 : /^H1/.test(l.zone_climatique) ? 1 : /^H2/.test(l.zone_climatique) ? 2 : 3) * 10 + (l.classe_altitude === '400-800m' ? 0 : 6) + Math.abs(sh(l) - 100) / 10;
 const groupes = [
-  ['poêle bois + électricité, murs isolés', 14, (l) => bois(l.type_energie_n1) && ch2(l) && elec(l.type_energie_n2) && part(l) > 0.25 && part(l) < 0.75 && murs(l)],
-  ['poêle bois + électricité, murs peu isolés', 10, (l) => bois(l.type_energie_n1) && ch2(l) && elec(l.type_energie_n2) && part(l) > 0.25 && part(l) < 0.75 && !murs(l)],
-  ['bois seul sur toute la maison', 8, (l) => bois(l.type_energie_n1) && !ch2(l) && part(l) >= 0.9],
-  ['électricité (radiateurs) + bois, murs isolés', 10, (l) => elec(l.type_energie_n1) && ch2(l) && bois(l.type_energie_n2) && !pac(l) && murs(l)],
-  ['PAC + bois', 10, (l) => pac(l) && ch2(l) && bois(l.type_energie_n2)],
-  ['électricité seule, murs isolés', 8, (l) => elec(l.type_energie_n1) && !ch2(l) && !pac(l) && murs(l)]
+  ['poêle bois + électricité, murs isolés', 40, (l) => bois(l.type_energie_n1) && ch2(l) && elec(l.type_energie_n2) && part(l) > 0.25 && part(l) < 0.75 && murs(l)],
+  ['poêle bois + électricité, murs peu isolés', 30, (l) => bois(l.type_energie_n1) && ch2(l) && elec(l.type_energie_n2) && part(l) > 0.25 && part(l) < 0.75 && !murs(l)],
+  ['bois seul sur toute la maison', 20, (l) => bois(l.type_energie_n1) && !ch2(l) && part(l) >= 0.9],
+  ['électricité (radiateurs) + bois, murs isolés', 20, (l) => elec(l.type_energie_n1) && ch2(l) && bois(l.type_energie_n2) && !pac(l) && murs(l)],
+  ['PAC + bois', 20, (l) => pac(l) && ch2(l) && bois(l.type_energie_n2)],
+  ['électricité seule, murs isolés', 20, (l) => elec(l.type_energie_n1) && !ch2(l) && !pac(l) && murs(l)]
 ];
 const choisies = [];
 const vus = new Set();

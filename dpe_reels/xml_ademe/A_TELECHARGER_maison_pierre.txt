@@ -15,6 +15,21 @@
 2667E1647907V | poêle bois + électricité, murs isolés | H1b | inférieur à 400m | 83 m² | C | 138
 2662E2192538Z | poêle bois + électricité, murs isolés | H1a | inférieur à 400m | 82.4 m² | D | 193
 2680E1401151S | poêle bois + électricité, murs isolés | H1a | inférieur à 400m | 117.7 m² | D | 183
+2654E0566383G | poêle bois + électricité, murs isolés | H1b | inférieur à 400m | 81.7 m² | C | 146.7
+2662E0464570R | poêle bois + électricité, murs isolés | H1a | inférieur à 400m | 122.4 m² | D | 244
+2657E0966659P | poêle bois + électricité, murs isolés | H1b | inférieur à 400m | 124.9 m² | D | 217
+2604E0773545C | poêle bois + électricité, murs isolés | H2d | 400-800m | 99.6 m² | D | 223
+2686E1420248L | poêle bois + électricité, murs isolés | H2b | inférieur à 400m | 99.9 m² | C | 175.7
+2685E0210320S | poêle bois + électricité, murs isolés | H2b | inférieur à 400m | 101.1 m² | C | 124
+2644E0284798R | poêle bois + électricité, murs isolés | H2b | inférieur à 400m | 103.5 m² | D | 222
+2632E2299767A | poêle bois + électricité, murs isolés | H2c | inférieur à 400m | 92.7 m² | C | 140
+2644E2396020N | poêle bois + électricité, murs isolés | H2b | inférieur à 400m | 90 m² | C | 140
+2633E0893366S | poêle bois + électricité, murs isolés | H2c | inférieur à 400m | 88 m² | C | 162
+2644E1725272N | poêle bois + électricité, murs isolés | H2b | inférieur à 400m | 116.4 m² | C | 150
+2644E0134553A | poêle bois + électricité, murs isolés | H2b | inférieur à 400m | 82.5 m² | C | 137
+2633E0033824K | poêle bois + électricité, murs isolés | H2c | inférieur à 400m | 81.7 m² | B | 83
+2653E2289951H | poêle bois + électricité, murs isolés | H2b | inférieur à 400m | 122 m² | C | 152
+2644E1836877A | poêle bois + électricité, murs isolés | H2b | inférieur à 400m | 122.8 m² | C | 155
 2623E1878204S | poêle bois + électricité, murs peu isolés | H1c | 400-800m | 95 m² | G | 489
 2615E0489981F | poêle bois + électricité, murs peu isolés | H1c | 400-800m | 106.1 m² | G | 469
 2639E0177164S | poêle bois + électricité, murs peu isolés | H1c | 400-800m | 118.6 m² | D | 199
@@ -25,6 +40,26 @@
 2603E2298170M | poêle bois + électricité, murs peu isolés | H1c | inférieur à 400m | 90.3 m² | D | 191
 2601E2231599Z | poêle bois + électricité, murs peu isolés | H1c | inférieur à 400m | 111.6 m² | D | 209
 2603E1739842I | poêle bois + électricité, murs peu isolés | H1c | inférieur à 400m | 112.2 m² | F | 332.7
+2615E2307461H | poêle bois + électricité, murs peu isolés | H1c | supérieur à 800m | 114.9 m² | D | 247
+2671E0234289B | poêle bois + électricité, murs peu isolés | H1c | inférieur à 400m | 116.4 m² | D | 184
+2638E2200280V | poêle bois + électricité, murs peu isolés | H1c | supérieur à 800m | 82.1 m² | F | 402
+2601E0745224S | poêle bois + électricité, murs peu isolés | H1c | inférieur à 400m | 81.1 m² | D | 223
+2688E2004730P | poêle bois + électricité, murs peu isolés | H1b | 400-800m | 103.7 m² | G | 660
+2668E2157673G | poêle bois + électricité, murs peu isolés | H1b | 400-800m | 93.2 m² | F | 350
+2677E1216888O | poêle bois + électricité, murs peu isolés | H1a | inférieur à 400m | 100 m² | E | 302
+2658E2139272D | poêle bois + électricité, murs peu isolés | H1b | inférieur à 400m | 100.1 m² | E | 260
+2628E0995348X | poêle bois + électricité, murs peu isolés | H1a | inférieur à 400m | 103 m² | D | 223.8
+2670E0955577W | poêle bois + électricité, murs peu isolés | H1b | inférieur à 400m | 97 m² | D | 231
+2614E0133616V | poêle bois + électricité, murs peu isolés | H1a | inférieur à 400m | 96.6 m² | D | 240
+2680E1607017Q | poêle bois + électricité, murs peu isolés | H1a | inférieur à 400m | 106.9 m² | D | 248
+2602E2159699Q | poêle bois + électricité, murs peu isolés | H1a | inférieur à 400m | 92 m² | F | 399
+2662E0606281C | poêle bois + électricité, murs peu isolés | H1a | inférieur à 400m | 108.4 m² | C | 150
+2645E1176379H | poêle bois + électricité, murs peu isolés | H1b | inférieur à 400m | 109 m² | G | 495
+2602E0823031I | poêle bois + électricité, murs peu isolés | H1a | inférieur à 400m | 112.2 m² | E | 295.2
+2693E1870219H | poêle bois + électricité, murs peu isolés | H1a | inférieur à 400m | 115 m² | E | 314
+2654E1798583O | poêle bois + électricité, murs peu isolés | H1b | inférieur à 400m | 84.6 m² | D | 247
+2628E1636039W | poêle bois + électricité, murs peu isolés | H1a | inférieur à 400m | 115.4 m² | E | 329
+2662E0309681K | poêle bois + électricité, murs peu isolés | H1a | inférieur à 400m | 82.4 m² | F | 403
 2619E1130375X | bois seul sur toute la maison | H1c | 400-800m | 101.5 m² | G | 542
 2642E2019456F | bois seul sur toute la maison | H1c | 400-800m | 103.8 m² | E | 326
 2623E1521870O | bois seul sur toute la maison | H1c | 400-800m | 104.2 m² | F | 374
@@ -33,6 +68,18 @@
 2638E0065328H | bois seul sur toute la maison | H1c | 400-800m | 112.8 m² | E | 310
 2619E0531024Y | bois seul sur toute la maison | H1c | 400-800m | 116 m² | G | 737
 2615E1141157L | bois seul sur toute la maison | H1c | 400-800m | 116.2 m² | E | 278.2
+2642E0210952J | bois seul sur toute la maison | H1c | 400-800m | 116.4 m² | G | 451
+2623E0463357N | bois seul sur toute la maison | H1c | 400-800m | 117.3 m² | G | 858
+2603E2472973R | bois seul sur toute la maison | H1c | 400-800m | 118 m² | E | 312
+2639E1324733Z | bois seul sur toute la maison | H1c | 400-800m | 122.4 m² | G | 520
+2601E1437095D | bois seul sur toute la maison | H1c | 400-800m | 125 m² | E | 253
+2674E0566997Q | bois seul sur toute la maison | H1c | supérieur à 800m | 96.9 m² | G | 738
+2603E0267337N | bois seul sur toute la maison | H1c | inférieur à 400m | 105 m² | G | 566
+2642E0370389O | bois seul sur toute la maison | H1c | inférieur à 400m | 94.7 m² | G | 694
+2687E0256338S | bois seul sur toute la maison | H1c | inférieur à 400m | 93.8 m² | D | 221
+2601E1722632I | bois seul sur toute la maison | H1c | inférieur à 400m | 106.8 m² | E | 285
+2615E1558946G | bois seul sur toute la maison | H1c | supérieur à 800m | 90 m² | G | 675
+2603E2011565F | bois seul sur toute la maison | H1c | inférieur à 400m | 89.2 m² | E | 281
 2674E2427967K | électricité (radiateurs) + bois, murs isolés | H1c | 400-800m | 116.9 m² | C | 165
 2663E2323039H | électricité (radiateurs) + bois, murs isolés | H1c | 400-800m | 119.2 m² | D | 227.3
 2669E0796910G | électricité (radiateurs) + bois, murs isolés | H1c | inférieur à 400m | 99 m² | B | 76
@@ -43,6 +90,12 @@
 2680E0815055O | électricité (radiateurs) + bois, murs isolés | H1a | inférieur à 400m | 105.4 m² | C | 179
 2680E1630498T | électricité (radiateurs) + bois, murs isolés | H1a | inférieur à 400m | 105.9 m² | D | 193
 2672E0309795E | électricité (radiateurs) + bois, murs isolés | H2b | inférieur à 400m | 99 m² | C | 150
+2664E1257939Y | électricité (radiateurs) + bois, murs isolés | H2c | inférieur à 400m | 102.5 m² | C | 112.7
+2635E0999583B | électricité (radiateurs) + bois, murs isolés | H2a | inférieur à 400m | 87.2 m² | C | 178
+2641E0334152U | électricité (radiateurs) + bois, murs isolés | H2b | inférieur à 400m | 116.8 m² | D | 207
+2636E1876558X | électricité (radiateurs) + bois, murs isolés | H2b | inférieur à 400m | 121.2 m² | C | 153
+2685E0496600M | électricité (radiateurs) + bois, murs isolés | H2b | inférieur à 400m | 122 m² | C | 170
+2666E1783082V | électricité (radiateurs) + bois, murs isolés | H3 | inférieur à 400m | 93.2 m² | C | 112
 2669E0568985X | PAC + bois | H1c | inférieur à 400m | 90.6 m² | D | 188
 2659E0331235H | PAC + bois | H1a | inférieur à 400m | 116 m² | F | 368
 2647E1587843X | PAC + bois | H2c | inférieur à 400m | 103.5 m² | D | 214
@@ -58,3 +111,13 @@
 2605E2568324C | électricité seule, murs isolés | H1c | 400-800m | 87.2 m² | D | 249
 2642E0943292H | électricité seule, murs isolés | H1c | 400-800m | 81.9 m² | D | 235
 2642E0020602F | électricité seule, murs isolés | H1c | 400-800m | 81.7 m² | E | 298
+2619E2189248U | électricité seule, murs isolés | H1c | 400-800m | 119.6 m² | C | 173
+2642E2077897Y | électricité seule, murs isolés | H1c | 400-800m | 119.9 m² | C | 134
+2623E0952977B | électricité seule, murs isolés | H1c | 400-800m | 121.7 m² | D | 219
+2663E1769407T | électricité seule, murs isolés | H1c | inférieur à 400m | 99.1 m² | D | 193
+2687E1087979X | électricité seule, murs isolés | H1c | inférieur à 400m | 98.1 m² | C | 130
+2642E1395171G | électricité seule, murs isolés | H1c | inférieur à 400m | 97 m² | D | 212
+2669E1843922Y | électricité seule, murs isolés | H1c | inférieur à 400m | 97 m² | C | 153
+2669E2497900Y | électricité seule, murs isolés | H1c | inférieur à 400m | 93 m² | C | 137
+2639E1989814A | électricité seule, murs isolés | H1c | inférieur à 400m | 92.5 m² | D | 185
+2638E0212363M | électricité seule, murs isolés | H1c | inférieur à 400m | 91.4 m² | D | 207
