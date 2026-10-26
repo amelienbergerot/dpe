@@ -1,6 +1,6 @@
 # Backlog (mis à jour le 2026-10-20)
 
-Prochain identifiant libre : **T-0076**
+Prochain identifiant libre : **T-0077**
 
 | ID | Statut | Prio | Titre |
 |----|--------|------|-------|
@@ -72,6 +72,7 @@ Prochain identifiant libre : **T-0076**
 - T-0014 — Script d'archive de déploiement (`node package_deploy.mjs`) — 2026-10-20
 - T-0012 — Tests unitaires de `src/` (68 tests, `npm test`) — 2026-10-20
 
+- T-0076 — Maquette 3D : les ouvertures d'un même mur ne se superposent plus — 2026-10-26
 - T-0075 — Fiabilité d'un DPE de maison ancienne en pierre face aux DPE de l'ADEME (cohorte comparable, rejeu, liste de 120 XML à télécharger) — 2026-10-26
 - T-0074 — Export PDF de la saisie et des résultats (rapport imprimable, sans maquette 3D) — 2026-10-26
 - T-0073 — Aide : surface habitable, plancher bas (emprise) et toiture, repères mesurés sur les DPE réels — 2026-10-26

@@ -1,5 +1,5 @@
 // Capture d'écran de la page construite dans Chrome (émulation d'un écran de téléphone ou de bureau, thème clair ou sombre), par le protocole DevTools.
-//   node tools/capture_ecran.mjs [--largeur=390] [--hauteur=844] [--mobile] [--sombre] [--pleine-page] [--clic=<sélecteur>]... [--ouvrir=<sélecteur : ouvre les <details> qui le contiennent>] [--vers=<sélecteur à faire défiler>] [--stockage=<export .json à charger comme sauvegarde locale>] [--texte=<sélecteur> : affiche son texte] [--mesure] [--sortie=refs/capture.png] [fichier.html]
+//   node tools/capture_ecran.mjs [--largeur=390] [--hauteur=844] [--mobile] [--sombre] [--pleine-page] [--clic=<sélecteur>]... [--ouvrir=<sélecteur : ouvre les <details> qui le contiennent>] [--vers=<sélecteur à faire défiler>] [--clip=<sélecteur : capture seulement cet élément>] [--stockage=<export .json à charger comme sauvegarde locale>] [--texte=<sélecteur> : affiche son texte] [--mesure] [--sortie=refs/capture.png] [fichier.html]
 // --pdf=<fichier> : écrit le rapport imprimable (PDF) au lieu d'une capture.
 // --mesure : affiche la largeur de défilement du document (un débordement horizontal est un défaut) et la liste des éléments qui dépassent à droite.
 // Dépend de Chrome installé (variable CHROME pour le chemin) ; sert au contrôle visuel de l'interface, pas aux tests automatiques.
@@ -129,7 +129,13 @@ try {
         mobile: drapeau('mobile')
       });
     await dormir(300);
-    const { data } = await cdp('Page.captureScreenshot', { format: 'png' });
+    const clip = opt('clip');
+    const zone = clip
+      ? await evaluer(
+          `(() => { const e = document.querySelector(${JSON.stringify(clip)}); if (!e) return null; const r = e.getBoundingClientRect(); return { x: r.left + scrollX, y: r.top + scrollY, width: r.width, height: r.height, scale: 1 }; })()`
+        )
+      : null;
+    const { data } = await cdp('Page.captureScreenshot', zone ? { format: 'png', clip: zone, captureBeyondViewport: true } : { format: 'png' });
     fs.mkdirSync(path.dirname(sortie), { recursive: true });
     fs.writeFileSync(sortie, Buffer.from(data, 'base64'));
     console.log('capture :', sortie);

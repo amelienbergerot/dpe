@@ -93,3 +93,43 @@ test('vues prédéfinies : la façade annoncée est la plus proche de l’observ
   const haut = { ...VUES.dessus, centre };
   assert.ok(projeter([5, 2.5, 5], haut).profondeur < projeter([5, 2.5, 0], haut).profondeur, 'vue de dessus : le toit est devant le sol');
 });
+
+// T-0076 : les ouvertures d'un même mur ne se superposent pas (chaque entrée était auparavant posée à partir du milieu du mur, sans tenir compte des autres)
+const chevauchent = (p, q) => p.x0 < q.x1 - 1e-9 && q.x0 < p.x1 - 1e-9 && p.z0 < q.z1 - 1e-9 && q.z0 < p.z1 - 1e-9;
+const rectangles = (faces, axe) =>
+  faces
+    .filter((f) => f.kind === 'baie' || f.kind === 'porte')
+    .map((f) => {
+      const u = f.pts.map((p) => p[axe]),
+        z = f.pts.map((p) => p[2]);
+      return { id: f.id, x0: Math.min(...u), x1: Math.max(...u), z0: Math.min(...z), z1: Math.max(...z) };
+    });
+function maisonChargee(nbEntrees, nombre, largeur) {
+  const S = SAMPLE();
+  S.baies = Array.from({ length: nbEntrees }, (_, i) => ({ ...S.baies[0], nom: `Fenêtres ${i}`, mur: 0, largeur, hauteur: 1.2, nombre }));
+  S.portes = [{ ...S.portes[0], mur: 0, nombre: 2 }];
+  const st = toEngine(S);
+  const dep = deperditionsParElement(compute(st).dpe);
+  return construireMaison(st, dep);
+}
+test('maquette 3D : plusieurs entrées de fenêtres et de portes sur un même mur ne se superposent pas', () => {
+  const m = maisonChargee(5, 2, 1.1);
+  const r = rectangles(m.faces, 0); // mur sud : X
+  assert.ok(r.length >= 12);
+  for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) assert.ok(!chevauchent(r[i], r[j]), `${r[i].id} chevauche ${r[j].id}`);
+  assert.ok(
+    r.every((x) => x.x0 >= -1e-9 && x.x1 <= m.X + 1e-9),
+    'dans la largeur du mur'
+  );
+});
+test('maquette 3D : un mur trop chargé resserre ses ouvertures au lieu de les superposer ou de déborder', () => {
+  const m = maisonChargee(8, 5, 1);
+  const r = rectangles(m.faces, 0);
+  assert.ok(r.length > 20);
+  for (let i = 0; i < r.length; i++) for (let j = i + 1; j < r.length; j++) assert.ok(!chevauchent(r[i], r[j]), `${r[i].id} chevauche ${r[j].id}`);
+  assert.ok(r.every((x) => x.x0 >= -1e-9 && x.x1 <= m.X + 1e-9));
+});
+test('maquette 3D : les portes restent au rez-de-chaussée même quand les fenêtres remplissent le mur', () => {
+  const m = maisonChargee(8, 5, 1);
+  for (const f of m.faces.filter((x) => x.kind === 'porte')) assert.ok(Math.min(...f.pts.map((p) => p[2])) < 1e-9);
+});

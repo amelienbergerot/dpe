@@ -11,7 +11,8 @@ const DIST_MUR = 3,
 const MAX_OUVERTURES = 60; // plafond de dessin par groupe : une saisie démesurée ne doit pas bloquer l'onglet
 const ALLEGE = 0.9,
   HAUTEUR_PORTE_MAX = 2.2,
-  LARGEUR_PORTE = 0.9;
+  LARGEUR_PORTE = 0.9,
+  ECART = 0.3; // espace entre deux ouvertures voisines d'une même rangée (m)
 
 const mul = (v, k) => v.map((x) => x * k);
 const add = (a, b) => a.map((x, i) => x + b[i]);
@@ -104,26 +105,14 @@ export function construireMaison(st, dep) {
     face({ id: `mur_${i}`, kind: 'mur', name: m.nom, pts: c.base(a, b), dir: mul(NORMALE[m.orientation], DIST_MUR) });
   });
 
-  // ouvertures posées sur le mur, en rangées par niveau
+  // ouvertures posées sur le mur, en rangées par niveau : toutes celles d'un même mur (fenêtres puis portes) se partagent les rangées,
+  // sans se superposer (T-0076). Une porte vise le rez-de-chaussée, une fenêtre la première rangée qui a de la place.
+  const demandes = new Map();
   const pose = (idMur, lIt, hIt, nb, hBas, kind, id, name) => {
     const m = st.murs[idMur];
     if (!m || !cotes[m.orientation] || !seg[m.orientation][idMur]) return;
-    const c = cotes[m.orientation],
-      [a, b] = seg[m.orientation][idMur];
-    const larg = b - a,
-      hEtage = H / niveaux;
-    const parRang = Math.max(1, Math.floor((larg - 0.2) / (lIt + 0.3)));
-    const n = NORMALE[m.orientation];
-    for (let k = 0; k < Math.min(nb, MAX_OUVERTURES); k++) {
-      const rang = Math.floor(k / parRang),
-        col = k % parRang;
-      const nbCol = Math.min(parRang, nb - rang * parRang);
-      const x0 = a + (larg - nbCol * lIt - (nbCol - 1) * 0.3) / 2 + col * (lIt + 0.3);
-      const z0 = Math.min(rang, niveaux - 1) * hEtage + hBas;
-      const z1 = Math.min(z0 + hIt, H);
-      const q = c.base(x0, x0 + lIt).map((p) => [p[0], p[1], p[2] === 0 ? z0 : z1]);
-      face({ id, kind, name, pts: q.map((p) => add(p, mul(n, 0.03))), dir: mul(n, DIST_MUR + DIST_OUVERTURE) });
-    }
+    const unites = Array.from({ length: Math.min(nb, MAX_OUVERTURES) }, () => ({ l: lIt, h: hIt, hBas, kind, id, name }));
+    demandes.set(idMur, [...(demandes.get(idMur) ?? []), ...unites]);
   };
   (st.baies ?? []).forEach((b, i) =>
     pose(Number(b.mur), Number(b.largeur) || 1, Number(b.hauteur) || 1, Math.max(1, Number(b.nombre) || 1), ALLEGE, 'baie', `baie_vitree_${i}`, b.nom)
@@ -132,6 +121,39 @@ export function construireMaison(st, dep) {
     const hp = Math.min(HAUTEUR_PORTE_MAX, Math.max(1.5, (Number(p.surface) || 2) / LARGEUR_PORTE));
     pose(Number(p.mur), LARGEUR_PORTE, hp, Math.max(1, Number(p.nombre) || 1), 0, 'porte', `porte_${i}`, p.nom);
   });
+  for (const [idMur, unites] of demandes) {
+    const m = st.murs[idMur];
+    const c = cotes[m.orientation],
+      [a, b] = seg[m.orientation][idMur];
+    const larg = b - a,
+      utile = Math.max(0.2, larg - 0.2),
+      hEtage = H / niveaux,
+      n = NORMALE[m.orientation];
+    const rangs = Array.from({ length: niveaux }, () => ({ unites: [], largeur: 0 }));
+    const occupe = (r, u) => r.largeur + (r.unites.length ? ECART : 0) + u.l;
+    // les portes d'abord : elles ne peuvent être qu'au rez-de-chaussée, les fenêtres prennent la place restante
+    for (const u of [...unites].sort((p, q) => (q.kind === 'porte') - (p.kind === 'porte'))) {
+      let r = u.kind === 'porte' ? rangs[0] : rangs.find((x) => occupe(x, u) <= utile);
+      if (u.kind === 'porte' && occupe(r, u) > utile) r = rangs.find((x) => occupe(x, u) <= utile);
+      r ??= rangs.reduce((p, x) => (x.largeur < p.largeur ? x : p)); // plus de place : la rangée la moins remplie, resserrée plus bas
+      r.largeur = occupe(r, u);
+      r.unites.push(u);
+    }
+    rangs.forEach((r, rang) => {
+      if (!r.unites.length) return;
+      // une rangée trop pleine est resserrée (espaces et largeurs réduits d'un même facteur) pour rester dans le mur
+      const k = r.largeur > utile ? utile / r.largeur : 1;
+      let x = a + (larg - r.largeur * k) / 2;
+      for (const u of r.unites) {
+        const w = u.l * k,
+          z0 = rang * hEtage + u.hBas,
+          z1 = Math.min(z0 + u.h, H);
+        const q = c.base(x, x + w).map((p) => [p[0], p[1], p[2] === 0 ? z0 : z1]);
+        face({ id: u.id, kind: u.kind, name: u.name, pts: q.map((p) => add(p, mul(n, 0.03))), dir: mul(n, DIST_MUR + DIST_OUVERTURE) });
+        x += w + ECART * k;
+      }
+    });
+  }
 
   // planchers : bandes selon la surface déclarée
   const bandes = (liste, z, kind, prefixe, dist) => {
