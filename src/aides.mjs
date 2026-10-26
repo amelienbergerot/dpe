@@ -30,7 +30,7 @@ export const AIDES = {
     saisir: [
       'Code postal : saisissez les 5 chiffres ; la zone climatique s’affiche sous le champ.',
       'Altitude : choisissez la classe de la commune (moins de 400 m, 400 à 800 m, plus de 800 m). En zones H1a, H2a et H2b la classe « plus de 800 m » n’existe pas dans la méthode.',
-      'Surface habitable : somme des surfaces des pièces, hors murs, cloisons, escaliers, embrasures et parties de moins de 1,80 m de hauteur ; sans garage, cave, combles non aménagés ni terrasse.',
+      'Surface habitable : la surface totale de la maison, tous niveaux chauffés ensemble. Reprenez-la d’un document (acte de vente, ancien DPE, plans) ; à défaut, mesurez chaque pièce côté intérieur et additionnez. Sont comptés les pièces, couloirs et placards ; hors murs, cloisons, escaliers, embrasures et parties de moins de 1,80 m de hauteur, sans garage, cave, combles non aménagés ni terrasse. Il n’est pas utile de saisir les pièces une à une dans l’outil.',
       'Niveaux chauffés : rez-de-chaussée, étages et combles aménagés habités comptent chacun pour un niveau.',
       'Hauteur sous plafond : mesurez dans une pièce courante ; la méthode utilise 2,5 m par défaut.',
       'Plancher intermédiaire lourd : cochez si les planchers d’étage sont en béton (dalle, entrevous et poutrelles béton) ; laissez décoché pour un plancher bois. Refends : longueur cumulée de la jonction entre les murs porteurs intérieurs et les murs extérieurs.'
@@ -70,7 +70,7 @@ export const AIDES = {
     trouver: ['Plans, visite de la cave, du vide sanitaire ou du garage (isolant visible sous la dalle).', 'Factures d’isolation en sous-face ; ancien DPE.'],
     saisir: [
       'Sous le plancher : terre-plein (dalle sur le sol), vide sanitaire, sous-sol ou local non chauffé, garage, ou logement chauffé (aucune déperdition).',
-      'Surface : surface au sol du niveau bas chauffé.',
+      'Surface : surface au sol du niveau bas chauffé (l’emprise de la maison, mesurée à l’intérieur), pas la surface habitable totale. Elle lui est égale pour une maison de plain-pied ; sur les DPE réels elle vaut environ 60 % de la surface habitable pour deux niveaux et 45 % pour trois niveaux ou plus.',
       'Périmètre : demandé pour terre-plein, vide sanitaire et sous-sol ; c’est la longueur de dalle en contact avec l’extérieur, sans les murs mitoyens.',
       'Type de plancher : dalle béton, entrevous et poutrelles, plancher bois…',
       'Isolation : isolant en sous-face (cave, vide sanitaire) = par l’extérieur ; isolant au-dessus de la dalle, sous la chape = par l’intérieur.'
@@ -90,7 +90,7 @@ export const AIDES = {
     saisir: [
       'Un élément par partie différente : rampants aménagés, plafond sous combles perdus, toit-terrasse (voir l’aide « Comment décrire des combles aménagés ? »).',
       'Au-dessus du plafond : combles perdus (ventilés, tuiles classiques en général « fortement ventilés »), toiture directement sur l’extérieur, ou logement chauffé au-dessus.',
-      'Surface : surface au sol pour des combles perdus ; surface suivant la pente pour des rampants.',
+      'Surface : surface au sol pour des combles perdus ; surface suivant la pente pour des rampants. L’ensemble de la toiture et des plafonds représente à peu près la surface du niveau bas (autant que le plancher bas) pour une maison de plain-pied ou à étage sans débord.',
       'Isolation : épaisseur d’isolant mesurée en cm, ou résistance R de la facture ; par l’intérieur (sous les rampants, sous le plafond) ou par l’extérieur (sur le plancher des combles, sarking, toit-terrasse).'
     ],
     attention: [

@@ -29,7 +29,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `checkbox_effets3.mjs` | (sans commentaire) | — |
 | `cles_roundtrip.mjs` | états du formulaire variés | T-0044 |
 | `coherence_etiquettes.mjs` | T-0029 : l'étiquette affichée par l'interface (seuils fixes, comparaison <=) est-elle celle du moteur (seuils par surface et altitude, comparaison <)  | — |
-| `convention_mesure.mjs` | T-0072 : les dimensions des DPE réels sont-elles prises à l'intérieur ou à l'extérieur des murs ? | — |
+| `convention_mesure.mjs` | T-0072 : les dimensions des DPE réels sont-elles prises à l'intérieur ou à l'extérieur des murs ? | T-0072 |
 | `defis_bilan.mjs` | T-0064 : bilan par catégorie de défi (dpe_reels/xml_ademe/A_TELECHARGER_defis.txt) sur le rapport du rejeu (variante C). | T-0064 |
 | `diff_tables_moteur.mjs` | T-0071 : tables de valeurs du moteur Open3CL 1.9.0 (tv.js) contre les tables officielles du dépôt observatoire-dpe (DPE 2.7). | T-0071 |
 | `dpe_2187.mjs` | T-0020 : comparaison poste par poste du DPE d'origine et de notre calcul. | T-0020 |
@@ -75,6 +75,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `sensibilite.mjs` | T-0008 : sensibilité de l'EP (kWh/m²/an) de la maison d'exemple à chaque champ du formulaire (un champ à la fois). | T-0008 |
 | `surface_opaque_cas.mjs` | Détail d'un DPE : surface totale / opaque de chaque mur et ouvertures qui lui sont rattachées (T-0059). | T-0059 |
 | `surface_opaque_ecart.mjs` | Écart entre la surface opaque d'un mur recalculée par l'outil (surface totale - ouvertures saisies) et celle du DPE d'origine. | T-0059 |
+| `surface_plancher.mjs` | T-0073 : surface du plancher bas et de la toiture déclarées dans les DPE réels, rapportées à la surface habitable, selon le nombre de niveaux. | — |
 | `temps_compute.mjs` | (sans commentaire) | — |
 | `test_four.mjs` | Quels champs de donnee_intermediaire le moteur lit-il comme des entrées ? | — |
 | `valeurs_obligatoires.mjs` | T-0068 : valeurs prises dans les DPE réels par les éléments obligatoires du modèle que l'export ne renseigne pas encore. | — |
