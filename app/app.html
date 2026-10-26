@@ -216,6 +216,31 @@ footer a{color:var(--accent)}
 }
 /* écran tactile : la maquette 3D ne doit pas piéger le défilement vertical de la page */
 @media (pointer:coarse){#viz canvas{touch-action:pan-y;height:320px}}
+/* impression / PDF : rapport des résultats et de la saisie (construit à l'impression, voir « rapport imprimable »), sans la maquette 3D ni les commandes */
+#rapport{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body.impression{background:#fff;color:#12202a}
+  body.impression>*:not(#rapport){display:none!important}
+  body.impression #rapport{display:block;--bg:#fff;--surface:#fff;--sunken:#e3e8eb;--ink:#12202a;--muted:#566771;--line:#cbd5db;--accent:#0d5b7c;--bad:#a3262a;--bar:#2a7a9b;
+    color:var(--ink);font:10pt/1.4 var(--f-body);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #rapport h1{font:700 18pt var(--f-display);margin:0 0 4px}
+  #rapport h2{font:700 13pt var(--f-display);margin:16px 0 6px;padding-bottom:3px;border-bottom:1.5px solid var(--ink);break-after:avoid}
+  #rapport h3{font:700 11pt var(--f-display);margin:12px 0 4px;break-after:avoid}
+  #rapport h4{font:600 10pt var(--f-body);margin:0 0 3px}
+  #rapport .rp-meta,#rapport .rp-note{font-size:9pt;color:var(--muted);margin:2px 0}
+  #rapport .rp-avert{border:1px solid var(--bad);border-radius:4px;padding:5px 8px;margin:8px 0;font-size:9pt}
+  #rapport .res{border:0;padding:0;background:none;gap:10px}
+  #rapport .rp-bloc{margin-top:10px;break-inside:avoid}
+  #rapport .rp-sec{break-inside:auto}
+  #rapport .rp-card{border:1px solid var(--line);border-radius:4px;padding:6px 8px;margin:5px 0;break-inside:avoid}
+  #rapport dl.rp-kv{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1px 14px;margin:0}
+  #rapport dl.rp-kv dt{color:var(--muted)}
+  #rapport dl.rp-kv dd{margin:0;font-weight:600;overflow-wrap:anywhere}
+  #rapport table{border-collapse:collapse;width:100%;font-size:9pt}
+  #rapport td,#rapport th{border-top:1px solid var(--line);padding:2px 4px;text-align:left}
+  #rapport .ladders,#rapport .final,#rapport .bars,#rapport .kv,#rapport .res>div{break-inside:avoid}
+}
 </style>
 </head>
 <body>
@@ -233,6 +258,7 @@ footer a{color:var(--accent)}
   <span class="tb-t">Ma saisie</span>
   <button type="button" class="btn small" id="tb-export">Exporter (.json)</button>
   <button type="button" class="btn small" id="tb-xml" title="Fichier XML au format du modèle de données DPE 2.6 de l’ADEME : estimation non officielle, non déposable à l’observatoire">Exporter en XML (format ADEME)</button>
+  <button type="button" class="btn small" id="tb-pdf" title="Rapport des résultats et de toute la saisie (sans la maquette 3D) : dans la fenêtre d’impression, choisissez « Enregistrer au format PDF »">Exporter en PDF</button>
   <button type="button" class="btn small" id="tb-import">Importer…</button>
   <input type="file" id="tb-file" accept=".json,application/json" hidden>
   <button type="button" class="btn small del" id="tb-reset">Réinitialiser le formulaire</button>
@@ -1061,9 +1087,9 @@ function recalc(){
   updateInfos();
   if(!ls||!Open3CL.saveToStorage(ls,S))tbMsg('Enregistrement local indisponible dans ce navigateur : pensez à exporter votre saisie.',true);
   const bad=validate();
-  if(bad){renderError(bad);cancelRange();renderReg(null);renderViz(null);return}
+  if(bad){dernierDpe=null;renderError(bad);cancelRange();renderReg(null);renderViz(null);return}
   try{const st=toEngine();const {result,messages,dpe}=Open3CL.compute(st,{date:Open3CL.dateLocale()});dernierDpe=dpe;dernierResultat=result;renderResult(result,messages);showPv(result);renderReg(result);renderViz(st,dpe);launchRange()}
-  catch(e){renderError(e.message||String(e));cancelRange();renderReg(null);renderViz(null)}
+  catch(e){dernierDpe=null;renderError(e.message||String(e));cancelRange();renderReg(null);renderViz(null)}
 }
 const schedule=()=>{clearTimeout(timer);busy('recalc',true);timer=setTimeout(recalc,120)};
 
@@ -1142,6 +1168,74 @@ $('tb-xml').addEventListener('click',()=>{
     telecharger('estimation-dpe-'+Open3CL.dateLocale()+'.xml',xml,'application/xml');
     tbMsg('XML exporté au format du modèle DPE 2.6 de l’ADEME, marqué ESTIMATION. Il ne contient ni diagnostiqueur, ni propriétaire, ni adresse, ni coûts, ni descriptifs et travaux ('+obligatoiresAbsents.length+' éléments obligatoires du modèle absents) : il ne peut pas être déposé à l’observatoire.');
   }catch(e){tbMsg('Export XML impossible : '+(e.message||e),true)}
+});
+/* ---------- rapport imprimable (PDF) : résultats et saisie complète, sans la maquette 3D ----------
+   Construit à l'impression (événement beforeprint : bouton « Exporter en PDF » ou Ctrl+P) à partir du formulaire affiché, pour que les libellés restent ceux de l'écran. */
+function champsRapport(racine,exclure){
+  const lignes=[];
+  racine.querySelectorAll('label.f, label.chk').forEach(lab=>{
+    if(lab.closest('.aide, .unc-panel, header')||(exclure&&exclure(lab)))return;
+    const ctl=lab.querySelector('select, input');if(!ctl)return;
+    let nom,val;
+    if(lab.classList.contains('chk')){nom=lab.textContent.trim();val=ctl.checked?'oui':'non'}
+    else{
+      const sp=lab.querySelector(':scope>span');nom=sp&&sp.firstChild?sp.firstChild.textContent.trim():'';
+      val=ctl.tagName==='SELECT'?(ctl.selectedOptions[0]?ctl.selectedOptions[0].textContent.trim():''):String(ctl.value).trim();
+    }
+    if(!nom||val==='')return;
+    if(ctl.dataset.p&&(S.incertitudes||{})[ctl.dataset.p])val+=' (valeur incertaine : fourchette calculée)';
+    lignes.push([nom,val]);
+  });
+  return lignes;
+}
+const rapportDl=l=>l.length?'<dl class="rp-kv">'+l.map(([n,v])=>'<dt>'+esc(n)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>':'';
+function rapportSaisie(){
+  return [...document.querySelectorAll('#form details.sec')].map(sec=>{
+    const titre=sec.querySelector('summary h2'), somme=sec.querySelector('summary .sum'), corps=sec.querySelector('.body');
+    if(!titre||!corps)return '';
+    const cartes=[...corps.querySelectorAll('.card')].filter(c=>!c.parentElement.closest('.card'));
+    const notes=l=>l.map(x=>x.textContent.trim()).filter(Boolean).map(t=>'<p class="rp-note">'+esc(t)+'</p>').join('');
+    const hc=cartes.map(c=>{
+      const t=c.querySelector(':scope>header input[type=text]'), h=c.querySelector(':scope>header h3');
+      return '<div class="rp-card"><h4>'+esc(t?t.value:h?h.textContent:'')+'</h4>'+rapportDl(champsRapport(c))+notes([...c.querySelectorAll('.info')])+'</div>';
+    }).join('');
+    const libres=[...corps.querySelectorAll('.info')].filter(x=>!x.closest('.card'));
+    return '<section class="rp-sec"><h3>'+esc(titre.textContent)+(somme&&somme.textContent.trim().length<=30?' <small>('+esc(somme.textContent.trim())+')</small>':'')+'</h3>'
+      +rapportDl(champsRapport(corps,lab=>lab.closest('.card')))+hc+notes(libres)+'</section>';
+  }).join('');
+}
+function rapportResultats(){
+  const res=document.getElementById('res').cloneNode(true);
+  res.removeAttribute('id');res.querySelectorAll('details').forEach(d=>d.remove());
+  const blocs=['rng','reg'].map(id=>document.getElementById(id)).filter(b=>b&&!b.hidden).map(b=>'<div class="rp-bloc">'+b.innerHTML+'</div>').join('');
+  return res.outerHTML+blocs;
+}
+const titreAvantImpression={v:null};
+function retirerRapport(){
+  const r=document.getElementById('rapport');if(r)r.remove();
+  document.body.classList.remove('impression');
+  if(titreAvantImpression.v!==null){document.title=titreAvantImpression.v;titreAvantImpression.v=null}
+}
+function construireRapport(){
+  retirerRapport();
+  const jour=Open3CL.dateLocale();
+  let moteur='';try{moteur=Open3CL.getVersion()}catch(e){}
+  const r=document.createElement('div');r.id='rapport';
+  r.innerHTML='<h1>Estimation du DPE d’une maison individuelle</h1>'
+    +'<p class="rp-meta">Établie le '+esc(new Date(jour+'T00:00:00').toLocaleDateString('fr-FR',{day:'numeric',month:'long',year:'numeric'}))+' avec Estimateur DPE Maison (méthode 3CL-DPE 2021, moteur Open3CL'+(moteur?' '+esc(moteur):'')+') · '+(S.mode==='simple'?'saisie en mode simple':'saisie en mode avancé')+'</p>'
+    +'<p class="rp-avert"><b>Estimation indicative, sans valeur légale.</b> Seul un DPE établi par un diagnostiqueur certifié, sur visite, est opposable pour une vente ou une location. Le code postal sert à fixer la zone climatique.</p>'
+    +'<h2>Résultats</h2>'+rapportResultats()
+    +'<h2>Saisie</h2>'+rapportSaisie();
+  document.body.appendChild(r);
+  document.body.classList.add('impression');
+  titreAvantImpression.v=document.title;document.title='estimation-dpe-'+jour;
+}
+window.addEventListener('beforeprint',construireRapport);
+window.addEventListener('afterprint',retirerRapport);
+$('tb-pdf').addEventListener('click',()=>{
+  if(!dernierDpe){tbMsg('Aucun résultat à exporter : corrigez d’abord la saisie.',true);return}
+  try{window.print();tbMsg('Dans la fenêtre d’impression, choisissez « Enregistrer au format PDF ».')}
+  catch(e){tbMsg('Impression impossible : '+(e.message||e),true)}
 });
 function telecharger(nom,texte,type='application/json'){
   const url=URL.createObjectURL(new Blob([texte],{type}));
