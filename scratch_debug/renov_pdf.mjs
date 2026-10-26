@@ -1,15 +1,16 @@
 // Reconstitue la saisie du formulaire d'une maison à partir de son export XML, déclinée en variantes de chauffage, et écrit les sauvegardes JSON
 // (format d'export de l'appli) à charger dans le navigateur pour produire un PDF par variante (`tools/capture_ecran.mjs --stockage=… --pdf=…`).
-//   node scratch_debug/renov_pdf.mjs fichier.xml dossier_sortie
+//   node scratch_debug/renov_pdf.mjs fichier.xml|sauvegarde.json dossier_sortie   (une sauvegarde .json de l'appli est utilisée telle quelle)
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { xmlParser } from '@open3cl/engine/utils.js';
 import { dpeToState } from '../roundtrip_lib.mjs';
 import { SAMPLE, toEngine } from '../src/form.mjs';
-import { serialize } from '../src/persist.mjs';
+import { serialize, parseState } from '../src/persist.mjs';
 import { compute } from '../src/compute.mjs';
 
 const [, , fichier, sortie] = process.argv;
-const st = dpeToState(xmlParser.parse(readFileSync(fichier, 'utf8')).dpe).st;
+const json = fichier.endsWith('.json');
+const st = json ? null : dpeToState(xmlParser.parse(readFileSync(fichier, 'utf8')).dpe).st;
 mkdirSync(sortie, { recursive: true });
 
 const iso = (i) => (i?.methode === 'resistance' ? { mode: 'resistance', type: +i.type, resistance: i.resistance, epaisseur: 6, periode: 3, u: 0.5 } : { mode: 'aucune', type: 3, epaisseur: 5, resistance: 1.5, periode: 3, u: 0.5 });
@@ -47,7 +48,9 @@ const variantes = {
   '4-pac-air-eau': ch({ fam: 'pacae', modele: 7, emIdx: 0, haute: true, ...avecPoele })
 };
 
-const base = etatDepuisXml(st);
+const base = json ? parseState(readFileSync(fichier, 'utf8')) : etatDepuisXml(st);
+const actuel = compute(toEngine(base), { date: '2026-10-26' }).result;
+console.log('saisie telle quelle'.padEnd(36), `EP ${actuel.energie.kwhEpM2} ${actuel.energie.classe} | finale ${actuel.classeFinale}`);
 for (const [nom, c] of Object.entries(variantes)) {
   const S = structuredClone(base);
   S.ch = [c];
