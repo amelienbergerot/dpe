@@ -74,6 +74,7 @@ Scripts de diagnostic **jetables**, gardés parce que les tickets citent leurs m
 | `renov_coherence.mjs` | Contrôles de cohérence d'un DPE XML (export de l'outil) : géométrie, déperditions, ratios, comparaison à l'échantillon de DPE réels. | — |
 | `renov_etat.mjs` | Affiche l'état builder d'un DPE XML et son résultat (EP, étiquette) : base des scénarios de rénovation. | — |
 | `renov_lire.mjs` | Lecture synthétique d'un DPE XML (export de l'outil) : parois, baies, chauffage, ECS, résultat. | — |
+| `renov_pdf.mjs` | Reconstitue la saisie du formulaire d'une maison à partir de son export XML, déclinée en variantes de chauffage, et écrit les sauvegardes JSON | — |
 | `renov_scenarios.mjs` | Scénarios de rénovation chiffrés avec le moteur sur un DPE XML (export de l'outil), pour chercher le gain d'une étiquette au moindre coût. | — |
 | `renov_sensibilite.mjs` | Sensibilité du résultat d'un DPE XML (export de l'outil) aux hypothèses les plus incertaines. | — |
 | `sans_plancher.mjs` | T-0064 : que fait l'outil pour une maison sans plancher bas (cas rencontré dans un XML de l'observatoire) ? | T-0064 |
