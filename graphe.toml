@@ -1,0 +1,5 @@
+# The code graph (E:/dev/graphe, T-0014): it reads the files git tracks, each with the reader of its extension
+# (.mjs, .js, .py), except these. The XML of dpe_reels/ have no reader: ignored without setup.
+exclude = [
+    "scratch_debug",   # the debugging scripts
+]
