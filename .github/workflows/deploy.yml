@@ -1,0 +1,74 @@
+# T-0079 : à chaque tag vX.Y.Z, la CI, ton approbation (environnement production), puis l'envoi SFTP vers l'hébergement OVH.
+# Retour arrière : gh workflow run deploy.yml --ref vX.Y.Z (le tag précédent). index.html.prev garde la version d'avant sur le serveur.
+name: Déploiement
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: production
+  cancel-in-progress: false
+
+jobs:
+  ci:
+    uses: ./.github/workflows/ci.yml
+
+  deployer:
+    needs: ci
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: production
+      url: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Le tag est la version de package.json
+        run: test "$GITHUB_REF_NAME" = "v$(node -p "require('./package.json').version")"
+      - run: node build_app.mjs
+      - name: Envoi SFTP, puis bascule (index.html.new -> index.html, l'ancienne gardée en index.html.prev)
+        env:
+          SSHPASS: ${{ secrets.SFTP_PASSWORD }}
+          SFTP_KNOWN_HOSTS: ${{ vars.SFTP_KNOWN_HOSTS }}
+          SFTP_HOST: ${{ vars.SFTP_HOST }}
+          SFTP_PORT: ${{ vars.SFTP_PORT }}
+          SFTP_USER: ${{ vars.SFTP_USER }}
+        run: |
+          command -v sshpass >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq sshpass; }
+          printf '%s\n' "$SFTP_KNOWN_HOSTS" > "$RUNNER_TEMP/known_hosts"
+          # « - » en tête : erreur tolérée (premier déploiement : pas encore d'index.html ni de .prev).
+          # rename écrase de façon atomique (posix-rename) ; si le serveur ne le permet pas, le job échoue et l'ancienne page reste.
+          cat > "$RUNNER_TEMP/lot.sftp" <<'LOT'
+          put dist/estimateur-dpe.html index.html.new
+          put tools/ovh.htaccess .htaccess.new
+          put app/fonts/LICENCES.txt LICENCES-POLICES.txt
+          -rm index.html.prev
+          -ln index.html index.html.prev
+          rename index.html.new index.html
+          rename .htaccess.new .htaccess
+          LOT
+          sshpass -e sftp -b "$RUNNER_TEMP/lot.sftp" -P "$SFTP_PORT" \
+            -o BatchMode=no -o PubkeyAuthentication=no \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
+            "$SFTP_USER@$SFTP_HOST"
+      - name: La page en ligne est celle qui vient d'être construite
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          attendu=$(sha256sum dist/estimateur-dpe.html | cut -d' ' -f1)
+          curl -fsS "$SITE_URL?v=$GITHUB_SHA" -o "$RUNNER_TEMP/en_ligne.html"
+          obtenu=$(sha256sum "$RUNNER_TEMP/en_ligne.html" | cut -d' ' -f1)
+          echo "attendu $attendu, en ligne $obtenu"
+          test "$attendu" = "$obtenu" || { echo "::error::la page servie n'est pas celle construite"; exit 1; }
+          curl -fsSI "$SITE_URL" | grep -qi '^x-content-type-options: nosniff' || echo "::warning::en-têtes de tools/ovh.htaccess absents de la réponse"
