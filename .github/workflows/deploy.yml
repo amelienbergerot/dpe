@@ -57,11 +57,12 @@ jobs:
           -ln index.html index.html.prev
           rename index.html.new index.html
           rename .htaccess.new .htaccess
+          -ls -la
           LOT
-          sshpass -e sftp -b "$RUNNER_TEMP/lot.sftp" -P "$SFTP_PORT" \
-            -o BatchMode=no -o PubkeyAuthentication=no \
+          # Les -o avant -b : -b ajoute BatchMode=yes (qui coupe le mot de passe) et ssh garde la première valeur.
+          sshpass -e sftp -o BatchMode=no -o PubkeyAuthentication=no \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
-            "$SFTP_USER@$SFTP_HOST"
+            -P "$SFTP_PORT" -b "$RUNNER_TEMP/lot.sftp" "$SFTP_USER@$SFTP_HOST"
       - name: La page en ligne est celle qui vient d'être construite
         env:
           SITE_URL: ${{ vars.SITE_URL }}
