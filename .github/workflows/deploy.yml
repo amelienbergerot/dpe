@@ -57,20 +57,30 @@ jobs:
           -ln index.html index.html.prev
           rename index.html.new index.html
           rename .htaccess.new .htaccess
+          get index.html en_ligne.html
           -ls -la
           LOT
           # Les -o avant -b : -b ajoute BatchMode=yes (qui coupe le mot de passe) et ssh garde la première valeur.
           sshpass -e sftp -o BatchMode=no -o PubkeyAuthentication=no \
             -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$RUNNER_TEMP/known_hosts" \
             -P "$SFTP_PORT" -b "$RUNNER_TEMP/lot.sftp" "$SFTP_USER@$SFTP_HOST"
-      - name: La page en ligne est celle qui vient d'être construite
-        # -A : le site répond 403 à l'agent par défaut de curl (règle du site principal).
+      - name: Le fichier sur le serveur est celui qui vient d'être construit (relu par SFTP)
+        run: |
+          attendu=$(sha256sum dist/estimateur-dpe.html | cut -d' ' -f1)
+          obtenu=$(sha256sum en_ligne.html | cut -d' ' -f1)
+          echo "attendu $attendu, sur le serveur $obtenu"
+          test "$attendu" = "$obtenu" || { echo "::error::index.html sur le serveur n'est pas celui construit"; exit 1; }
+      - name: La page répond (le site filtre les IP hors de France, le runner GitHub en est en général)
+        # -A : le site répond aussi 403 à l'agent par défaut de curl.
         env:
           SITE_URL: ${{ vars.SITE_URL }}
         run: |
-          attendu=$(sha256sum dist/estimateur-dpe.html | cut -d' ' -f1)
-          curl -fsS -A dpe-deploy-check "$SITE_URL?v=$GITHUB_SHA" -o "$RUNNER_TEMP/en_ligne.html"
-          obtenu=$(sha256sum "$RUNNER_TEMP/en_ligne.html" | cut -d' ' -f1)
-          echo "attendu $attendu, en ligne $obtenu"
-          test "$attendu" = "$obtenu" || { echo "::error::la page servie n'est pas celle construite"; exit 1; }
-          curl -fsSI -A dpe-deploy-check "$SITE_URL" | grep -qi '^x-content-type-options: nosniff' || echo "::warning::en-têtes de tools/ovh.htaccess absents de la réponse"
+          code=$(curl -s -A dpe-deploy-check -o en_ligne_http.html -D entetes.txt -w '%{http_code}' "$SITE_URL?v=$GITHUB_SHA")
+          echo "HTTP $code"
+          case "$code" in
+            200)
+              cmp -s en_ligne_http.html dist/estimateur-dpe.html || { echo "::error::la page servie n'est pas celle construite"; exit 1; }
+              grep -qi '^x-content-type-options: nosniff' entetes.txt || echo "::warning::en-têtes de tools/ovh.htaccess absents de la réponse" ;;
+            403) echo "::warning::403 : filtre géographique du site, vérifier $SITE_URL depuis la France" ;;
+            *) echo "::error::HTTP $code (un .htaccess refusé par Apache donne 500)"; exit 1 ;;
+          esac
