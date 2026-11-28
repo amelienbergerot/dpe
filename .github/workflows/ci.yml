@@ -1,0 +1,33 @@
+# T-0078 : tests, lint et validation sur chaque pull request et sur main.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call: # réutilisé par le déploiement (T-0079)
+
+permissions:
+  contents: read
+
+jobs:
+  verifier:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm test # inclut les tests Chrome + CSP (google-chrome est sur le runner)
+      - name: Fixtures Open3CL (commit du tag v1.9.0, la version épinglée du moteur)
+        run: |
+          git init -q refs/open3cl-engine
+          git -C refs/open3cl-engine fetch -q --depth 1 https://github.com/Open3CL/engine aa78053f549b93509009d195b9332ac85f33fb4d
+          git -C refs/open3cl-engine checkout -q FETCH_HEAD
+      - run: npm run validate
