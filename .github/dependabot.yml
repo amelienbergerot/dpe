@@ -4,6 +4,11 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    groups:
+      # Outils (eslint, prettier, globals, jsdom, esbuild…) : une seule PR par semaine.
+      # Le moteur @open3cl/engine, seule dépendance de production, garde sa PR.
+      outils:
+        dependency-type: development
   - package-ecosystem: github-actions
     directory: /
     schedule:
