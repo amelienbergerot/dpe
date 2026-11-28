@@ -1,0 +1,16 @@
+# T-0079 : en-têtes recommandés par LISEZMOI.txt, envoyé à côté de index.html par .github/workflows/deploy.yml (Apache, OVH mutualisé).
+DirectoryIndex index.html
+AddDefaultCharset utf-8
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/plain
+</IfModule>
+<IfModule mod_headers.c>
+  Header set Cache-Control "no-cache"
+  Header set X-Content-Type-Options "nosniff"
+  Header set Referrer-Policy "no-referrer"
+  Header set Content-Security-Policy "frame-ancestors 'none'"
+</IfModule>
+# index.html.new (envoi en cours) et index.html.prev (version précédente) ne sont pas servis.
+<FilesMatch "\.(new|prev)$">
+  Require all denied
+</FilesMatch>

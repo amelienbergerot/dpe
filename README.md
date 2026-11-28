@@ -29,6 +29,13 @@ Pour valider sur les DPE réels il faut les fixtures d'Open3CL (non versionnées
 `npm run deploy` produit une archive contenant `estimateur-dpe/index.html`, `LISEZMOI.txt` (dont les en-têtes HTTP recommandés), `LICENCES-POLICES.txt` et `SHA256SUMS.txt`.
 Copier le dossier `estimateur-dpe/` dans le répertoire web du site. La page ne fait aucune requête externe (polices intégrées) et déclare une politique de sécurité de contenu.
 
+En production (https://bergerot.me/dpe/), le déploiement est automatique (`.github/workflows/deploy.yml`) :
+1. monter `version` dans `package.json`, fusionner, puis `git tag v<version> && git push origin v<version>` ;
+2. la CI tourne, puis le déploiement attend l'approbation dans l'onglet Actions (environnement `production`) ;
+3. envoi SFTP de `index.html` et de `tools/ovh.htaccess` (en-têtes HTTP), l'ancienne page gardée en `index.html.prev` ; le job vérifie que la page servie est celle construite.
+
+Retour arrière : `gh workflow run deploy.yml --ref v<version précédente>`. Hôte, utilisateur et clé d'hôte sont des variables de l'environnement `production`, le mot de passe SFTP son secret.
+
 ## Organisation du dépôt
 | Dossier / fichier | Rôle |
 |---|---|
