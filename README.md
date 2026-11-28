@@ -32,7 +32,7 @@ Copier le dossier `estimateur-dpe/` dans le répertoire web du site. La page ne 
 En production (https://bergerot.me/dpe/), le déploiement est automatique (`.github/workflows/deploy.yml`) :
 1. monter `version` dans `package.json`, fusionner, puis `git tag v<version> && git push origin v<version>` ;
 2. la CI tourne, puis le déploiement attend l'approbation dans l'onglet Actions (environnement `production`) ;
-3. envoi SFTP de `index.html` et de `tools/ovh.htaccess` (en-têtes HTTP), l'ancienne page gardée en `index.html.prev` ; le job vérifie que la page servie est celle construite.
+3. envoi SFTP de `index.html` et de `tools/ovh.htaccess` (en-têtes HTTP), l'ancienne page gardée en `index.html.prev` ; le job relit `index.html` par SFTP et vérifie qu'il est celui construit. Le site filtre les IP hors de France : depuis le runner GitHub, la page répond en général 403 (simple avertissement) ; la vérifier ensuite depuis la France.
 
 Retour arrière : `gh workflow run deploy.yml --ref v<version précédente>`. Hôte, utilisateur et clé d'hôte sont des variables de l'environnement `production`, le mot de passe SFTP son secret.
 
