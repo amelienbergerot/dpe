@@ -10,7 +10,8 @@ AddDefaultCharset utf-8
   Header set Referrer-Policy "no-referrer"
   Header set Content-Security-Policy "frame-ancestors 'none'"
 </IfModule>
-# index.html.new (envoi en cours) et index.html.prev (version précédente) ne sont pas servis.
-<FilesMatch "\.(new|prev)$">
+# .htaccess, index.html.new (envoi en cours) et index.html.prev (version précédente) ne sont pas servis.
+# <If> et non <FilesMatch> : le <Else> « Require env AllowCountry » du .htaccess racine passe après tout le reste, sauf un <If> plus profond.
+<If "%{REQUEST_URI} =~ m#(/\.ht|\.new$|\.prev$)#">
   Require all denied
-</FilesMatch>
+</If>
