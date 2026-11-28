@@ -1,6 +1,6 @@
 {
   "name": "estimateur-dpe-maison",
-  "version": "1.2.0",
+  "version": "1.2.1",
   "private": true,
   "description": "Estimateur de DPE pour maison individuelle (méthode 3CL-DPE 2021, moteur Open3CL) : application web autonome, estimation indicative sans valeur légale.",
   "license": "MIT",
