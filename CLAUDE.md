@@ -2,7 +2,7 @@
 
 Application web (fichier HTML unique) qui estime le DPE d'une maison individuelle avec le moteur Open3CL
 (`@open3cl/engine`, méthode 3CL-DPE 2021, coefficient élec 1,9 depuis le 01/01/2026, 1,7 au 01/01/2027). Estimation indicative, sans valeur légale.
-Présentation et usage : `README.md`. Règles de travail (tickets, commits, tests) : `cadre.txt` et `tickets/README.md`.
+Présentation et usage : `README.md`. Règles de travail (tickets, commits, tests) : `cadre.txt` ; les tickets sont les issues GitHub du dépôt (voir « Agent skills »).
 **Aucun chiffre (nombre de tests, précision, versions) n'est recopié dans ce fichier** : ils se lisent dans la sortie de `npm test`, `npm run validate`,
 `package.json` et `validation/README.md` (un test de `test/docs.test.mjs` veille à ce qu'ils ne reviennent pas).
 
@@ -44,7 +44,7 @@ Présentation et usage : `README.md`. Règles de travail (tickets, commits, test
 - `dpe_reels/` : corpus (README = sources, licences, limites, minimisation). `node fetch_ademe_opendata.mjs [n] [depuis]` récupère des maisons de l'open data ADEME.
 - `scratch_debug/` : scripts de diagnostic jetables (README = index ; analyses citées dans les tickets).
 - `audit/` : rapport d'audit technique du 2026-10-20 ; chaque recommandation a un ticket (T-0036 à T-0056).
-- `tickets/` : `BACKLOG.md` (index), un fichier par ticket (décisions, mesures, tests).
+- `docs/agents/` : conventions des skills : les tickets sont les issues de `amelienbergerot/dpe` dans le Project dpe (`issue-tracker.md`), étiquettes de tri (`triage-labels.md`), documents de domaine (`domain.md`).
 
 ## Résultats de validation
 Voir `validation/README.md` (tableau des variantes A / B / C sur les DPE XML d'Open3CL, mode simple sur l'open data ADEME). La précision que l'interface peut réellement atteindre est celle de la **variante C**. Les chiffres du pied de page de l'appli sont lus au build dans `validation/baseline.json` et `validation/ademe_hors_echantillon.json`.
@@ -61,8 +61,22 @@ Exclus de la validation XML : générateurs génériques, ECS et chauffage en co
 - La CSP de la page autorise uniquement les scripts dont l'empreinte est calculée au build : pas de gestionnaire d'événement en ligne (`onclick=`…), pas de ressource externe.
 - Ajouter un champ à l'interface : il doit exister dans `toEngine` ET être pris en compte par la validation (variante C : retirer de `HORS_FORMULAIRE` si le formulaire sait désormais le produire).
 
-## Pistes (voir `tickets/BACKLOG.md`)
+## Pistes (voir les issues ouvertes : `gh issue list`)
 - Générateurs « génériques » et PAC hybrides non proposés dans l'interface (décision T-0016). Les ponts thermiques du mode simple ont été analysés (T-0023) : rien à corriger par défaut.
 - Interface mobile (T-0001) : testée en émulation Chrome (390 px, 320 px, tablette, thème sombre), pas sur un vrai téléphone. Tout le CSS mobile est sous `@media (max-width:959px)` : la mise en page de bureau doit rester identique au pixel (comparer des captures `tools/capture_ecran.mjs` avant / après).
 - Suivi du projet d'assouplissement des interdictions de location (T-0022) et de l'arrêté du 11 juin 2026 (T-0031).
-- Historique Git : le premier commit contient des coordonnées GPS du corpus ADEME (retirées depuis, T-0045) ; la réécriture de l'historique est une décision du porteur du projet.
+- Historique Git : le premier commit contient des coordonnées GPS du corpus ADEME (open data, Licence Ouverte 2.0 ; retirées depuis, T-0045), gardées. Les XML de l'observatoire (`dpe_reels/xml_ademe/*.xml`, adresses) ont été retirés de tout l'historique avant la publication sur GitHub (T-0077) : ne jamais les committer.
+
+## Agent skills
+
+### Issue tracker
+
+GitHub Issues de `amelienbergerot/dpe`, dans le Project dpe, titrées `T-NNNN: ...`. Le travail arrive par une pull request qui ferme son issue (`Closes #N`). Voir `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Les cinq rôles par défaut, en étiquettes GitHub. Voir `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Un seul contexte : `GLOSSARY.md` et `docs/adr/` à la racine (créés quand un terme ou une décision se fixe). Voir `docs/agents/domain.md`.

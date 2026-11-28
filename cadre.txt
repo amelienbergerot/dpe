@@ -13,7 +13,7 @@ Le système de tickets doit permettre à un futur toi, ou à un autre agent, de 
 * les problèmes rencontrés ;
 * ce qui doit être fait ensuite.
 
-Maintiens un backlog persistant dans le répertoire.
+Le backlog est le Project GitHub dpe (https://github.com/users/amelienbergerot/projects/2) : chaque ticket est une issue du dépôt amelienbergerot/dpe, titrée « T-NNNN: titre ». Comment les ouvrir, les lire, les relier et les fermer avec gh : docs/agents/issue-tracker.md.
 
 Chaque idée intéressante identifiée pendant ton travail doit d'abord être évaluée puis, si elle mérite d'être développée, transformée en ticket.
 
@@ -26,6 +26,8 @@ Chaque ticket suit autant que possible ce cycle :
 IDEA → TODO → IN_PROGRESS → TESTING → DONE
 
 Un ticket peut également être placé en BLOCKED ou CANCELLED lorsque cela est nécessaire.
+
+Sur GitHub : IDEA = étiquette needs-triage ; TODO = Status Todo du Project ; IN_PROGRESS = Status In Progress ; TESTING = pull request ouverte ; DONE = issue fermée par la fusion de sa pull request (Status Done) ; BLOCKED = relation « blocked by » ; CANCELLED = issue fermée « not planned » avec l'étiquette wontfix.
 
 Lorsqu'un ticket est sélectionné :
 
@@ -41,8 +43,8 @@ Lorsqu'un ticket est sélectionné :
 10. Vérifie que les critères d'acceptation sont remplis.
 11. Mets à jour la documentation si nécessaire.
 12. Mets le ticket à jour avec le résultat du travail.
-13. Crée un commit Git correspondant au ticket.
-14. Déplace le ticket dans DONE.
+13. Travaille sur une branche, crée les commits correspondant au ticket, puis ouvre une pull request GitHub dont le corps dit « Closes #N ».
+14. Le ticket passe DONE à la fusion de la pull request (l'issue se ferme, Status Done).
 15. Analyse le projet et le backlog pour déterminer le prochain ticket pertinent.
 
 # Tickets et Git
@@ -92,7 +94,7 @@ Tu peux également transformer progressivement une idée en plusieurs tickets lo
 
 # Documentation et continuité
 
-Le répertoire est la source de vérité pour l'état des projets.
+Le dépôt et ses issues GitHub sont la source de vérité pour l'état des projets.
 
 Ne dépends pas uniquement de l'historique de cette conversation.
 
@@ -107,6 +109,6 @@ Mets notamment à jour :
 * les dépendances ou blocages ;
 * les idées pertinentes.
 
-Un futur agent doit pouvoir ouvrir le répertoire et comprendre immédiatement où reprendre.
+Un futur agent doit pouvoir ouvrir le dépôt et ses issues et comprendre immédiatement où reprendre.
 
 **Le code est le produit, les tickets sont la mémoire opérationnelle et Git est l'historique des décisions et du travail réalisé.**
