@@ -42,6 +42,9 @@ Copier le dossier `estimateur-dpe/` dans le répertoire web du site. La page ne 
 | `audit/` | rapport d'audit technique (chaque recommandation a un ticket) |
 | `CLAUDE.md` | notes de continuité pour reprendre le projet |
 
+## Licence
+Code sous licence MIT (`LICENSE`). Les polices intégrées gardent la leur (SIL OFL 1.1, `app/fonts/LICENCES.txt`), les données leur source (ci-dessous et `dpe_reels/README.md`).
+
 ## Sources et données
 - Moteur : Open3CL (licence MIT).
 - Corpus : open data ADEME « DPE Logements existants (depuis juillet 2021) » (Licence Ouverte 2.0) et XML de test d'Open3CL.
