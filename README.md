@@ -37,7 +37,7 @@ Copier le dossier `estimateur-dpe/` dans le répertoire web du site. La page ne 
 | `test/` | tests unitaires, d'intégration et d'interface |
 | `validation/` | validation sur DPE réels (XML Open3CL, open data ADEME), baselines versionnées |
 | `dpe_reels/` | corpus de DPE réels (sources, licences et limites dans son README) |
-| `tickets/` | backlog et historique du travail (voir `cadre.txt`) |
+| `docs/agents/` | conventions des tickets : issues GitHub dans le [Project dpe](https://github.com/users/amelienbergerot/projects/2) (voir `cadre.txt`) |
 | `tools/` | outils : contrôle du moteur, archive de déploiement, données ADEME, polices |
 | `audit/` | rapport d'audit technique (chaque recommandation a un ticket) |
 | `CLAUDE.md` | notes de continuité pour reprendre le projet |

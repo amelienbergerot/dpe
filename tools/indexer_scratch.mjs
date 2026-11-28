@@ -7,18 +7,16 @@ const fichiers = fs
   .readdirSync(dir)
   .filter((x) => x.endsWith('.mjs'))
   .sort();
-const tickets = fs
-  .readdirSync('tickets')
-  .filter((x) => x.endsWith('.md'))
-  .map((x) => [x, fs.readFileSync(`tickets/${x}`, 'utf8')]);
+// Les tickets sont des issues GitHub depuis T-0077 : la colonne « Tickets » de l'index existant est conservée, à compléter à la main.
+const index = fs.existsSync(`${dir}/README.md`) ? fs.readFileSync(`${dir}/README.md`, 'utf8') : '';
+const citesAvant = new Map([...index.matchAll(/^\| `([^`]+)` \|.*\| ([^|]*) \|$/gm)].map((m) => [m[1], m[2].trim()]));
 const lignes = fichiers.map((f) => {
   const source = fs.readFileSync(`${dir}/${f}`, 'utf8').split(/\r?\n/);
   const role = (source.find((l) => l.startsWith('//')) ?? '')
     .replace(/^\/\/\s*/, '')
     .replace(/\|/g, '/')
     .slice(0, 150);
-  const cites = tickets.filter(([, t]) => t.includes(f.replace('.mjs', '')) || t.includes(`scratch_debug/${f}`)).map(([n]) => n.slice(0, 6));
-  return `| \`${f}\` | ${role || '(sans commentaire)'} | ${[...new Set(cites)].join(', ') || '—'} |`;
+  return `| \`${f}\` | ${role || '(sans commentaire)'} | ${citesAvant.get(f) || '—'} |`;
 });
 const md = `# scratch_debug
 

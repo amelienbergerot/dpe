@@ -3,3 +3,6 @@
 exclude = [
     "scratch_debug",   # the debugging scripts
 ]
+
+[tickets]
+github = true  # the tickets are the issues of amelienbergerot/dpe (T-0077)
