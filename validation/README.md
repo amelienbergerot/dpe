@@ -36,7 +36,7 @@ Avant T-0017 (liaison plancher haut / mur générée pour chaque mur), A faisait
 
 **Rejouer l'échantillon hors calibration** : `npm run validate:hors-echantillon` récupère par numéros (`validation/ademe_hors_echantillon_ids.json`, 1000 DPE) les maisons dans l'open data, recalcule le mode simple et compare au résultat publié (`ademe_hors_echantillon.json`, repris dans le pied de page de l'interface). L'ordre aléatoire de l'API (`sort=_rand`) est stable à requête identique (vérifié le 2026-10-20) mais de nouveaux DPE s'intercalent avec le temps : d'où le rejeu par identifiants. Un DPE ensuite remplacé ou retiré par l'ADEME serait compté comme introuvable. `-- --update` met à jour le résultat publié.
 
-À retenir : le mode simple donne une estimation à ±20 % environ (étiquette exacte une fois sur deux, à une étiquette près 9 fois sur 10) ; le mode avancé est nécessaire pour la précision. Détail et analyse par poste : `tickets/T-0018-valider-mode-simple-ademe.md`.
+À retenir : le mode simple donne une estimation à ±20 % environ (étiquette exacte une fois sur deux, à une étiquette près 9 fois sur 10) ; le mode avancé est nécessaire pour la précision. Détail et analyse par poste : T-0018 (issue #18).
 
 ## Maisons reproductibles : 50 -> 56
 Le photovoltaïque (T-0005) et les productions d'eau chaude multiples (T-0003) retirent deux motifs d'exclusion du roundtrip : 56 maisons sur 130 sont maintenant rejouées, toutes à ±10 %. Restent exclus : chauffage en configuration complexe, caractéristiques de générateurs saisies, générateurs génériques, climatisation, vérandas, U saisis directement (voir les tickets T-0004, T-0006, T-0024).
