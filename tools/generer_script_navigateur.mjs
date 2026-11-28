@@ -8,7 +8,12 @@
 import fs from 'node:fs';
 
 const dossier = 'dpe_reels/xml_ademe';
-const deja = new Set(fs.readdirSync(dossier).filter((f) => f.endsWith('.xml')).map((f) => f.replace(/\.xml$/, '')));
+const deja = new Set(
+  fs
+    .readdirSync(dossier)
+    .filter((f) => f.endsWith('.xml'))
+    .map((f) => f.replace(/\.xml$/, ''))
+);
 const numeros = fs
   .readFileSync(`${dossier}/A_TELECHARGER.txt`, 'utf8')
   .split('\n')

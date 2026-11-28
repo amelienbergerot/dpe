@@ -17,8 +17,9 @@ const chrome =
     '/usr/bin/chromium'
   ].find((p) => existsSync(p));
 
+mkdirSync('refs', { recursive: true }); // refs/ n'est pas versionné : absent d'un clone neuf (CI)
+
 const lire = (stockage) => {
-  mkdirSync('refs', { recursive: true });
   const sortie = execFileSync(
     process.execPath,
     ['tools/capture_ecran.mjs', '--largeur=1280', '--hauteur=700', `--stockage=${stockage}`, '--texte=#res', '--sortie=refs/chrome_csp.png'],
