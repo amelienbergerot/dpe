@@ -23,7 +23,7 @@
     "check": "npm run lint && npm run format:check"
   },
   "dependencies": {
-    "@open3cl/engine": "1.11.6"
+    "@open3cl/engine": "1.11.10"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
