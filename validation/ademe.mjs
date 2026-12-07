@@ -11,9 +11,34 @@ const norm = (s) =>
     .toLowerCase()
     .replace(/\s+/g, ' ')
     .trim();
-const idParLibelle = (table) => new Map(Object.entries(table).map(([id, lib]) => [norm(lib), Number(id)]));
-const CH = idParLibelle(E.type_generateur_ch);
-const ECS = idParLibelle(E.type_generateur_ecs);
+const idParLibelle = (table, anciens) => new Map([...Object.entries(table).map(([id, lib]) => [norm(lib), Number(id)]), ...anciens]);
+// Libellés renommés par le moteur 1.11.10 (méthode DPE 2.7) mais encore utilisés par l'open data ADEME ; mêmes ids.
+// shortcut: liste figée des renommages 1.11.6 -> 1.11.10, à compléter si une montée du moteur renomme d'autres générateurs.
+const CH = idParLibelle(E.type_generateur_ch, [
+  ['pac air/air installée à partir de 2015', 3],
+  ['pac air/eau installée après 2017', 7],
+  ['pac eau/eau installée après 2017', 11],
+  ['pac eau glycolée/eau installée après 2017', 15],
+  ['pac géothermique installée après 2017', 19],
+  ['chaudière bois granulés après 2019', 74],
+  ['pompe à chaleur hybride : partie pompe à chaleur pac air/eau installée après 2017', 147],
+  ['pompe à chaleur hybride : partie chaudière chaudière bois granulés après 2019', 153],
+  ['pompe à chaleur hybride : partie pompe à chaleur pac eau/eau installée après 2017', 164],
+  ['pompe à chaleur hybride : partie pompe à chaleur pac eau glycolée/eau installée après 2017', 167],
+  ['pompe à chaleur hybride : partie pompe à chaleur pac géothermique installée après 2017', 170]
+]);
+const ECS = idParLibelle(E.type_generateur_ecs, [
+  ['cet sur air ambiant (sur local non chauffé) après 2014', 3],
+  ['cet sur air extérieur après 2014', 6],
+  ['cet sur air extrait après 2014', 9],
+  ['pac double service après 2014', 12],
+  ['chaudière bois granulés après 2019', 34],
+  ['ballon électrique à accumulation horizontal', 68],
+  ['ballon électrique à accumulation vertical autres ou inconnue', 69],
+  ['ballon électrique à accumulation vertical catégorie b ou 2 étoiles', 70],
+  ['ballon électrique à accumulation vertical catégorie c ou 3 étoiles', 71],
+  ['pompe à chaleur hybride : partie chaudière chaudière bois granulés après 2019', 125]
+]);
 
 /** Année représentative de la période de construction ADEME. */
 export const ANNEE_PERIODE = {
